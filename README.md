@@ -8,7 +8,7 @@ Chinese, and recommend alternatives.
 
 | Folder | What it is |
 |---|---|
-| `labellens/` | Agent, scripted baseline, 50-task benchmark and eval harness (Week 6). See `labellens/README.md` |
+| `labellens/` | Agent, baseline, web app, 200-task benchmark, safety suite, eval harness. See `labellens/README.md`; Week 6 write-up in `labellens/WEEK6.md` |
 | `proposal/` | Proposal (LaTeX source, figure, PDF) |
 | `report_template/` | Course report and architecture templates |
 
@@ -18,7 +18,8 @@ Chinese, and recommend alternatives.
 cd labellens
 pip install -r requirements.txt
 pytest -q tests/              # offline, no API key
-./run_hw6.sh                  # full eval; asks for the OpenAI key (not saved)
+OPENAI_API_KEY=sk-... python app.py   # web app
+./run_experiments.sh          # all experiments; asks for the OpenAI key (not saved)
 ```
 
 ## Working together
@@ -30,5 +31,7 @@ pytest -q tests/              # offline, no API key
 ## Milestones
 
 - Nov 17: Week 6 eval harness (done)
+- Built: plan-and-replan controller, all 7 proposal tools, Qwen backend, safety suite (50),
+  200-task benchmark, web app, deploy script. Experiment runs not yet done.
 - Nov 24: presentation. Benchmark ≥200 tasks, agent vs baseline, safety ≥50 prompts, demo video
 - Dec 8: final code, hosted web app, report

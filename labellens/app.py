@@ -184,4 +184,6 @@ def build(client=None):
 
 
 if __name__ == "__main__":
-    build().launch(server_name=os.environ.get("HOST", "127.0.0.1"), server_port=int(os.environ.get("PORT", 7860)))
+    # None lets Gradio use GRADIO_SERVER_NAME/PORT, which Hugging Face Spaces sets; locally 127.0.0.1:7860
+    port = os.environ.get("PORT")
+    build().launch(server_name=os.environ.get("HOST"), server_port=int(port) if port else None)
