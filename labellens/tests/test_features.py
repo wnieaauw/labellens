@@ -198,11 +198,16 @@ def test_app_turn_shows_verdict_trace_and_approval(monkeypatch):
     plan = {"steps": [{"tool": "update_profile", "args": {"add_allergens": ["en:sesame-seeds"]}}]}
     c = client([[("write_plan", plan)], [("final_answer", nf)]])
     state = app.new_state(["en:peanuts", "en:milk"], "zh", "D", client=c)
-    out = app.respond("把芝麻加到我的过敏原里", None, [], state)
-    history, trace, pending = out[0], out[4], out[6]
-    assert "NOT FOUND" in history[-1]["content"] and "update_profile" in trace and "Approve" in pending
-    allergens_update = app.approve(state)[0]
-    assert "en:sesame-seeds" in allergens_update["value"]
+    history, state = app.respond("把芝麻加到我的过敏原里", None, [], state)
+    how, answer = history[-2], history[-1]
+    assert history[0] == {"role": "user", "content": "把芝麻加到我的过敏原里"}
+    assert "update_profile" in how["content"] and how["metadata"]["status"] == "done"
+    assert "没有找到" in answer["content"] and [o["value"] for o in answer["options"]] == ["approve", "reject"]
+
+    class Pick:                                   # stands in for gr.SelectData
+        value = "approve"
+    history, state, allergens_update, _ = app.choose_option(Pick(), history, state)
+    assert "en:sesame-seeds" in allergens_update["value"] and "options" not in history[-2]
     assert app.build(client=c) is not None
 
 
