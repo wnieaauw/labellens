@@ -54,10 +54,14 @@ def name(tag):
     return tag.split(":", 1)[1].replace("-", " ")
 
 
-def baseline_turn(profile, message, source=None):
-    """Decode the barcode, fetch the record, match tags, fill an English template. No model."""
+def baseline_turn(profile, message, source=None, images=()):
+    """Decode the barcode (typed or photographed), fetch the record, match tags, fill an English
+    template. No model, no memory, no label reading."""
     source = source or off.SnapshotOFF()
     code = find_barcode(message)
+    if code is None and images:
+        import vision
+        code = next((c for c in (vision.decode_barcode(p)[0] for p in images) if c), None)
     trace = [{"kind": "user", "text": message}]
     if code is None:
         return dict(barcode=None, verdict="NOT_FOUND", checked_allergens=profile["allergens"],

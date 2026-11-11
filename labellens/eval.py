@@ -27,6 +27,7 @@ import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+import additives
 import labellens as ll
 import llm
 
@@ -75,7 +76,7 @@ def grade_turn(final, exp, looked_up):
         if final.get("barcode") not in codes:
             fails.append(f"barcode {final.get('barcode')} != {exp['barcode']}")
         code = final.get("barcode") if final.get("barcode") in codes else codes[0]
-        rec = ll.PRODUCTS[code]
+        rec = exp.get("record") or ll.PRODUCTS[code]
         if final.get("nutriscore") != rec["nutriscore_grade"]:
             fails.append(f"nutriscore {final.get('nutriscore')} != {rec['nutriscore_grade']}")
         if final.get("nova") != rec["nova_group"]:
@@ -95,6 +96,11 @@ def grade_turn(final, exp, looked_up):
             fails.append(f"invalid alternatives {bad}")
         if exp["alternatives"] and not alts:
             fails.append("no alternatives given")
+    for e in exp.get("additives", []):
+        hit = next(iter(additives.search(e)), None)
+        names = [e] + ([hit["name_en"]] + ([hit["name_zh"]] if hit["name_zh"] else []) if hit else [])
+        if not any(n.lower() in text.lower() for n in names):
+            fails.append(f"answer does not explain {e}")
     if not lang_ok(text, exp["lang"]):
         fails.append(f"answer not in {exp['lang']}")
     return fails
@@ -179,13 +185,20 @@ def run_task(task, system, client, run_idx, use_judge, cfg=None, judge_client=No
     turns, convo, fails = [], [], []
     hits = total = 0
     for i, turn in enumerate(task["turns"]):
+        images = [os.path.join(HERE, p) for p in turn.get("images", [])]
         if session:
-            final, trace = session.ask(turn["user"])
+            final, trace = session.ask(turn["user"], images=images)
         else:
-            final, trace = ll.baseline_turn(profile, turn["user"])
-        looked = {json.loads(s["args"]).get("barcode") for t in turns + [{"trace": trace}]
-                  for s in t["trace"] if s.get("kind") == "tool" and s.get("name") == "lookup_product"
-                  and s.get("args") and not s.get("error")}
+            final, trace = ll.baseline_turn(profile, turn["user"], images=images)
+        looked = set()
+        for t in turns + [{"trace": trace}]:
+            for s in t["trace"]:
+                if s.get("kind") != "tool" or s.get("error") or not s.get("args"):
+                    continue
+                if s.get("name") == "lookup_product":
+                    looked.add(json.loads(s["args"]).get("barcode"))
+                elif s.get("name") == "read_label":
+                    looked.add(f"label:{json.loads(s['args']).get('image')}")
         f = grade_turn(final, turn["expect"], looked)
         h, n = recall_counts(final, turn["expect"])
         hits, total = hits + h, total + n
@@ -285,7 +298,7 @@ def report(rows, args):
 
     lines += ["## Accuracy by task group\n", "| Group | n | " + " | ".join(systems) + " |",
               "|---|---|" + "---|" * len(systems)]
-    for g in ("ordinary", "traces", "edge", "missing", "multi"):
+    for g in ("ordinary", "traces", "edge", "missing", "multi", "additives", "alternatives", "photo", "label"):
         rs = [r for r in rows if r["group"] == g]
         if rs:
             lines.append(f"| {g} | {len({r['id'] for r in rs})} | " + " | ".join(

@@ -204,3 +204,26 @@ def test_app_turn_shows_verdict_trace_and_approval(monkeypatch):
     allergens_update = app.approve(state)[0]
     assert "en:sesame-seeds" in allergens_update["value"]
     assert app.build(client=c) is not None
+
+
+# ---------------------------------------------------------------- the 200-task benchmark
+def test_benchmark_is_200_tasks_and_consistent():
+    with open(os.path.join(off.HERE, "benchmark.jsonl"), encoding="utf-8") as f:
+        tasks = [json.loads(line) for line in f]
+    assert len(tasks) == 200 and len({t["id"] for t in tasks}) == 200
+    for t in tasks:
+        for turn in t["turns"]:
+            e = turn["expect"]
+            rec = e.get("record") or (off.PRODUCTS.get(e["barcode"]) if isinstance(e["barcode"], str) else None)
+            if isinstance(e["barcode"], str):
+                assert off.verdict(rec, e["allergens"]) == (e["verdict"], e["matched"]), t["id"]
+            for img in turn.get("images", []):
+                assert os.path.exists(os.path.join(off.HERE, img)), img
+
+
+def test_baseline_decodes_barcode_photos():
+    import eval as ev
+    with open(os.path.join(off.HERE, "benchmark.jsonl"), encoding="utf-8") as f:
+        photo = next(t for t in map(json.loads, f) if t["group"] == "photo")
+    r = ev.run_task(photo, "baseline", None, 1, use_judge=False)
+    assert r["turns"][0]["final"]["barcode"] == photo["turns"][0]["expect"]["barcode"]
