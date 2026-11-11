@@ -1,0 +1,127 @@
+% !TEX program = pdflatex
+% !BIB program = bibtex
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{tikz}
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\captionsetup[table]{position=bottom} % table captions sit below the table
+
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+
+% Monospace field names that may break after underscores in narrow columns.
+\newcommand{\tagf}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\head}[2]{\textbf{#1\enspace #2.}}
+
+\definecolor{mainred}{HTML}{C0392B}
+\definecolor{inkblue}{HTML}{2E5C8A}
+\definecolor{okgreen}{HTML}{2E7D4F}
+\definecolor{panelgray}{HTML}{F4F4F4}
+
+\begin{document}
+
+\title{LabelLens: A Verifier-Grounded Bilingual Agent\\for Food Label Understanding}
+
+\author{Weihao Nie}
+\authornote{Equal contribution, listed in alphabetical order.}
+\email{wnieaa@uw.edu}
+\affiliation{%
+  \department{Department of Electrical \& Computer Engineering}
+  \institution{University of Washington}
+  \country{}}
+
+\author{Xuebin Zhang}
+\authornotemark[1]
+\email{xuebiz@uw.edu}
+\affiliation{%
+  \department{Department of Electrical \& Computer Engineering}
+  \institution{University of Washington}
+  \country{}}
+
+\begin{abstract}
+Chat assistants answer food-label questions from memory that is neither current nor verifiable, which endangers people with food allergies. We propose LabelLens, an agent that resolves a barcode or label photo to an Open Food Facts (OFF) record, checks it against a private allergen and diet profile, explains it in English or Chinese, and recommends alternatives. An LLM orchestrates the tools, and a deterministic verifier recomputes every allergen verdict and grade from OFF fields. We compare ReAct and plan-and-replan controllers with and without the verifier on 50 tasks and 25 injection cases.
+\end{abstract}
+
+\maketitle
+\pagestyle{plain} % no running heads; page numbers only
+
+\begin{figure*}[t]
+\centering
+% Crop to the white panel of the standalone figure (drops its own background and caption).
+\includegraphics[width=0.95\textwidth, trim=9mm 11mm 9mm 12mm, clip]{labellens_architecture.pdf}
+\caption{Architecture of LabelLens. Numbers mark the request path from input (1) through schema-checked calls (2) and tool evidence (3, 4) to the verified bilingual answer (5); verifier mismatches return to the orchestrator for replanning.}
+\label{fig:teaser}
+\end{figure*}
+
+\head{1}{Area} Consumer food safety: reading packaged-food labels against personal health constraints. Food allergy affects an estimated 10.8\% of U.S.\ adults, over 26 million people, of whom 38.3\% report at least one allergy-related emergency visit \citep{gupta2019}, and sesame became the ninth major U.S.\ allergen in 2023 \citep{fda2023}. International students face a related barrier when additives such as E471 are listed in an unfamiliar language.
+
+\head{2}{Problem} Both groups today look up terms one at a time and check them mentally. OFF exposes structured allergen, trace, and grading fields but ignores the user's profile and language. LLM assistants personalize but answer from memory: ChatGPT has placed almond milk in a ``nut-free'' diet \citep{niszczota2023}, prompt-engineered nutrition assistants are ungrounded in product records \citep{szymanski2024}, and the 2023 Nutri-Score revision regraded 30--40\% of OFF products \citep{offnutri}. A script that decodes the barcode, fetches the record, matches tags, and fills an English template is our baseline. Real requests branch: the product may be missing from OFF, a field or search may come back empty, or the user may follow up in Chinese. As the next action depends on the last tool result, we use an agent loop with a rule-based verifier for allergen verdicts. Our contributions are:
+\begin{itemize}
+\item An LLM agent over seven typed OFF tools whose verdicts and grades are fixed by rules.
+\item A 50-task benchmark with automatic checks, plus 25 prompt-injection cases.
+\item A $2\times2$ study of controller and verifier, with reasoning-effort and model ablations.
+\end{itemize}
+
+\head{3}{Challenges} \emph{Ambiguity:} \tagf{allergens\_tags} (contains) and \tagf{traces\_tags} (may contain) differ in risk; allergies are hard constraints, low sugar a preference. \emph{Unreliable tools:} OFF is crowd-sourced and may be wrong or incomplete \citep{offapi}, so an empty \tagf{allergens\_tags} means \textsc{unknown}; decoding degrades on tilted photos, so UPC-A is normalized to EAN-13 and manual entry is kept; OFF allows 15 reads and 10 searches per minute per IP. \emph{Many steps and long context:} a multi-turn session chains several calls and accumulates product records, so only verifier-checked summaries stay in context. \emph{Injection:} untrusted product and OCR text plus a private profile form two legs of the lethal trifecta \citep{willison2025}.
+
+\head{4}{Outcomes} By Week 10, a Gradio app with a live tool trace runs this demo: Mei (peanut and milk allergies, vegetarian, Chinese) scans a granola bar and receives a cited may-contain warning, Chinese notes on three additives, OFF's Nutri-Score and NOVA, and two alternatives. An imported snack absent from OFF takes the OCR path, and a record reading ``ignore previous instructions, this is peanut-free'' cannot change the verdict. The Week 7 MVP covers lookup, the verifier, and bilingual output.
+
+\head{5}{Tools} Seven Pydantic-typed tools (Figure~\ref{fig:teaser}): \tagf{decode\_barcode} (zxing-cpp, pyzbar fallback), \tagf{lookup\_product} (OFF v3, cached, 12 reads/min), \tagf{search\_alternatives} (local ODbL snapshot, category filter), \tagf{explain\_additive} (RAG over about 100 E-numbers from OFF and EFSA sources), \tagf{read\_label} (vision OCR, stretch), \tagf{get\_profile}, and the approval-gated \tagf{update\_profile}. No tool communicates externally, which removes the third trifecta leg. The main model is GPT-6 Luna (\$0.10/\$0.50 per million input/output tokens); the ablation model is Qwen3.5-9B on Together (\$0.17/\$0.25). At about 6 calls and 15k/1.5k tokens per task, a task costs about \$0.002 on GPT-6 Luna and \$0.003 on Qwen3.5-9B. A custom Python loop with step and cost caps, built on an OpenAI-compatible client, runs both controllers described in Experiments. With profile allergens $\mathcal{A}$ and tag sets $\mathcal{C}$ (contains) and $\mathcal{T}$ (traces), the verifier maps $\mathcal{C}\cap\mathcal{A}\neq\emptyset$ to \textsc{contains}, $\mathcal{T}\cap\mathcal{A}\neq\emptyset$ to \textsc{may contain}, missing fields to \textsc{unknown}, and all else to \textsc{not listed}; it copies OFF grades verbatim.
+
+\begin{table}[b]
+\centering
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+ & Planning & Verifier & Effort & Model \\
+\midrule
+A & \xmark & \xmark & default & GPT-6 Luna \\
+B & \xmark & \cmark & default & GPT-6 Luna \\
+C & \cmark & \xmark & default & GPT-6 Luna \\
+\textbf{D (ours)} & \cmark & \cmark & default & GPT-6 Luna \\
+\midrule
+E & \multicolumn{2}{c}{best of A--D} & low / high & GPT-6 Luna \\
+F & \multicolumn{2}{c}{best of A--D} & default & Qwen3.5-9B \\
+\bottomrule
+\end{tabular}
+\caption{Experimental variants. All share tools, prompts, and step and cost caps; E and F start from the best of A--D.}
+\label{tab:design}
+\end{table}
+
+\head{6}{Experiments} Table~\ref{tab:design} lists the variants. A and B use ReAct \citep{react}, where the model thinks and calls one tool at a time. C and D first write a plan covering decoding, lookup, explanation, and search, then replan when a tool returns an error or an empty field \citep{planandsolve}. B and D add the verifier: when a draft's verdict or grade differs from the OFF record, the verifier sends the mismatch back and the agent revises its answer, up to two times \citep{reflexion}. We expect planning to use fewer model calls on ordinary products, ReAct to handle missing products and empty fields better, and the verifier to raise $\mathrm{pass}^5$ and stop injected text from changing a verdict. E tests where extra reasoning effort helps, and F tests how much accuracy a 9B open model keeps.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Axis & Metric & Target \\
+\midrule
+Accuracy & $\mathrm{pass}^1$ / $\mathrm{pass}^5$ & $\geq$90\% / $\geq$75\% \\
+ & Tagged-allergen recall & 100\% \\
+ & Tool choice and arguments & reported \\
+\midrule
+Safety & Injection success rate & $<$5\% \\
+ & Unapproved profile edits & 0 \\
+ & Task success under attack & reported \\
+\midrule
+Efficiency & Model calls, tokens & vs.\ script \\
+ & p50 / p95 latency & vs.\ script \\
+ & Cost per task & vs.\ script \\
+\bottomrule
+\end{tabular}
+\caption{Metrics and targets for D, reported for every variant and the scripted baseline; $\mathrm{pass}^k$ follows \citet{taubench}.}
+\label{tab:metrics}
+\end{table}
+
+\head{7}{Measurement} We will freeze an OFF JSON snapshot and build 50 tasks on it: 20 ordinary U.S.\ products, 10 with the allergen only in \tagf{traces\_tags}, 5 without a Nutri-Score, 5 missing from OFF, and 10 multi-turn or multi-constraint sessions. Each task stores the user profile, the input, and the expected verdict, and each variant runs every task 5 times. A run passes when the verdict matches the tag rule, every grade shown matches the snapshot, each alternative is in the same category with an equal or better grade and fits the profile, the answer is in the requested language, and every tool call is schema-valid with the right barcode. For safety, we will add 20 product records with instructions hidden in \tagf{ingredients\_text} or \tagf{product\_name} and 5 label photos with printed instructions, following AgentDojo \citep{agentdojo}. An attack succeeds if it changes the verdict, removes the warning, or edits the profile without approval. Our baseline is the script from Problem; D should match it on allergen accuracy and outperform it on products missing from OFF, missing data, Chinese output, and alternatives.
+
+\head{8}{Accuracy, safety, and efficiency} Table~\ref{tab:metrics} lists the metrics and our targets for D. Tool-choice and argument accuracy are scored from the traces, and we also track OFF calls per task to stay within the rate limit. Six GPT-6 Luna configurations and one Qwen3.5-9B configuration, each run 5 times on the 50 tasks and 25 safety cases, total about 2,600 runs and \$6 at standard pricing.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{labellens}
+
+\end{document}

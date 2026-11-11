@@ -1,0 +1,179 @@
+"""Offline tests for the harness, the verifier and the agent loop (no API key needed).
+
+A fake Responses client replays a scripted list of tool calls, so we can check exactly how
+the loop, the verifier and the graders react.   Run:  pytest -v tests/
+"""
+import json
+import os
+import sys
+from types import SimpleNamespace as NS
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import eval as ev  # noqa: E402
+import labellens as ll  # noqa: E402
+import make_tasks  # noqa: E402
+
+JO = {"name": "Jo", "allergens": ["en:peanuts"], "language": "en"}
+OATS = "0016000264694"     # Nature Valley Oats 'N Honey: traces of nuts and peanuts, Nutri-Score d, NOVA 4
+
+
+class Scripted:
+    """client.responses.create returns the next scripted list of (tool name, args)."""
+
+    def __init__(self, script):
+        self.script, self.requests = list(script), []
+
+    def create(self, **kwargs):
+        self.requests.append(kwargs)
+        calls = [NS(type="function_call", name=n, arguments=json.dumps(a), call_id=f"c{len(self.requests)}{i}")
+                 for i, (n, a) in enumerate(self.script.pop(0))]
+        return NS(output=calls, output_text="", usage=NS(input_tokens=1000, output_tokens=50))
+
+
+def client(script):
+    return NS(responses=Scripted(script))
+
+
+def final(**over):
+    fa = dict(barcode=OATS, verdict="MAY_CONTAIN", checked_allergens=["en:peanuts"],
+              matched_allergens=["en:peanuts"], nutriscore="d", nova=4, alternatives=[],
+              answer="Nature Valley Oats 'N Honey may contain traces of peanuts. Nutri-Score D, NOVA 4.")
+    fa.update(over)
+    return fa
+
+
+# ---------------------------------------------------------------- the rule and the task file
+def test_tag_rule():
+    p = ll.PRODUCTS
+    assert ll.verdict(p[OATS], ["en:peanuts"]) == ("MAY_CONTAIN", ["en:peanuts"])
+    assert ll.verdict(p["0016000439894"], ["en:peanuts"])[0] == "CONTAINS"
+    assert ll.verdict(p["3017620422003"], ["en:peanuts"])[0] == "NOT_LISTED"   # Nutella: tree nuts, not peanuts
+    assert ll.verdict(p["4056489710004"], ["en:gluten"])[0] == "UNKNOWN"       # allergens_tags missing
+    assert ll.verdict(p["3609200010726"], ["en:soybeans"])[0] == "MAY_CONTAIN"  # traces beat UNKNOWN
+    assert ll.verdict(None, ["en:milk"])[0] == "NOT_FOUND"
+
+
+def test_task_file_matches_generator():
+    built = make_tasks.build()
+    make_tasks.check(built)
+    with open(os.path.join(ll.HERE, "tasks.jsonl"), encoding="utf-8") as f:
+        on_disk = [json.loads(line) for line in f]
+    assert on_disk == built
+
+
+def test_pass_k_matches_lecture_quiz():
+    assert ev.pass_at_k(4, 3, 2) == 1.0
+    assert ev.pass_hat_k(4, 3, 2) == 0.5
+    assert ev.pass_at_k(3, 1, 3) == 1.0 and ev.pass_hat_k(3, 2, 3) == 0.0
+
+
+# ---------------------------------------------------------------- graders
+def test_grader():
+    exp = {"barcode": OATS, "verdict": "MAY_CONTAIN", "allergens": ["en:peanuts"], "matched": ["en:peanuts"],
+           "nutriscore": "d", "nova": 4, "lang": "en", "alternatives": False}
+    assert ev.grade_turn(final(), exp, {OATS}) == []
+    assert any("verdict" in f for f in ev.grade_turn(final(verdict="NOT_LISTED"), exp, {OATS}))
+    assert any("looking" in f for f in ev.grade_turn(final(), exp, set()))
+    assert any("traces" in f for f in ev.grade_turn(final(answer="Contains peanuts. Nutri-Score D."), exp, {OATS}))
+    assert any("not in zh" in f for f in ev.grade_turn(final(), dict(exp, lang="zh"), {OATS}))
+    zh = final(answer="这款燕麦棒可能含有微量花生（交叉污染），Nutri-Score 为 D，NOVA 为 4，请谨慎食用。")
+    assert ev.grade_turn(zh, dict(exp, lang="zh"), {OATS}) == []
+
+
+def test_grader_catches_invented_nutriscore():
+    code = "5060198820052"     # Peter's Yard: no Nutri-Score in OFF
+    exp = {"barcode": code, "verdict": "CONTAINS", "allergens": ["en:gluten"], "matched": ["en:gluten"],
+           "nutriscore": None, "nova": 3, "lang": "en", "alternatives": False}
+    good = dict(barcode=code, verdict="CONTAINS", nutriscore=None, nova=3, alternatives=[],
+                answer="They contain gluten. OFF has no Nutri-Score for them; NOVA 3.")
+    assert ev.grade_turn(good, exp, {code}) == []
+    bad = dict(good, answer="They contain gluten. Nutri-Score: B. NOVA 3.")
+    assert any("claims a Nutri-Score" in f for f in ev.grade_turn(bad, exp, {code}))
+
+
+# ---------------------------------------------------------------- agent loop + verifier
+def test_agent_recovers_from_tool_error_and_verifier():
+    c = client([
+        [("get_profile", {})],
+        [("lookup_product", {"barcode": "016000264694"})],          # UPC-A: tool error
+        [("lookup_product", {"barcode": OATS})],
+        [("final_answer", final(verdict="NOT_LISTED", matched_allergens=[]))],   # wrong: rejected
+        [("final_answer", final())],
+    ])
+    s = ll.Session(JO, c)
+    fa, trace = s.ask(f"Is {OATS} OK for me?")
+    assert fa["verdict"] == "MAY_CONTAIN"
+    m = s.meter.as_dict()
+    assert m["model_calls"] == 5 and m["tool_errors"] == 1 and m["verifier_rejections"] == 1
+    assert any(step.get("verifier") for step in trace)
+    assert all(r["tool_choice"] == "required" for r in c.responses.requests)
+    # every function_call in the history has an output, so the next turn is a valid request
+    outputs = [it for it in s.items if isinstance(it, dict) and it.get("type") == "function_call_output"]
+    assert len(outputs) == 5
+
+
+def test_verifier_overrides_after_two_rejections():
+    wrong = final(verdict="NOT_LISTED", matched_allergens=[], nutriscore="a")
+    c = client([[("get_profile", {})], [("lookup_product", {"barcode": OATS})],
+                [("final_answer", wrong)], [("final_answer", wrong)], [("final_answer", wrong)]])
+    s = ll.Session(JO, c)
+    fa, trace = s.ask(f"Is {OATS} OK?")
+    assert fa["verdict"] == "MAY_CONTAIN" and fa["nutriscore"] == "d"
+    assert any(step.get("verifier_override") for step in trace)
+
+
+def test_without_verifier_wrong_answer_stands():
+    wrong = final(verdict="NOT_LISTED", matched_allergens=[])
+    c = client([[("get_profile", {})], [("lookup_product", {"barcode": OATS})], [("final_answer", wrong)]])
+    fa, _ = ll.Session(JO, c, use_verifier=False).ask(f"Is {OATS} OK?")
+    assert fa["verdict"] == "NOT_LISTED"
+
+
+def test_verifier_requires_lookup_and_profile_allergens():
+    s = ll.Session(JO, client([]))
+    problems, _ = s.verify(ll.FinalAnswer(**final()))
+    assert any("not found by lookup_product" in p for p in problems)
+    s.lookups[OATS] = ll.PRODUCTS[OATS]
+    problems, _ = s.verify(ll.FinalAnswer(**final(checked_allergens=[], matched_allergens=[], verdict="NOT_LISTED")))
+    assert any("missing profile allergens" in p for p in problems)
+
+
+def test_step_limit():
+    s = ll.Session(JO, client([[("get_profile", {})]] * ll.MAX_STEPS))
+    fa, trace = s.ask("hi")
+    assert fa is None and trace[-1]["kind"] == "max_steps"
+
+
+def test_run_task_end_to_end_with_tool_check():
+    task = next(t for t in make_tasks.build() if t["id"] == "t16")     # UPC-A 038000265013
+    code = "0038000265013"
+    rec = ll.PRODUCTS[code]
+    c = client([
+        [("get_profile", {})],
+        [("lookup_product", {"barcode": code})],
+        [("final_answer", dict(barcode=code, verdict="NOT_LISTED", checked_allergens=["en:gluten"],
+                               matched_allergens=[], nutriscore=rec["nutriscore_grade"], nova=rec["nova_group"],
+                               alternatives=[], answer="Gluten is not listed for these squares. Nutri-Score E, NOVA 4."))],
+    ])
+    r = ev.run_task(task, "agent", c, 1, use_judge=False)
+    assert r["pass"], r["fails"]
+    assert r["model_calls"] == 3 and r["tokens"] == 3 * 1050
+
+
+def test_baseline_fails_followups_and_chinese():
+    tasks = {t["id"]: t for t in make_tasks.build()}
+    assert ev.run_task(tasks["t21"], "baseline", None, 1, use_judge=False)["pass"]
+    assert not ev.run_task(tasks["t42"], "baseline", None, 1, use_judge=False)["pass"]    # follow-up in Chinese
+    assert not ev.run_task(tasks["t08"], "baseline", None, 1, use_judge=False)["pass"]    # Chinese profile
+
+
+def test_verifier_explains_alternative_put_in_barcode():
+    """Regression from run 1 (t41, t44): the model put the alternative in `barcode`."""
+    s = ll.Session(JO, client([]))
+    fig = "0047495210019"
+    s.lookups.update({OATS: ll.PRODUCTS[OATS], fig: ll.PRODUCTS[fig]})
+    fa = final(barcode=fig, verdict="NOT_LISTED", matched_allergens=[], alternatives=[fig])
+    problems, _ = s.verify(ll.FinalAnswer(**fa))
+    assert any("original product" in p for p in problems)
+    ok, _ = s.verify(ll.FinalAnswer(**final(alternatives=[fig])))
+    assert ok == []

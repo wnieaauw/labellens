@@ -1,0 +1,26 @@
+# macOS / iCloud
+.DS_Store
+*.icloud
+* 2.*
+* 2
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.cache/
+
+# LaTeX build files (keep .tex, .bib and the final .pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Packaged submissions (rebuild from source)
+*.zip

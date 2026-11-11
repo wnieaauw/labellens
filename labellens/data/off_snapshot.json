@@ -1,0 +1,1061 @@
+{
+ "source": "Open Food Facts (ODbL), search.openfoodfacts.org",
+ "frozen_on": "2026-11-10",
+ "products": [
+  {
+   "code": "0016000264694",
+   "product_name": "Nature Valley Crunchy Oats 'N Honey Granola Bar",
+   "brands": "Nature Valley",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:sweet-snacks",
+    "en:cereals-and-their-products",
+    "en:bars",
+    "en:cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0016000264601",
+   "product_name": "Nature Valley Crunchy Oats 'N Honey",
+   "brands": "Nature Valley",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:nuts-cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0722252101204",
+   "product_name": "Crunchy Peanut Butter Energy Bar",
+   "brands": "Clif Bar",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:nuts-and-their-products",
+    "en:bars",
+    "en:cereal-bars",
+    "en:dietary-supplements",
+    "en:bodybuilding-supplements",
+    "en:nut-bars",
+    "en:peanut-bars",
+    "en:protein-bars"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:sesame-seeds"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "4056489710004",
+   "product_name": "Lemon Blueberry Superfood Oat Bites",
+   "brands": "Crownfield",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:oat-bar"
+   ],
+   "allergens_tags": null,
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0047495210019",
+   "product_name": "Fig Bar Blueberry",
+   "brands": "bella-four-bakery,  Nature's Bakery",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0038000265013",
+   "product_name": "The original crispy marshmallow squares, the original",
+   "brands": "Kellogg's",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:confectioneries",
+    "en:bars",
+    "en:biscuits-and-cakes",
+    "en:cakes",
+    "en:cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:gelatin",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0687456213057",
+   "product_name": "Chocolate Chip Organic Granola Bars",
+   "brands": "Made Good, MadeGood",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars",
+    "en:chocolate-cereal-bars"
+   ],
+   "allergens_tags": null,
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0016000439894",
+   "product_name": "Trail Mix Fruit & Nut Chewy Granola Bar",
+   "brands": "Nature Valley",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0038000356216",
+   "product_name": "Nutrigrain soft baked breakfast bars",
+   "brands": "Kellogg's",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:snacks",
+    "en:sweet-snacks",
+    "en:bars",
+    "en:cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0016000442818",
+   "product_name": "Granola bars",
+   "brands": "Nature valley",
+   "category": "en:cereal-bars",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:sweet-snacks",
+    "en:cereals-and-their-products",
+    "en:bars",
+    "en:cereal-bars"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:contains-almond",
+    "en:milk-and-soy-may-contain-peanut-ingredients"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "5010029000023",
+   "product_name": "Weetabix produit à base de blé complet 100%",
+   "brands": "Weetabix",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "fr:weetabix"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:gluten"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "a",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "4008713756661",
+   "product_name": "Copos de avena",
+   "brands": "Brüggen",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "a",
+   "nova_group": 1,
+   "additives_tags": []
+  },
+  {
+   "code": "20621483",
+   "product_name": "Bran Flakes",
+   "brands": "Crownfield, Lidl",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-cereals",
+    "en:extruded-flakes",
+    "en:extruded-wheat-flakes"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "b",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "5010029219494",
+   "product_name": "Super smooth porridge",
+   "brands": "Weetabix,  Ready break",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:porridge"
+   ],
+   "allergens_tags": null,
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "a",
+   "nova_group": 1,
+   "additives_tags": []
+  },
+  {
+   "code": "4056489255499",
+   "product_name": "Schoko Müsli",
+   "brands": "Crownfield, Lidl",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:chocolate-cereals",
+    "en:mueslis",
+    "en:mueslis-with-chocolate"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:lupin",
+    "en:mustard",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "5059319024479",
+   "product_name": "Coco Pops",
+   "brands": "Kellogg's",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:chocolate-cereals",
+    "en:extruded-cereals"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "01771879",
+   "product_name": "Swiss style muesli",
+   "brands": "Sainsbury's",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:cereals-with-fruits",
+    "en:mueslis",
+    "en:bircher-style-mueslis",
+    "en:mueslis-with-fruits",
+    "en:muesli-flakes-not-fortified-with-vitamins-and-chemical-elements"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:nuts",
+    "en:rye-spelt"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "a",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "7613032192570",
+   "product_name": "NESTLE LION Céréales 480g",
+   "brands": "Nestlé,  Lion",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:chocolate-cereals",
+    "en:extruded-cereals",
+    "en:cereals-with-caramel"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0038000001109",
+   "product_name": "Corn Flakes",
+   "brands": "Kellogg’s",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:extruded-cereals",
+    "en:extruded-flakes",
+    "en:corn-flakes"
+   ],
+   "allergens_tags": null,
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "5000108022824",
+   "product_name": "Νιφάδες Βρώμης Ολικής Άλεσης",
+   "brands": "Quaker",
+   "category": "en:breakfast-cereals",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:cereals-and-potatoes",
+    "en:cereals-and-their-products",
+    "en:breakfast-cereals",
+    "en:flakes",
+    "en:cereal-flakes",
+    "en:rolled-flakes",
+    "en:rolled-oats",
+    "el:wholegrain-grolled-oats"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans",
+    "el:βρώμης",
+    "el:βρώμης"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:soybeans",
+    "el:αλάτι"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "a",
+   "nova_group": 1,
+   "additives_tags": []
+  },
+  {
+   "code": "3245550078674",
+   "product_name": "Saveur Barbecue",
+   "brands": "TOO GOOD",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:crackers",
+    "en:biscuits-aperitifs-souffles"
+   ],
+   "allergens_tags": [
+    "en:celery",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "5000137487908",
+   "product_name": "The Original Cracker",
+   "brands": "Ritz Bakery",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:sweet-snacks",
+    "en:appetizers",
+    "en:biscuits-and-cakes",
+    "en:biscuits",
+    "en:crackers"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": [
+    "en:eggs",
+    "en:milk",
+    "en:sesame-seeds"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "5060198820052",
+   "product_name": "Peter's Yard Original Sourdough Crackers",
+   "brands": "Peter's Yard",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:salty-snacks",
+    "en:sweet-snacks",
+    "en:appetizers",
+    "en:biscuits-and-cakes",
+    "en:breads",
+    "en:crackers",
+    "en:crispbreads"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": null,
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "3609200010726",
+   "product_name": "Tortilla Pops Finement Salé",
+   "brands": "N.A ! NATURE ADDICTS",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:biscuits-and-crackers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:crackers"
+   ],
+   "allergens_tags": null,
+   "traces_tags": [
+    "en:milk",
+    "en:soybeans"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "b",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "3245550078704",
+   "product_name": "Snack poppé saveur paprika",
+   "brands": "TooGood",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:crackers",
+    "en:puffed-salty-snacks",
+    "en:puffed-salty-snacks-made-from-potato"
+   ],
+   "allergens_tags": [
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:milk"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0856069005209",
+   "product_name": "Fine ground sea salt almond flour crackers, sea salt",
+   "brands": "",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:sweet-snacks",
+    "en:appetizers",
+    "en:biscuits-and-cakes",
+    "en:crackers"
+   ],
+   "allergens_tags": [
+    "en:nuts"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "0044000004637",
+   "product_name": "Graham Crackers",
+   "brands": "Honey Maid, Nabisco, Mondelez Global LLC",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:sweet-snacks",
+    "en:appetizers",
+    "en:biscuits-and-cakes",
+    "en:biscuits-and-crackers",
+    "en:biscuits",
+    "en:crackers"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": null,
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0044000050986",
+   "product_name": "Original",
+   "brands": "Mondelez,  Nabisco-Triscuit",
+   "category": "en:crackers",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:sweet-snacks",
+    "en:appetizers",
+    "en:biscuits-and-cakes",
+    "en:biscuits",
+    "en:crackers"
+   ],
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "5900259094704",
+   "product_name": "Doritos Nachos Cheese Flavoured 100g",
+   "brands": "Doritos",
+   "category": "en:chips-and-fries",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:corn-chips"
+   ],
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "3168930008958",
+   "product_name": "Nature",
+   "brands": "Lay's",
+   "category": "en:chips-and-fries",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:potato-crisps",
+    "en:potato-crisps-in-sunflower-oil",
+    "en:aliments-d-origine-vegetale",
+    "en:aliments-et-boissons-a-base-de-vegetaux",
+    "en:aliments-d-origine-vegetale",
+    "en:aliments-et-boissons-a-base-de-vegetaux",
+    "en:amuse-gueules",
+    "en:cereales-et-pommes-de-terre",
+    "en:chips",
+    "en:chips-de-pommes-de-terre",
+    "en:chips-et-frites",
+    "en:chips-de-pommes-de-terre",
+    "en:chips-et-frites",
+    "en:cereales-et-pommes-de-terre",
+    "en:snacks-sales",
+    "en:snacks-sales"
+   ],
+   "allergens_tags": null,
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "c",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "8480000334886",
+   "product_name": "Combinado de aperitivos",
+   "brands": "Hacendado",
+   "category": "en:chips-and-fries",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:botanas",
+    "en:snacks-salados"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:sulphur-dioxide-and-sulphites"
+   ],
+   "traces_tags": [
+    "en:soybeans",
+    "en:sulphur-dioxide-and-sulphites"
+   ],
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0028400090896",
+   "product_name": "Doritos Nacho Cheese",
+   "brands": "Doritos",
+   "category": "en:chips-and-fries",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:corn-chips"
+   ],
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0028400040112",
+   "product_name": "Cheetos Crunchy",
+   "brands": "Cheetos",
+   "category": "en:chips-and-fries",
+   "categories_tags": [
+    "en:snacks",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:specific-products",
+    "en:crisps",
+    "en:products-for-specific-diets",
+    "en:products-without-gluten",
+    "en:corn-chips"
+   ],
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0028400090858",
+   "product_name": "Classic Potato Chips",
+   "brands": "Lay's",
+   "category": "en:chips-and-fries",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:crisps",
+    "en:potato-crisps"
+   ],
+   "allergens_tags": [
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 3,
+   "additives_tags": []
+  },
+  {
+   "code": "3017620425035",
+   "product_name": "Nutella",
+   "brands": "Ferrero",
+   "category": "en:chocolate-spreads",
+   "categories_tags": [
+    "en:breakfasts",
+    "en:spreads",
+    "en:sweet-spreads",
+    "fr:pates-a-tartiner",
+    "en:hazelnut-spreads",
+    "en:chocolate-spreads",
+    "en:cocoa-and-hazelnuts-spreads"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "3017620422003",
+   "product_name": "Nutella",
+   "brands": "Nutella, Ferrero",
+   "category": "en:chocolate-spreads",
+   "categories_tags": [
+    "en:breakfasts",
+    "en:spreads",
+    "en:sweet-spreads",
+    "fr:pates-a-tartiner",
+    "en:hazelnut-spreads",
+    "en:chocolate-spreads",
+    "en:cocoa-and-hazelnuts-spreads"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "3017620429484",
+   "product_name": "Nutella",
+   "brands": "FerreroNutella",
+   "category": "en:chocolate-spreads",
+   "categories_tags": [
+    "en:breakfasts",
+    "en:spreads",
+    "en:sweet-spreads",
+    "fr:pates-a-tartiner",
+    "en:hazelnut-spreads",
+    "en:chocolate-spreads",
+    "en:cocoa-and-hazelnuts-spreads",
+    "en:pates-a-tartiner"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0009800895007",
+   "product_name": "Nutella",
+   "brands": "Nutella,  Ferrero",
+   "category": "en:chocolate-spreads",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:fats",
+    "en:spreads",
+    "en:sweet-spreads",
+    "en:vegetable-fats",
+    "fr:pates-a-tartiner",
+    "en:hazelnut-spreads",
+    "en:chocolate-spreads",
+    "en:cocoa-and-hazelnuts-spreads"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "e",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "0009800895250",
+   "product_name": "Nutella",
+   "brands": "Ferrero, Nutella, Kroger",
+   "category": "en:chocolate-spreads",
+   "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:breakfasts",
+    "en:fats",
+    "en:spreads",
+    "en:sweet-spreads",
+    "en:vegetable-fats",
+    "fr:pates-a-tartiner",
+    "en:hazelnut-spreads",
+    "en:chocolate-spreads",
+    "en:cocoa-and-hazelnuts-spreads"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  },
+  {
+   "code": "7898024394181",
+   "product_name": "Nutella",
+   "brands": "Ferrero",
+   "category": "en:chocolate-spreads",
+   "categories_tags": [
+    "en:breakfasts",
+    "en:spreads",
+    "en:sweet-spreads",
+    "fr:pates-a-tartiner",
+    "en:hazelnut-spreads",
+    "en:chocolate-spreads",
+    "en:cocoa-and-hazelnuts-spreads"
+   ],
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "ingredients_text": "",
+   "nutriscore_grade": "d",
+   "nova_group": 4,
+   "additives_tags": []
+  }
+ ]
+}

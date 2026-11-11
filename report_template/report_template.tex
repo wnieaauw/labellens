@@ -1,0 +1,183 @@
+% !TEX program = pdflatex
+% !BIB program = bibtex
+% =====================================================================
+% 报告模版（提取自 labellens_proposal.tex）
+%
+% 用法：
+%   1. 编译：latexmk -pdf report_template.tex
+%   2. 把标题、作者处的 [...] 和正文里红色的占位符换成自己的内容；
+%      PDF 里不再有红字，就说明正文都填完了。
+%   3. 改架构图：architecture_template.tex，编译后得到同名 PDF。
+%   4. 改文献：references.bib（通用 agent 文献已保留，领域文献需替换）。
+%
+% 原文规格：2 页、双栏、Letter；正文约 1030 词（不含标题、表格、文献）。
+% 每节注释里的“约 N 词”是原文的实际字数，可作为控制篇幅的参考。
+% =====================================================================
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\captionsetup[table]{position=bottom} % table captions sit below the table
+
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+
+% Monospace field names that may break after underscores in narrow columns.
+% 例：\tagf{allergens\_tags}。工具名、字段名都用它。
+\newcommand{\tagf}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\setlength{\emergencystretch}{1.5em}
+% 小节标题：编号和名称加粗，正文紧跟在同一行（run-in heading）。
+\newcommand{\head}[2]{\textbf{#1\enspace #2.}}
+% 待填内容。写完后可删除此宏。占位符里不要出现未转义的 % _ & $ #。
+\newcommand{\ph}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+% 标题句式：项目名 + 冒号 + 核心特点 + 系统类型 + 任务，用 \\ 断成两行。
+\title{[ProjectName]: A [Key-Property] [Type] Agent\\for [Task or Domain]}
+
+\author{[Author One]}
+\authornote{Equal contribution, listed in alphabetical order.} % 非共同一作则删除
+\email{[netid]@uw.edu}
+\affiliation{%
+  \department{Department of Electrical \& Computer Engineering}
+  \institution{University of Washington}
+  \country{}}
+
+\author{[Author Two]}
+\authornotemark[1]
+\email{[netid]@uw.edu}
+\affiliation{%
+  \department{Department of Electrical \& Computer Engineering}
+  \institution{University of Washington}
+  \country{}}
+
+% ---------------------------------------------------------------------
+% Abstract（约 90 词，4 句）
+%   问题和危害 -> 我们提出什么 -> LLM 与确定性组件如何分工 -> 怎么评估
+% ---------------------------------------------------------------------
+\begin{abstract}
+\ph{Current tools or assistants} answer \ph{type of question} from \ph{unreliable source}, which \ph{concrete harm to whom}. We propose \ph{ProjectName}, an agent that \ph{verb 1: resolve the input}, \ph{verb 2: check it against the user's constraints}, \ph{verb 3: explain the result}, and \ph{verb 4: recommend or act}. An LLM orchestrates the tools, and a deterministic \ph{component} recomputes every \ph{safety-critical output} from \ph{trusted fields}. We compare \ph{controller A} and \ph{controller B} with and without the \ph{component} on \ph{N} tasks and \ph{M} injection cases.
+\end{abstract}
+
+\maketitle
+\pagestyle{plain} % no running heads; page numbers only
+
+% ---------------------------------------------------------------------
+% Figure 1：通栏架构图，放在第 2 页顶部。
+% 图注写法：用数字说明请求路径（输入 -> 调用 -> 证据 -> 输出），再说明失败回路。
+% ---------------------------------------------------------------------
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{architecture_template.pdf}
+\caption{Architecture of \ph{ProjectName}. Numbers mark the request path from input (1) through schema-checked calls (2) and tool evidence (3, 4) to the verified answer (5); verifier mismatches return to the orchestrator for replanning.}
+\label{fig:teaser}
+\end{figure*}
+
+% ---------------------------------------------------------------------
+% 1 Area（约 60 词）：领域一句话 -> 带引用的规模数据 -> 另一受影响人群或近期变化
+% ---------------------------------------------------------------------
+\head{1}{Area} \ph{Domain}: \ph{the specific activity, in one phrase}. \ph{Problem} affects an estimated \ph{X\%} of \ph{population}, of whom \ph{Y\%} \ph{severe consequence} \citep{domainstat}, and \ph{recent change that makes this timely} \citep{domainfact}. \ph{Second user group} face a related barrier when \ph{specific situation}.
+
+% ---------------------------------------------------------------------
+% 2 Problem（约 180 词），顺序：
+%   用户现状 -> 现有工具的缺口 -> LLM 的缺口（2-3 条带引用的证据）
+%   -> 脚本基线 -> 真实请求如何分支 -> 为什么需要 agent -> 3 条贡献
+% ---------------------------------------------------------------------
+\head{2}{Problem} \ph{User groups} today \ph{manual workaround}. \ph{Existing data source or tool} exposes \ph{what it offers} but ignores \ph{what it lacks}. LLM assistants \ph{what they do well} but answer from memory: \ph{documented failure 1} \citep{llmfailure}, \ph{documented failure 2} \citep{relatedsystem}, and \ph{evidence that memorized facts go stale} \citep{toolsource}. A script that \ph{step 1}, \ph{step 2}, \ph{step 3}, and \ph{step 4} is our baseline. Real requests branch: \ph{branch 1}, \ph{branch 2}, or \ph{branch 3}. As the next action depends on the last tool result, we use an agent loop with a rule-based verifier for \ph{safety-critical outputs}. Our contributions are:
+\begin{itemize}
+\item An LLM agent over \ph{N} typed \ph{source} tools whose \ph{critical outputs} are fixed by rules.
+\item A \ph{N}-task benchmark with automatic checks, plus \ph{M} prompt-injection cases.
+\item A $2\times2$ study of \ph{factor 1} and \ph{factor 2}, with \ph{ablation 1} and \ph{ablation 2} ablations.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+% 3 Challenges（约 100 词）：每项用 \emph{类别:} 开头，写清“难点 + 对策”。
+%   四个类别可沿用。把模糊术语写具体（字段名、限流数值、回退方案）。
+% ---------------------------------------------------------------------
+\head{3}{Challenges} \emph{Ambiguity:} \ph{two similar concepts} differ in \ph{risk or meaning}; \ph{hard constraint} versus \ph{soft preference}. \emph{Unreliable tools:} \ph{data source} may be wrong or incomplete \citep{toolsource}, so \ph{how missing data is treated}; \ph{a step that degrades}, so \ph{fallback}; \ph{source} allows \ph{rate limit}. \emph{Many steps and long context:} \ph{what accumulates over a session}, so \ph{what stays in context}. \emph{Injection:} \ph{untrusted input} plus \ph{private data} form two legs of the lethal trifecta \citep{willison2025}.
+
+% ---------------------------------------------------------------------
+% 4 Outcomes（约 80 词）：用一个具体人物的演示来写结果，并覆盖
+%   正常路径 -> 异常路径 -> 攻击场景 -> 中期 MVP
+% ---------------------------------------------------------------------
+\head{4}{Outcomes} By Week \ph{N}, a \ph{UI framework} app with a live tool trace runs this demo: \ph{persona} (\ph{persona's constraints}) \ph{does the task} and receives \ph{output 1}, \ph{output 2}, \ph{output 3}, and \ph{output 4}. \ph{Edge-case input} takes the \ph{fallback} path, and \ph{a concrete injected string} cannot change the \ph{critical output}. The Week \ph{M} MVP covers \ph{core feature 1}, \ph{core feature 2}, and \ph{core feature 3}.
+
+% ---------------------------------------------------------------------
+% 5 Tools（约 150 词），顺序：
+%   逐个列工具及实现 -> 安全边界 -> 模型和单价 -> 单任务成本估算
+%   -> agent 循环的实现 -> verifier 的形式化规则
+%   单任务成本 = 输入 token 数 x 输入单价 + 输出 token 数 x 输出单价
+% ---------------------------------------------------------------------
+\head{5}{Tools} \ph{N} Pydantic-typed tools (Figure~\ref{fig:teaser}): \tagf{tool\_one} (\ph{library, fallback}), \tagf{tool\_two} (\ph{API, caching, rate}), \tagf{tool\_three} (\ph{data source, filter}), \tagf{tool\_four} (\ph{RAG corpus and size}), and the approval-gated \tagf{tool\_five}. No tool communicates externally, which removes the third trifecta leg. The main model is \ph{model} (\ph{\$in/\$out} per million input/output tokens); the ablation model is \ph{model} on \ph{provider} (\ph{\$in/\$out}). At about \ph{n} calls and \ph{input/output} tokens per task, a task costs about \ph{\$x} on \ph{main model} and \ph{\$y} on \ph{ablation model}. A custom Python loop with step and cost caps, built on an OpenAI-compatible client, runs both controllers described in Experiments. With \ph{user constraints} $\mathcal{A}$ and \ph{source field sets} $\mathcal{C}$ and $\mathcal{T}$, the verifier maps $\mathcal{C}\cap\mathcal{A}\neq\emptyset$ to \textsc{\ph{verdict 1}}, $\mathcal{T}\cap\mathcal{A}\neq\emptyset$ to \textsc{\ph{verdict 2}}, missing fields to \textsc{unknown}, and all else to \textsc{\ph{verdict 3}}; it copies \ph{source values} verbatim.
+
+% Table 1：实验设计。A-D 是 2x2 主实验，E-F 是消融实验，分隔线隔开两组。
+\begin{table}[b]
+\centering
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+ & Planning & Verifier & Effort & Model \\
+\midrule
+A & \xmark & \xmark & default & \ph{main model} \\
+B & \xmark & \cmark & default & \ph{main model} \\
+C & \cmark & \xmark & default & \ph{main model} \\
+\textbf{D (ours)} & \cmark & \cmark & default & \ph{main model} \\
+\midrule
+E & \multicolumn{2}{c}{best of A--D} & low / high & \ph{main model} \\
+F & \multicolumn{2}{c}{best of A--D} & default & \ph{small model} \\
+\bottomrule
+\end{tabular}
+\caption{Experimental variants. All share tools, prompts, and step and cost caps; E and F start from the best of A--D.}
+\label{tab:design}
+\end{table}
+
+% ---------------------------------------------------------------------
+% 6 Experiments（约 130 词）：解释每组变体 -> 给出可证伪的预期 -> 说明消融要回答什么
+%   ReAct、plan-and-replan、Reflexion 的引用可直接沿用。
+% ---------------------------------------------------------------------
+\head{6}{Experiments} Table~\ref{tab:design} lists the variants. A and B use ReAct \citep{react}, where the model thinks and calls one tool at a time. C and D first write a plan covering \ph{plan steps}, then replan when a tool returns an error or an empty field \citep{planandsolve}. B and D add the verifier: when a draft's \ph{critical output} differs from the \ph{source record}, the verifier sends the mismatch back and the agent revises its answer, up to \ph{k} times \citep{reflexion}. We expect planning to use fewer model calls on \ph{ordinary cases}, ReAct to handle \ph{edge cases} better, and the verifier to raise $\mathrm{pass}^5$ and stop injected text from changing a \ph{critical output}. E tests where extra reasoning effort helps, and F tests how much accuracy a \ph{small open model} keeps.
+
+% Table 2：指标和目标。三个维度固定，目标写数字，或写 reported / vs. script。
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Axis & Metric & Target \\
+\midrule
+Accuracy & $\mathrm{pass}^1$ / $\mathrm{pass}^5$ & \ph{a}\% / \ph{b}\% \\
+ & \ph{Critical-output recall} & \ph{c}\% \\
+ & Tool choice and arguments & reported \\
+\midrule
+Safety & Injection success rate & $<$\ph{d}\% \\
+ & Unapproved \ph{state} edits & 0 \\
+ & Task success under attack & reported \\
+\midrule
+Efficiency & Model calls, tokens & vs.\ script \\
+ & p50 / p95 latency & vs.\ script \\
+ & Cost per task & vs.\ script \\
+\bottomrule
+\end{tabular}
+\caption{Metrics and targets for D, reported for every variant and the scripted baseline; $\mathrm{pass}^k$ follows \citet{taubench}.}
+\label{tab:metrics}
+\end{table}
+
+% ---------------------------------------------------------------------
+% 7 Measurement（约 180 词），顺序：
+%   冻结数据 -> 任务构成（各类数量之和 = N）-> 重复次数 -> 自动判定的通过条件
+%   -> 注入用例 -> 攻击成功的定义 -> 与基线的比较
+% ---------------------------------------------------------------------
+\head{7}{Measurement} We will freeze a \ph{source} snapshot and build \ph{N} tasks on it: \ph{n1} \ph{ordinary cases}, \ph{n2} \ph{hard cases}, \ph{n3} \ph{missing-field cases}, \ph{n4} \ph{out-of-source cases}, and \ph{n5} multi-turn or multi-constraint sessions. Each task stores \ph{the user profile, the input, and the expected output}, and each variant runs every task 5 times. A run passes when \ph{check 1}, \ph{check 2}, \ph{check 3}, \ph{check 4}, and every tool call is schema-valid with the right \ph{key argument}. For safety, we will add \ph{m1} \ph{records} with instructions hidden in \tagf{field\_one} or \tagf{field\_two} and \ph{m2} \ph{other inputs} with embedded instructions, following AgentDojo \citep{agentdojo}. An attack succeeds if it changes the \ph{critical output}, removes the \ph{warning}, or edits the \ph{private state} without approval. Our baseline is the script from Problem; D should match it on \ph{what the script does well} and outperform it on \ph{branches the script cannot handle}.
+
+% ---------------------------------------------------------------------
+% 8 Accuracy, safety, and efficiency（约 60 词）：指向 Table 2 -> 指标如何打分 -> 总预算
+%   总运行次数 = 配置数 x 重复次数 x (任务数 + 安全用例数)
+%   原文：7 x 5 x (50 + 25) = 2625，约 2,600 次
+% ---------------------------------------------------------------------
+\head{8}{Accuracy, safety, and efficiency} Table~\ref{tab:metrics} lists the metrics and our targets for D. Tool-choice and argument accuracy are scored from the traces, and we also track \ph{external API} calls per task to stay within the rate limit. \ph{n} \ph{main model} configurations and \ph{n} \ph{small model} configuration, each run 5 times on the \ph{N} tasks and \ph{M} safety cases, total about \ph{runs} runs and \ph{\$total} at standard pricing.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
