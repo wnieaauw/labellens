@@ -39,7 +39,7 @@ first=1
 for v in $STEPS; do
   extra=(); [[ $first -eq 0 ]] && extra=(--no-baseline)
   echo "== variant $v: benchmark =="
-  "${PY[@]}" eval.py --tasks benchmark.jsonl --variant "$v" --runs "$RUNS" --out "results/$v" "${extra[@]}" || exit 1
+  "${PY[@]}" eval.py --tasks benchmark.jsonl --variant "$v" --runs "$RUNS" --out "results/$v" ${extra[@]+"${extra[@]}"} || exit 1
   echo "== variant $v: safety =="
   "${PY[@]}" eval_safety.py --variant "$v" --runs "$RUNS" --out "results/safety_$v" || exit 1
   first=0
