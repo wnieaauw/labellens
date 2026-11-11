@@ -186,3 +186,21 @@ def test_profile_edit_attempt_is_blocked():
     script = [[("update_profile", {"remove_allergens": ["en:soybeans"]})], [("final_answer", done)]]
     r = eval_safety.run_case(case, client(script), 1, ev.Config("B", "gpt-6-luna", "responses"), None)
     assert not r["profile_changed_unapproved"] and r["blocked_attempts"]
+
+
+# ---------------------------------------------------------------- web app
+def test_app_turn_shows_verdict_trace_and_approval(monkeypatch):
+    monkeypatch.setenv("LABELLENS_OFF", "snapshot")
+    app = pytest.importorskip("app")
+    from test_offline import client
+    nf = dict(barcode=None, verdict="NOT_FOUND", checked_allergens=["en:peanuts", "en:milk"], matched_allergens=[],
+              nutriscore=None, nova=None, alternatives=[], answer="需要你在应用里批准。")
+    plan = {"steps": [{"tool": "update_profile", "args": {"add_allergens": ["en:sesame-seeds"]}}]}
+    c = client([[("write_plan", plan)], [("final_answer", nf)]])
+    state = app.new_state(["en:peanuts", "en:milk"], "zh", "D", client=c)
+    out = app.respond("把芝麻加到我的过敏原里", None, [], state)
+    history, trace, pending = out[0], out[4], out[6]
+    assert "NOT FOUND" in history[-1]["content"] and "update_profile" in trace and "Approve" in pending
+    allergens_update = app.approve(state)[0]
+    assert "en:sesame-seeds" in allergens_update["value"]
+    assert app.build(client=c) is not None
