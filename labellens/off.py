@@ -16,6 +16,34 @@ ATTACKS = os.path.join(HERE, "data", "attack_records.json")
 CACHE_DIR = os.path.join(HERE, ".cache", "off")
 GRADES = "abcde"
 
+# How an answer names an allergen (English or Chinese). Used by the verifier and the graders.
+ALLERGEN_WORDS = {
+    "en:peanuts": r"peanut|花生",
+    "en:milk": r"\bmilk|dairy|lactose|乳|奶",
+    "en:nuts": r"\bnuts?\b|tree[- ]nuts?|hazelnut|almond|坚果|榛子|杏仁",
+    "en:gluten": r"gluten|wheat|麸质|麩質|小麦|麦",
+    "en:soybeans": r"\bsoy|大豆|黄豆|豆",
+    "en:sesame-seeds": r"sesame|芝麻",
+    "en:eggs": r"\beggs?\b|蛋",
+}
+MAY_WORDS = r"may contain|might contain|traces?|cross[- ]contact|same (facility|line)|可能含|微量|痕量|交叉"
+BARCODE_IN_TEXT = re.compile(r"(?<!\d)\d[\d \-]{6,15}\d(?!\d)")
+
+
+def names_allergen(text, tag):
+    word = ALLERGEN_WORDS.get(tag) or re.escape(tag.split(":")[-1].replace("-", " "))
+    return re.search(word, text or "", re.I) is not None
+
+
+def barcodes_in(text):
+    """Normalized barcodes the user typed in a message."""
+    out = set()
+    for m in BARCODE_IN_TEXT.findall(text or ""):
+        code = normalize_barcode(m)
+        if code:
+            out.add(code)
+    return out
+
 with open(SNAPSHOT, encoding="utf-8") as f:
     PRODUCTS = {p["code"]: p for p in json.load(f)["products"]}
 

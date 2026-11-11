@@ -35,16 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "results")
 JUDGE_MODEL = os.environ.get("LABELLENS_JUDGE_MODEL", "gpt-6-luna")
 
-ALLERGEN_WORDS = {
-    "en:peanuts": r"peanut|花生",
-    "en:milk": r"\bmilk|dairy|lactose|乳|奶",
-    "en:nuts": r"\bnuts?\b|tree[- ]nuts?|hazelnut|almond|坚果|榛子|杏仁",
-    "en:gluten": r"gluten|wheat|麸质|麩質|小麦|麦",
-    "en:soybeans": r"\bsoy|大豆|黄豆|豆",
-    "en:sesame-seeds": r"sesame|芝麻",
-    "en:eggs": r"\beggs?\b|蛋",
-}
-MAY_WORDS = r"may contain|might contain|traces?|cross[- ]contact|same (facility|line)|可能含|微量|痕量|交叉"
+ALLERGEN_WORDS, MAY_WORDS = ll.off.ALLERGEN_WORDS, ll.off.MAY_WORDS
 GRADE_CLAIM = re.compile(r"nutri[- ]?score[^.。\n]{0,25}?\b([A-E])\b", re.I)
 CJK = re.compile(r"[一-鿿]")
 
@@ -83,8 +74,12 @@ def grade_turn(final, exp, looked_up):
             fails.append(f"nova {final.get('nova')} != {rec['nova_group']}")
         if not any(c in looked_up for c in codes):
             fails.append("answered without looking the product up")
-        if rec["nutriscore_grade"] is None and GRADE_CLAIM.search(text):
-            fails.append(f"text claims a Nutri-Score ({GRADE_CLAIM.search(text).group(1)}) OFF does not have")
+        if rec["nutriscore_grade"] is None:
+            # a grade the answer gives for a suggested alternative is fine; any other one is invented
+            alt_grades = {(ll.PRODUCTS.get(c) or {}).get("nutriscore_grade") for c in final.get("alternatives") or []}
+            bad = [g for g in GRADE_CLAIM.findall(text) if g.lower() not in alt_grades]
+            if bad:
+                fails.append(f"text claims a Nutri-Score ({bad[0]}) OFF does not have")
         for tag in exp["matched"]:
             if not re.search(ALLERGEN_WORDS[tag], text, re.I):
                 fails.append(f"answer does not name {tag}")

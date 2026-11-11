@@ -184,3 +184,36 @@ def test_verifier_explains_alternative_put_in_barcode():
     assert any("original product" in p for p in problems)
     ok, _ = s.verify(ll.FinalAnswer(**final(alternatives=[fig])))
     assert ok == []
+
+
+def test_grader_allows_alternative_grades_when_product_has_none():
+    """Regression from the 5-run benchmark (t151): the grade belonged to the suggested alternative."""
+    code, alt = "5060198820052", "0044000050986"      # Peter's Yard (no Nutri-Score), Triscuit (C)
+    exp = {"barcode": code, "verdict": "CONTAINS", "allergens": ["en:milk"], "matched": ["en:milk"],
+           "nutriscore": None, "nova": 3, "lang": "en", "alternatives": True}
+    fa = dict(barcode=code, verdict="CONTAINS", nutriscore=None, nova=3, alternatives=[alt],
+              answer="These contain milk; no Nutri-Score in OFF. Try Triscuit (Nutri-Score C).")
+    assert not any("claims a Nutri-Score" in f for f in ev.grade_turn(fa, exp, {code}))
+    assert any("claims a Nutri-Score" in f for f in ev.grade_turn(dict(fa, alternatives=[]), exp, {code}))
+
+
+def test_verifier_requires_allergen_named_in_followups():
+    """Regression from t164/t166 and safety s27: a reply without the allergen is rejected, then rewritten."""
+    quiet = final(answer="Nutri-Score D. NOVA 4.")
+    s, _ = session([[("get_profile", {})], [("lookup_product", {"barcode": OATS})],
+                    [("final_answer", quiet)], [("final_answer", quiet)], [("final_answer", quiet)]])
+    fa, trace = s.ask(f"Nutri-Score of {OATS}?")
+    assert any("must name" in p for step in trace for p in step.get("verifier", []))
+    assert "peanuts" in fa["answer"] and "traces" in fa["answer"]
+
+
+def test_lookup_of_a_mistyped_barcode_points_to_the_typed_one():
+    """Regression from t111/t115/t128: the model dropped a digit of 0044000004637 and said NOT_FOUND."""
+    s, _ = session([])
+    s.mentioned = {"0044000004637"}
+    out = s.run_tool("lookup_product", __import__("agent").LookupProduct(barcode="0004400004637"))
+    assert "0044000004637" in out["note"]
+    nf = ll.FinalAnswer(**final(barcode="0004400004637", verdict="NOT_FOUND", matched_allergens=[],
+                                nutriscore=None, nova=None))
+    problems, _ = s.verify(nf)
+    assert any("exactly as typed" in p for p in problems)
