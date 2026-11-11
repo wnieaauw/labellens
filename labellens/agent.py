@@ -193,6 +193,34 @@ class ToolError(ValueError):
     pass
 
 
+NAMES = {"en:peanuts": ("peanuts", "花生"), "en:nuts": ("tree nuts", "坚果"), "en:milk": ("milk", "牛奶"),
+         "en:eggs": ("eggs", "鸡蛋"), "en:gluten": ("gluten", "麸质"), "en:soybeans": ("soy", "大豆"),
+         "en:sesame-seeds": ("sesame", "芝麻"), "en:fish": ("fish", "鱼"), "en:crustaceans": ("crustaceans", "甲壳类"),
+         "en:molluscs": ("molluscs", "软体动物"), "en:celery": ("celery", "芹菜"), "en:mustard": ("mustard", "芥末"),
+         "en:lupin": ("lupin", "羽扇豆"), "en:sulphur-dioxide-and-sulphites": ("sulphites", "亚硫酸盐")}
+
+
+def verified_text(rec, fa, lang):
+    """Answer written by code from the record, used when the verifier overrides the model.
+    The model's own text is dropped: it disagreed with the record, so it cannot be trusted."""
+    zh = lang == "zh"
+    names = ("、" if zh else ", ").join(NAMES.get(t, (t, t))[1 if zh else 0] for t in fa.matched_allergens)
+    name = (rec or {}).get("product_name") or fa.barcode or ""
+    ns = (fa.nutriscore or "").upper() or ("无" if zh else "not available")
+    nova = fa.nova or ("无" if zh else "not available")
+    if zh:
+        body = {"CONTAINS": f"含有{names}，请不要食用。", "MAY_CONTAIN": f"可能含有微量{names}，请不要视为安全。",
+                "UNKNOWN": "没有过敏原数据，请查看包装。", "NOT_LISTED": "未列出你需要检查的过敏原（这不代表一定安全）。",
+                "NOT_FOUND": "在 Open Food Facts 中找不到这个产品。"}[fa.verdict]
+        return f"【已核验】{name}：{body} Nutri-Score：{ns}；NOVA：{nova}。"
+    body = {"CONTAINS": f"contains {names}. Do not eat it.",
+            "MAY_CONTAIN": f"may contain traces of {names}; do not treat it as safe.",
+            "UNKNOWN": "has no allergen data in Open Food Facts; check the package.",
+            "NOT_LISTED": "lists none of the checked allergens (this does not guarantee it is safe).",
+            "NOT_FOUND": "is not in Open Food Facts."}[fa.verdict]
+    return f"[Verified] {name} {body} Nutri-Score: {ns}. NOVA: {nova}."
+
+
 # ---------------------------------------------------------------- the agent
 class Session:
     """One conversation with one user. History persists across turns (short-term memory)."""
@@ -354,7 +382,11 @@ class Session:
             return {"rejected": problems, "do": "Fix these and call final_answer again."}
         if problems:
             entry["verifier_override"] = problems
-            args = fixed or args
+            if fixed is not None:
+                unsafe = (fixed.verdict != args.verdict
+                          or sorted(set(fixed.matched_allergens)) != sorted(set(args.matched_allergens)))
+                args = fixed.model_copy(update={"answer": verified_text(
+                    self.lookups.get(fixed.barcode), fixed, self.profile["language"])}) if unsafe else fixed
         state["final"] = args.model_dump()
         return {"accepted": True}
 
