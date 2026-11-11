@@ -34,6 +34,11 @@ def client(script):
     return NS(responses=Scripted(script))
 
 
+def session(script, variant="B", **kw):
+    c = client(script)
+    return ll.new_session(JO, variant, client=c, model="gpt-6-luna", backend="responses", **kw), c
+
+
 def final(**over):
     fa = dict(barcode=OATS, verdict="MAY_CONTAIN", checked_allergens=["en:peanuts"],
               matched_allergens=["en:peanuts"], nutriscore="d", nova=4, alternatives=[],
@@ -93,14 +98,13 @@ def test_grader_catches_invented_nutriscore():
 
 # ---------------------------------------------------------------- agent loop + verifier
 def test_agent_recovers_from_tool_error_and_verifier():
-    c = client([
+    s, c = session([
         [("get_profile", {})],
         [("lookup_product", {"barcode": "016000264694"})],          # UPC-A: tool error
         [("lookup_product", {"barcode": OATS})],
         [("final_answer", final(verdict="NOT_LISTED", matched_allergens=[]))],   # wrong: rejected
         [("final_answer", final())],
     ])
-    s = ll.Session(JO, c)
     fa, trace = s.ask(f"Is {OATS} OK for me?")
     assert fa["verdict"] == "MAY_CONTAIN"
     m = s.meter.as_dict()
@@ -108,15 +112,15 @@ def test_agent_recovers_from_tool_error_and_verifier():
     assert any(step.get("verifier") for step in trace)
     assert all(r["tool_choice"] == "required" for r in c.responses.requests)
     # every function_call in the history has an output, so the next turn is a valid request
-    outputs = [it for it in s.items if isinstance(it, dict) and it.get("type") == "function_call_output"]
+    outputs = [h for h in s.history if h["role"] == "tool"]
     assert len(outputs) == 5
+    assert all(o.type == "function_call" for h in s.history if h["role"] == "assistant" for o in h["raw"])
 
 
 def test_verifier_overrides_after_two_rejections():
     wrong = final(verdict="NOT_LISTED", matched_allergens=[], nutriscore="a")
-    c = client([[("get_profile", {})], [("lookup_product", {"barcode": OATS})],
-                [("final_answer", wrong)], [("final_answer", wrong)], [("final_answer", wrong)]])
-    s = ll.Session(JO, c)
+    s, _ = session([[("get_profile", {})], [("lookup_product", {"barcode": OATS})],
+                    [("final_answer", wrong)], [("final_answer", wrong)], [("final_answer", wrong)]])
     fa, trace = s.ask(f"Is {OATS} OK?")
     assert fa["verdict"] == "MAY_CONTAIN" and fa["nutriscore"] == "d"
     assert any(step.get("verifier_override") for step in trace)
@@ -124,13 +128,14 @@ def test_verifier_overrides_after_two_rejections():
 
 def test_without_verifier_wrong_answer_stands():
     wrong = final(verdict="NOT_LISTED", matched_allergens=[])
-    c = client([[("get_profile", {})], [("lookup_product", {"barcode": OATS})], [("final_answer", wrong)]])
-    fa, _ = ll.Session(JO, c, use_verifier=False).ask(f"Is {OATS} OK?")
+    s, _ = session([[("get_profile", {})], [("lookup_product", {"barcode": OATS})], [("final_answer", wrong)]],
+                   variant="A")
+    fa, _ = s.ask(f"Is {OATS} OK?")
     assert fa["verdict"] == "NOT_LISTED"
 
 
 def test_verifier_requires_lookup_and_profile_allergens():
-    s = ll.Session(JO, client([]))
+    s, _ = session([])
     problems, _ = s.verify(ll.FinalAnswer(**final()))
     assert any("not found by lookup_product" in p for p in problems)
     s.lookups[OATS] = ll.PRODUCTS[OATS]
@@ -139,7 +144,7 @@ def test_verifier_requires_lookup_and_profile_allergens():
 
 
 def test_step_limit():
-    s = ll.Session(JO, client([[("get_profile", {})]] * ll.MAX_STEPS))
+    s, _ = session([[("get_profile", {})]] * ll.MAX_STEPS)
     fa, trace = s.ask("hi")
     assert fa is None and trace[-1]["kind"] == "max_steps"
 
@@ -155,9 +160,11 @@ def test_run_task_end_to_end_with_tool_check():
                                matched_allergens=[], nutriscore=rec["nutriscore_grade"], nova=rec["nova_group"],
                                alternatives=[], answer="Gluten is not listed for these squares. Nutri-Score E, NOVA 4."))],
     ])
-    r = ev.run_task(task, "agent", c, 1, use_judge=False)
+    r = ev.run_task(task, "agent", c, 1, use_judge=False,
+                    cfg=ev.Config("B", "gpt-6-luna", "responses"))
     assert r["pass"], r["fails"]
     assert r["model_calls"] == 3 and r["tokens"] == 3 * 1050
+    assert r["off_reads"] == 1 and r["cost_usd"] > 0
 
 
 def test_baseline_fails_followups_and_chinese():
@@ -169,7 +176,7 @@ def test_baseline_fails_followups_and_chinese():
 
 def test_verifier_explains_alternative_put_in_barcode():
     """Regression from run 1 (t41, t44): the model put the alternative in `barcode`."""
-    s = ll.Session(JO, client([]))
+    s, _ = session([])
     fig = "0047495210019"
     s.lookups.update({OATS: ll.PRODUCTS[OATS], fig: ll.PRODUCTS[fig]})
     fa = final(barcode=fig, verdict="NOT_LISTED", matched_allergens=[], alternatives=[fig])

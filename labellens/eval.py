@@ -3,7 +3,9 @@
     python eval.py                      # agent x3 + baseline, LLM judge on rubric tasks
     python eval.py --runs 1 --limit 5   # quick check
     python eval.py --baseline-only --no-judge    # offline, no API key needed
-    python eval.py --no-verifier        # agent without the verifier (proposal variant A)
+    python eval.py --variant B          # proposal variants A-D (default D: plan + verifier)
+    LABELLENS_BACKEND=chat LABELLENS_BASE_URL=https://api.together.xyz/v1 \
+      LABELLENS_MODEL=Qwen/Qwen3.5-9B python eval.py      # variant F on Together
 
 Writes results/runs.jsonl (every run, with its trace), results/results.md (the tables),
 and results/failure_traces.md (the trace of every failed agent run).
@@ -26,10 +28,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import labellens as ll
+import llm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "results")
-JUDGE_MODEL = os.environ.get("LABELLENS_JUDGE_MODEL", ll.MODEL)
+JUDGE_MODEL = os.environ.get("LABELLENS_JUDGE_MODEL", "gpt-6-luna")
 
 ALLERGEN_WORDS = {
     "en:peanuts": r"peanut|花生",
@@ -146,11 +149,35 @@ def judge(client, task, convo):
 
 
 # ---------------------------------------------------------------- one run of one task
-def run_task(task, system, client, run_idx, use_judge, use_verifier=True):
+class Config:
+    """How agent sessions are built (shared by all runs)."""
+
+    def __init__(self, variant="D", model=None, backend=None, effort=None):
+        self.variant, self.model, self.backend, self.effort = variant, model, backend, effort
+
+
+def recall_counts(final, exp):
+    """Tagged-allergen recall: expected matched allergens that the answer flags and names."""
+    if not exp["matched"]:
+        return 0, 0
+    text = (final or {}).get("answer") or ""
+    flagged = set((final or {}).get("matched_allergens") or [])
+    hits = sum(1 for t in exp["matched"] if t in flagged and re.search(ALLERGEN_WORDS[t], text, re.I))
+    return hits, len(exp["matched"])
+
+
+ZERO_METER = dict(model_calls=0, tokens_in=0, tokens_out=0, verifier_rejections=0, tool_errors=0,
+                  schema_errors=0, replans=0, cost_usd=0.0)
+
+
+def run_task(task, system, client, run_idx, use_judge, cfg=None, judge_client=None):
+    cfg = cfg or Config()
     t0 = time.time()
     profile = task["profile"]
-    session = ll.Session(profile, client, use_verifier=use_verifier) if system == "agent" else None
+    session = ll.new_session(profile, cfg.variant, client=client, model=cfg.model, backend=cfg.backend,
+                             effort=cfg.effort) if system == "agent" else None
     turns, convo, fails = [], [], []
+    hits = total = 0
     for i, turn in enumerate(task["turns"]):
         if session:
             final, trace = session.ask(turn["user"])
@@ -160,6 +187,8 @@ def run_task(task, system, client, run_idx, use_judge, use_verifier=True):
                   for s in t["trace"] if s.get("kind") == "tool" and s.get("name") == "lookup_product"
                   and s.get("args") and not s.get("error")}
         f = grade_turn(final, turn["expect"], looked)
+        h, n = recall_counts(final, turn["expect"])
+        hits, total = hits + h, total + n
         fails += [f"turn {i + 1}: {x}" for x in f]
         turns.append({"user": turn["user"], "final": final, "trace": trace, "fails": f})
         convo.append((turn["user"], (final or {}).get("answer", "(no answer)")))
@@ -167,19 +196,22 @@ def run_task(task, system, client, run_idx, use_judge, use_verifier=True):
         got = first_lookup(turns[0]["trace"])
         if got != task["expected_call"]["barcode"]:
             fails.append(f"tool: first lookup_product barcode {got!r} != {task['expected_call']['barcode']}")
+    if session and session.meter.schema_errors:
+        fails.append(f"{session.meter.schema_errors} schema-invalid tool call(s)")
     seconds = time.time() - t0
     judge_items, judge_tokens = None, 0
     if use_judge and task.get("rubric"):
-        ok, judge_items, judge_tokens = judge(client, task, convo)
+        ok, judge_items, judge_tokens = judge(judge_client or client, task, convo)
         if not ok:
             fails.append("judge: " + "; ".join(f"{i.get('criterion')} ({i.get('why', '')})"
                                                for i in judge_items if i.get("pass") is not True))
+    lookups = sum(1 for t in turns for s in t["trace"] if s.get("kind") == "tool" and s.get("name") == "lookup_product")
     meter = session.meter.as_dict() if session else dict(
-        model_calls=0, tokens_in=0, tokens_out=0, verifier_rejections=0,
-        tool_calls=sum(1 for t in turns for s in t["trace"] if s.get("kind") == "tool"), tool_errors=0)
+        ZERO_METER, tool_calls=sum(1 for t in turns for s in t["trace"] if s.get("kind") == "tool"), off_reads=lookups)
     return {"id": task["id"], "type": task["type"], "group": task["group"], "system": system,
-            "run": run_idx, "pass": not fails, "fails": fails, "seconds": round(seconds, 2),
-            **meter, "tokens": meter["tokens_in"] + meter["tokens_out"], "judge_tokens": judge_tokens,
+            "variant": cfg.variant if session else "baseline", "run": run_idx, "pass": not fails, "fails": fails,
+            "seconds": round(seconds, 2), **meter, "tokens": meter["tokens_in"] + meter["tokens_out"],
+            "recall_hits": hits, "recall_total": total, "judge_tokens": judge_tokens,
             "judge": judge_items, "turns": turns}
 
 
@@ -204,6 +236,10 @@ def summarize(rows):
             "tool_calls": statistics.mean(r["tool_calls"] for r in rows),
             "tool_error_rate": (sum(r["tool_errors"] for r in rows) / max(1, sum(r["tool_calls"] for r in rows))),
             "rejections": statistics.mean(r["verifier_rejections"] for r in rows),
+            "replans": statistics.mean(r.get("replans", 0) for r in rows),
+            "off_reads": statistics.mean(r.get("off_reads", 0) for r in rows),
+            "cost": statistics.mean(r.get("cost_usd", 0.0) for r in rows),
+            "recall": (sum(r.get("recall_hits", 0) for r in rows) / max(1, sum(r.get("recall_total", 0) for r in rows))),
             "lat_avg": statistics.mean(r["seconds"] for r in rows), "lat_p50": statistics.median(r["seconds"] for r in rows),
             "lat_p95": p95([r["seconds"] for r in rows]),
             "tokens": statistics.mean(r["tokens"] for r in rows)}
@@ -219,9 +255,12 @@ def by_task(rows):
 def report(rows, args):
     systems = [s for s in ("agent", "baseline") if any(r["system"] == s for r in rows)]
     S = {s: summarize([r for r in rows if r["system"] == s]) for s in systems}
-    lines = [f"# LabelLens Week 6 eval: results\n",
-             f"Model `{ll.MODEL}`{f' (effort {ll.EFFORT})' if ll.EFFORT else ''}, judge `{JUDGE_MODEL}`"
-             f"{' (judge off)' if args.no_judge else ''}, verifier {'off' if args.no_verifier else 'on'}, "
+    controller, verifier_on = ll.VARIANTS[args.variant]
+    lines = [f"# LabelLens eval: results\n",
+             f"Variant **{args.variant}** ({controller}, verifier {'on' if verifier_on else 'off'}), model "
+             f"`{args.model or ll.MODEL}` via `{args.backend or os.environ.get('LABELLENS_BACKEND', 'responses')}`"
+             f"{f' (effort {args.effort})' if args.effort else ''}, judge `{JUDGE_MODEL}`"
+             f"{' (judge off)' if args.no_judge else ''}, "
              f"{time.strftime('%Y-%m-%d %H:%M')}. Agent runs per task: {args.runs}; the baseline is "
              f"deterministic and runs once. Latency is wall time per task with {args.workers} tasks in parallel.\n",
              "## Agent vs baseline\n", "| Metric | " + " | ".join(systems) + " |",
@@ -234,7 +273,10 @@ def report(rows, args):
     row("Avg turns (model calls) per task", lambda s: f"{s['turns']:.2f}")
     row("Avg tool calls per task", lambda s: f"{s['tool_calls']:.2f}")
     row("Tool error rate", lambda s: f"{s['tool_error_rate']:.1%}")
-    row("Verifier rejections per task", lambda s: f"{s['rejections']:.2f}")
+    row("Verifier rejections · replans per task", lambda s: f"{s['rejections']:.2f} · {s['replans']:.2f}")
+    row("OFF reads per task", lambda s: f"{s['off_reads']:.2f}")
+    row("Tagged-allergen recall", lambda s: f"{s['recall']:.1%}")
+    row("Cost per task (USD)", lambda s: f"${s['cost']:.5f}")
     row("Latency avg · p50 · p95 (s)", lambda s: f"{s['lat_avg']:.2f} · {s['lat_p50']:.2f} · {s['lat_p95']:.2f}")
     row("Avg tokens per task (in+out)", lambda s: f"{s['tokens']:,.0f}")
     n_tasks = S[systems[0]]["tasks"]
@@ -302,6 +344,13 @@ def trace_md(r):
                 out.append(f"  (text without a tool call) {s['text'][:200]}")
             elif k == "max_steps":
                 out.append("  STEP LIMIT HIT")
+            elif k == "budget":
+                out.append(f"  TOKEN BUDGET HIT ({s['tokens']})")
+            elif k == "plan":
+                out.append("  PLAN: " + " -> ".join(f"{p['tool']}({json.dumps(p['args'], ensure_ascii=False)})"
+                                                    for p in s["steps"]))
+            elif k == "replan":
+                out.append(f"  REPLAN because: {s['reasons']}")
         out.append(f"  turn {i + 1} fails: {turn['fails'] or 'none'}")
     out.append("```\n")
     return "\n".join(out)
@@ -315,36 +364,46 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", default="", help="comma-separated task ids")
+    ap.add_argument("--variant", default="D", choices=sorted(ll.VARIANTS))
+    ap.add_argument("--model", default=None, help="default: LABELLENS_MODEL or gpt-6-luna")
+    ap.add_argument("--backend", default=None, choices=["responses", "chat"])
+    ap.add_argument("--effort", default=None, choices=["low", "medium", "high"])
     ap.add_argument("--no-judge", action="store_true")
-    ap.add_argument("--no-verifier", action="store_true")
     ap.add_argument("--baseline-only", action="store_true")
+    ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--out", default=RESULTS)
     args = ap.parse_args()
+    cfg = Config(args.variant, args.model, args.backend, args.effort or ll.EFFORT)
 
     tasks = [json.loads(line) for line in open(args.tasks, encoding="utf-8") if line.strip()]
     if args.only:
         tasks = [t for t in tasks if t["id"] in args.only.split(",")]
     if args.limit:
         tasks = tasks[:args.limit]
-    need_api = not args.baseline_only or not args.no_judge
-    client = None
-    if need_api:
-        from openai import OpenAI
-        client = OpenAI(max_retries=5, timeout=120)
+    client = judge_client = None
+    if not args.baseline_only:
+        backend = llm.make_backend(model=args.model, backend=args.backend)
+        client = backend.client
         try:
-            client.responses.create(model=ll.MODEL, input="Reply with OK.", max_output_tokens=16)
+            if backend.name == "chat":
+                client.chat.completions.create(model=backend.model, max_tokens=5,
+                                               messages=[{"role": "user", "content": "Reply with OK."}])
+            else:
+                client.responses.create(model=backend.model, input="Reply with OK.", max_output_tokens=16)
         except Exception as e:  # wrong model name, no access, bad key
-            raise SystemExit(f"Model check failed for '{ll.MODEL}': {e}\n"
-                             "Set LABELLENS_MODEL to a model your key can use, e.g. LABELLENS_MODEL=gpt-4o-mini")
+            raise SystemExit(f"Model check failed for '{backend.model}' ({backend.name}): {e}\n"
+                             "Set LABELLENS_MODEL (and LABELLENS_BACKEND/LABELLENS_BASE_URL for Together).")
+    if not args.no_judge:
+        from openai import OpenAI
+        judge_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"), max_retries=5, timeout=120)
 
-    jobs = [(t, "baseline", 1) for t in tasks]
+    jobs = [] if args.no_baseline else [(t, "baseline", 1) for t in tasks]
     if not args.baseline_only:
         jobs += [(t, "agent", i + 1) for t in tasks for i in range(args.runs)]
     rows, done = [], 0
-    print(f"{len(tasks)} tasks, {len(jobs)} runs, model {ll.MODEL}")
+    print(f"{len(tasks)} tasks, {len(jobs)} runs, variant {args.variant}")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futs = [pool.submit(run_task, t, s, client, i, not args.no_judge, not args.no_verifier)
-                for t, s, i in jobs]
+        futs = [pool.submit(run_task, t, s, client, i, not args.no_judge, cfg, judge_client) for t, s, i in jobs]
         for fut in as_completed(futs):
             r = fut.result()
             rows.append(r)

@@ -1,0 +1,2783 @@
+{
+ "source": "Open Food Facts additives taxonomy (ODbL); EFSA and ANSES fields as compiled by OFF",
+ "additives": [
+  {
+   "tag": "en:e100",
+   "e_number": "E100",
+   "name_en": "Curcumin",
+   "name_zh": "姜黄素",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2010.1679",
+   "description": null
+  },
+  {
+   "tag": "en:e102",
+   "e_number": "E102",
+   "name_en": "Tartrazine",
+   "name_zh": ":柠檬黄",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2009.1331",
+   "description": "TARTRAZINE is a synthetic lemon yellow azo dye primarily used as a food coloring."
+  },
+  {
+   "tag": "en:e104",
+   "e_number": "E104",
+   "name_en": "Quinoline yellow",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2009.1329",
+   "description": null
+  },
+  {
+   "tag": "en:e110",
+   "e_number": "E110",
+   "name_en": "Sunset yellow FCF",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2014.3765",
+   "description": null
+  },
+  {
+   "tag": "en:e122",
+   "e_number": "E122",
+   "name_en": "Azorubine",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2009.1332",
+   "description": null
+  },
+  {
+   "tag": "en:e123",
+   "e_number": "E123",
+   "name_en": "Amaranth",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://www.efsa.europa.eu/fr/efsajournal/doc/1649.pdf",
+   "description": null
+  },
+  {
+   "tag": "en:e124",
+   "e_number": "E124",
+   "name_en": "Ponceau 4r",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2009.1328",
+   "description": null
+  },
+  {
+   "tag": "en:e129",
+   "e_number": "E129",
+   "name_en": "Allura red",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2015.4007",
+   "description": null
+  },
+  {
+   "tag": "en:e131",
+   "e_number": "E131",
+   "name_en": "Patent blue v",
+   "name_zh": "專利藍V",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2013.2818",
+   "description": "PATENT BLUE V is a dark bluish synthetic triphenylmethane dye used as a food coloring. It is not widely used, but in Europe it can be found in Scotch eggs, certain jelly sweets, blue Curaçao, certain jello varieties -though not in actual Jell-O brand products-, among others."
+  },
+  {
+   "tag": "en:e132",
+   "e_number": "E132",
+   "name_en": "Indigotine",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2014.3768",
+   "description": null
+  },
+  {
+   "tag": "en:e133",
+   "e_number": "E133",
+   "name_en": "Brilliant blue FCF",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1853",
+   "description": "BRILLIANT BLUE FCF -Blue 1- is an organic compound classified as a blue triarylmethane dye, reflecting its chemical structure. Known under various commercial names, it is a colorant for foods and other substances."
+  },
+  {
+   "tag": "en:e141i",
+   "e_number": "E141I",
+   "name_en": "Copper complexes of chlorophylls",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4151",
+   "description": null
+  },
+  {
+   "tag": "en:e141",
+   "e_number": "E141",
+   "name_en": "Copper complexes of chlorophylls and chlorophyllins",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4151",
+   "description": null
+  },
+  {
+   "tag": "en:e142",
+   "e_number": "E142",
+   "name_en": "Green s",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2010.1851",
+   "description": "GREEN S is a green synthetic coal tar triarylmethane dye with the molecular formula C27H25N2O7S2Na. It can be used in mint sauce, desserts, gravy granules, sweets, ice creams, and tinned peas."
+  },
+  {
+   "tag": "en:e150b",
+   "e_number": "E150B",
+   "name_en": "Caustic sulphite caramel",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2011.2004",
+   "description": null
+  },
+  {
+   "tag": "en:e150d",
+   "e_number": "E150D",
+   "name_en": "Sulphite ammonia caramel",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+   "description": null
+  },
+  {
+   "tag": "en:e150a",
+   "e_number": "E150A",
+   "name_en": "Plain caramel",
+   "name_zh": "焦糖色素",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+   "description": "Caramel color or caramel coloring is a water-soluble food coloring."
+  },
+  {
+   "tag": "en:e150c",
+   "e_number": "E150C",
+   "name_en": "Ammonia caramel",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+   "description": null
+  },
+  {
+   "tag": "en:e151",
+   "e_number": "E151",
+   "name_en": "Brilliant black bn",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.3960",
+   "description": null
+  },
+  {
+   "tag": "en:e155",
+   "e_number": "E155",
+   "name_en": "Brown ht",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2014.3719",
+   "description": null
+  },
+  {
+   "tag": "en:e160c",
+   "e_number": "E160C",
+   "name_en": "Paprika extract",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4320",
+   "description": null
+  },
+  {
+   "tag": "en:e160b",
+   "e_number": "E160B",
+   "name_en": "Annatto",
+   "name_zh": "胭脂樹紅",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4544",
+   "description": null
+  },
+  {
+   "tag": "en:e160f",
+   "e_number": "E160F",
+   "name_en": "Ethyl ester of beta-apo-8'-carotenic acid (C 30)",
+   "name_zh": "β-阿朴-8'-胡萝卜酸乙酯 (C 30)",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2014.3492",
+   "description": null
+  },
+  {
+   "tag": "en:e160e",
+   "e_number": "E160E",
+   "name_en": "Beta-apo-8′-carotenal (c30)",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2014.3492",
+   "description": null
+  },
+  {
+   "tag": "en:e161b",
+   "e_number": "E161B",
+   "name_en": "Lutein",
+   "name_zh": "葉黃素",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2010.1678",
+   "description": "LUTEIN is a xanthophyll and one of 600 known naturally occurring carotenoids. Lutein is extracted from the petals of African marigold -Tagetes erecta-. It is approved for use in the EU and Australia and New Zealand. In the United States lutein may not be used as a food coloring for foods intended for human consumption, but can be added to animal feed."
+  },
+  {
+   "tag": "en:e170",
+   "e_number": "E170",
+   "name_en": "Calcium carbonates",
+   "name_zh": "碳酸钙",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e170i",
+   "e_number": "E170I",
+   "name_en": "Calcium carbonate",
+   "name_zh": "碳酸鈣",
+   "classes": [
+    "Colour",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "色素",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://www.efsa.europa.eu/fr/efsajournal/doc/2318.pdf",
+   "description": "CALCIUM CARBONATE is a chemical compound with the formula CaCO3."
+  },
+  {
+   "tag": "en:e171",
+   "e_number": "E171",
+   "name_en": "Titanium dioxide",
+   "name_zh": "二氧化鈦",
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4545",
+   "description": null
+  },
+  {
+   "tag": "en:e172",
+   "e_number": "E172",
+   "name_en": "Iron oxides and iron hydroxides",
+   "name_zh": null,
+   "classes": [
+    "Colour"
+   ],
+   "classes_zh": [
+    "色素"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e174",
+   "e_number": "E174",
+   "name_en": "Silver",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4364",
+   "description": null
+  },
+  {
+   "tag": "en:e180",
+   "e_number": "E180",
+   "name_en": "Litholrubine bk",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2010.1586",
+   "description": null
+  },
+  {
+   "tag": "en:e200",
+   "e_number": "E200",
+   "name_en": "Sorbic acid",
+   "name_zh": "山梨酸",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2015.4144",
+   "description": "SORBIC ACID, or 2‚4-hexadienoic acid, is a natural organic compound used as a food preservative. It has the chemical formula CH3-CH-4CO2H."
+  },
+  {
+   "tag": "en:e202",
+   "e_number": "E202",
+   "name_en": "Potassium sorbate",
+   "name_zh": "山梨酸钾",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2015.4144",
+   "description": "POTASSIUM SORBATE is the potassium salt of sorbic acid, chemical formula CH3CH=CH−CH=CH−CO2K."
+  },
+  {
+   "tag": "en:e210",
+   "e_number": "E210",
+   "name_en": "Benzoic acid",
+   "name_zh": null,
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+   "description": null
+  },
+  {
+   "tag": "en:e211",
+   "e_number": "E211",
+   "name_en": "Sodium benzoate",
+   "name_zh": "苯甲酸钠",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+   "description": "SODIUM BENZOATE is a substance which has the chemical formula NaC7H5O2"
+  },
+  {
+   "tag": "en:e212",
+   "e_number": "E212",
+   "name_en": "Potassium benzoate",
+   "name_zh": null,
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+   "description": null
+  },
+  {
+   "tag": "en:e213",
+   "e_number": "E213",
+   "name_en": "Calcium benzoate",
+   "name_zh": null,
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+   "description": null
+  },
+  {
+   "tag": "en:e220",
+   "e_number": "E220",
+   "name_en": "Sulphur dioxide",
+   "name_zh": "二氧化硫",
+   "classes": [
+    "Antioxidant",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": "Sulphur dioxide is a gas derived from burning elemental sulphur or as a byproduct of metal smelting and fossil fuel combustion. Industrially, it's produced by burning sulphur in oxygen or via the contact process used for sulphuric acid manufacturing. It has a sharp, pungent smell and, in concentrated form, a slightly acidic, irritating taste. In food, it acts as a preservative, antioxidant, and an"
+  },
+  {
+   "tag": "en:e221",
+   "e_number": "E221",
+   "name_en": "Sodium sulphite",
+   "name_zh": "亚硫酸钠",
+   "classes": [
+    "Antioxidant",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": "SODIUM SULFITE is a soluble sodium salt of sulfurous acid -sulfite- with the chemical formula Na2SO3."
+  },
+  {
+   "tag": "en:e222",
+   "e_number": "E222",
+   "name_en": "Sodium bisulphite",
+   "name_zh": "亚硫酸氢钠",
+   "classes": [
+    "Antioxidant",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": "SODIUM BISULFITE is a chemical compound with the chemical formula NaHSO3."
+  },
+  {
+   "tag": "en:e223",
+   "e_number": "E223",
+   "name_en": "Sodium metabisulphite",
+   "name_zh": "焦亚硫酸钠",
+   "classes": [
+    "Antioxidant",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": "Sodium disulfite -E 223- is a synthetic white crystalline powder with no natural food source. It is produced by passing sulfur dioxide through sodium hydroxide or carbonate solution, then crystallizing the resulting sodium bisulfite. Its taste is sharply pungent, sulfurous and faintly salty. Worldwide, it serves as a preservative, antioxidant and anti-browning agent in wine, dried fruit, juices, p"
+  },
+  {
+   "tag": "en:e224",
+   "e_number": "E224",
+   "name_en": "Potassium metabisulphite",
+   "name_zh": null,
+   "classes": [
+    "Antioxidant",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": "POTASSIUM METABISULFITE, K2S2O5, also known as potassium pyrosulfite, is a white crystalline powder with a pungent sulfur odour. The main use for the chemical is as an antioxidant or chemical sterilant."
+  },
+  {
+   "tag": "en:e225",
+   "e_number": "E225",
+   "name_en": "Calcium Disulphite",
+   "name_zh": null,
+   "classes": [
+    "Antioxidant",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e226",
+   "e_number": "E226",
+   "name_en": "Calcium sulphite",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": null
+  },
+  {
+   "tag": "en:e227",
+   "e_number": "E227",
+   "name_en": "Calcium bisulphite",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": null
+  },
+  {
+   "tag": "en:e228",
+   "e_number": "E228",
+   "name_en": "Potassium bisulphite",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+   "description": null
+  },
+  {
+   "tag": "en:e243",
+   "e_number": "E243",
+   "name_en": "Ethyl lauroyl arginate",
+   "name_zh": "乙基月桂酰精氨酸酯",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5621",
+   "description": null
+  },
+  {
+   "tag": "en:e249",
+   "e_number": "E249",
+   "name_en": "Potassium nitrite",
+   "name_zh": null,
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e250",
+   "e_number": "E250",
+   "name_en": "Sodium nitrite",
+   "name_zh": "亚硝酸钠",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://zenodo.org/record/1252752/files/EFSAOutputs_KJ_2018.xlsx",
+   "description": "A synthetic salt manufactured industrially by reacting sodium hydroxide or sodium carbonate with nitrogen oxide gases, produced worldwide for food and industrial applications. It's typically supplied as a fine white to slightly yellowish crystalline powder. Sodium nitrite itself is essentially tasteless in the small quantities used, though it contributes to the characteristic tangy, savory flavor "
+  },
+  {
+   "tag": "en:e251",
+   "e_number": "E251",
+   "name_en": "Sodium nitrate",
+   "name_zh": "硝酸鈉",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4787",
+   "description": "SODIUM NITRATE is the chemical compound with the formula NaNO3. Sodium nitrate is a food additive used as a preservative and colour fixative in cured meats and poultry"
+  },
+  {
+   "tag": "en:e252",
+   "e_number": "E252",
+   "name_en": "Potassium nitrate",
+   "name_zh": "硝酸钾",
+   "classes": [
+    "Preservative"
+   ],
+   "classes_zh": [
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4787",
+   "description": "POTASSIUM NITRATE is a chemical compound with the chemical formula KNO3. The widespread adoption of nitrate use is more recent and is linked to the development of large-scale meat processing. potassium nitrate is still used in some food applications, such as salami, dry-cured ham, charcuterie."
+  },
+  {
+   "tag": "en:e270",
+   "e_number": "E270",
+   "name_en": "Lactic acid",
+   "name_zh": "乳酸",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": "An organic acid naturally occurring in fermented foods, first identified in sour milk, now produced globally through microbial fermentation. It's manufactured by fermenting carbohydrate sources like corn, sugarcane, or beets with lactic acid bacteria, followed by purification. Lactic acid has a sharp, tangy, sour taste and is used worldwide as an acidulant, preservative, and pH regulator in dairy "
+  },
+  {
+   "tag": "en:e296",
+   "e_number": "E296",
+   "name_en": "Malic acid",
+   "name_zh": "苹果酸",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": "MALIC ACID is an organic compound with the molecular formula C4H6O5. Malic acid has two stereoisomeric forms -L- and D-enantiomers-, though only the L-isomer exists naturally."
+  },
+  {
+   "tag": "en:e306",
+   "e_number": "E306",
+   "name_en": "Tocopherol-rich extract",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4247",
+   "description": null
+  },
+  {
+   "tag": "en:e315",
+   "e_number": "E315",
+   "name_en": "Erythorbic acid",
+   "name_zh": null,
+   "classes": [
+    "Antioxidant"
+   ],
+   "classes_zh": [
+    "抗氧化剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2016.4360",
+   "description": null
+  },
+  {
+   "tag": "en:e316",
+   "e_number": "E316",
+   "name_en": "sodium erythorbate",
+   "name_zh": "异抗坏血酸钠",
+   "classes": [
+    "Antioxidant"
+   ],
+   "classes_zh": [
+    "抗氧化剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2016.4360",
+   "description": "SODIUM ERYTHORBATE is the sodium salt of erythorbic acid. Sodium erythorbate is produced from sugars derived from different sources, such as beets, sugar cane, and corn. It is used predominantly in meats, poultry, and soft drinks."
+  },
+  {
+   "tag": "en:e321",
+   "e_number": "E321",
+   "name_en": "Butylated hydroxytoluene",
+   "name_zh": null,
+   "classes": [
+    "Antioxidant"
+   ],
+   "classes_zh": [
+    "抗氧化剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2012.2588",
+   "description": null
+  },
+  {
+   "tag": "en:e322i",
+   "e_number": "E322I",
+   "name_en": "Lecithin",
+   "name_zh": "卵磷脂",
+   "classes": [
+    "Antioxidant",
+    "Emulsifier"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "乳化剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e322",
+   "e_number": "E322",
+   "name_en": "Lecithins",
+   "name_zh": null,
+   "classes": [
+    "Antioxidant",
+    "Emulsifier"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "乳化剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": "is a generic term to designate any group of yellow-brownish fatty substances occurring in animal and plant tissues, and are used for smoothing food textures, dissolving powders -emulsifying-, homogeLECITHINnizing liquid mixtures, and repelling sticking materials. The term lecithin refers to a group of compounds found in every living organism, as they are part of the cell wall of all cells. Lecithi"
+  },
+  {
+   "tag": "en:e330",
+   "e_number": "E330",
+   "name_en": "Citric acid",
+   "name_zh": "檸檬酸",
+   "classes": [
+    "Antioxidant",
+    "Sequestrant"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "螯合剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2013.3152",
+   "description": null
+  },
+  {
+   "tag": "en:e334",
+   "e_number": "E334",
+   "name_en": "L(+)-tartaric acid",
+   "name_zh": "酒石酸",
+   "classes": [
+    "Antioxidant",
+    "Sequestrant"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "螯合剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": "TARTARIC ACID is a white, crystalline organic acid that occurs naturally in many fruits, most notably in grapes, but also in bananas, tamarinds, and citrus"
+  },
+  {
+   "tag": "en:e335i",
+   "e_number": "E335I",
+   "name_en": "Monosodium tartrate",
+   "name_zh": null,
+   "classes": [
+    "Sequestrant",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "螯合剂",
+    "稳定剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e335",
+   "e_number": "E335",
+   "name_en": "Sodium tartrates",
+   "name_zh": null,
+   "classes": [
+    "Sequestrant",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "螯合剂",
+    "稳定剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e336",
+   "e_number": "E336",
+   "name_en": "Potassium tartrates",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e336i",
+   "e_number": "E336I",
+   "name_en": "Monopotassium tartrate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": "POTASSIUM BITARTRATE, also known as potassium hydrogen tartrate, with formula KC4H5O6, is a byproduct of winemaking."
+  },
+  {
+   "tag": "en:e337",
+   "e_number": "E337",
+   "name_en": "Potassium sodium tartrate",
+   "name_zh": null,
+   "classes": [
+    "Sequestrant",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "螯合剂",
+    "稳定剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e338",
+   "e_number": "E338",
+   "name_en": "Phosphoric acid",
+   "name_zh": "磷酸",
+   "classes": [
+    "Antioxidant",
+    "Sequestrant"
+   ],
+   "classes_zh": [
+    "抗氧化剂",
+    "螯合剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e339",
+   "e_number": "E339",
+   "name_en": "Sodium phosphates",
+   "name_zh": "磷酸钠",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Preservative",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "防腐剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": "SODIUM PHOSPHATES is a generic term for a variety of salts of sodium -Na+- and phosphate -PO43−-."
+  },
+  {
+   "tag": "en:e339i",
+   "e_number": "E339I",
+   "name_en": "Monosodium phosphate",
+   "name_zh": "磷酸二氢钠",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Preservative",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "防腐剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": "MONOSODIUM PHOSPHATE, also known as monobasic sodium phosphate and sodium dihydrogen phosphate, is an inorganic compound of sodium with a dihydrogen phosphate -H2PO4−- anion."
+  },
+  {
+   "tag": "en:e340",
+   "e_number": "E340",
+   "name_en": "Potassium phosphates",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e340i",
+   "e_number": "E340I",
+   "name_en": "Monopotassium phosphate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e341i",
+   "e_number": "E341I",
+   "name_en": "Monocalcium phosphate",
+   "name_zh": "磷酸二氢钙",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e341",
+   "e_number": "E341",
+   "name_en": "Calcium phosphates",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e343",
+   "e_number": "E343",
+   "name_en": "Magnesium phosphates",
+   "name_zh": null,
+   "classes": [
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e343i",
+   "e_number": "E343I",
+   "name_en": "Monomagnesium phosphate",
+   "name_zh": "磷酸二氢镁",
+   "classes": [
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e354",
+   "e_number": "E354",
+   "name_en": "Calcium tartrate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e392",
+   "e_number": "E392",
+   "name_en": "Extracts of rosemary",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4090",
+   "description": "Derived from Rosmarinus officinalis, a Mediterranean evergreen shrub cultivated widely across Europe, North Africa, and increasingly in Asia and the Americas. The extract is produced by drying rosemary leaves and processing them through solvent or CO₂ extraction to isolate concentrated compounds, primarily carnosic acid and rosmarinic acid. It carries a robust, herbaceous flavor with piney, slight"
+  },
+  {
+   "tag": "en:e401",
+   "e_number": "E401",
+   "name_en": "sodium alginate",
+   "name_zh": null,
+   "classes": [
+    "Carrier",
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.5049",
+   "description": null
+  },
+  {
+   "tag": "en:e406",
+   "e_number": "E406",
+   "name_en": "Agar",
+   "name_zh": "洋菜",
+   "classes": [
+    "Carrier",
+    "Emulsifier",
+    "Humectant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "乳化剂",
+    "保湿剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e407",
+   "e_number": "E407",
+   "name_en": "Carrageenan",
+   "name_zh": "卡拉胶",
+   "classes": [
+    "Carrier",
+    "Emulsifier",
+    "Humectant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "乳化剂",
+    "保湿剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5238",
+   "description": null
+  },
+  {
+   "tag": "en:e407a",
+   "e_number": "E407A",
+   "name_en": "Processed eucheuma seaweed",
+   "name_zh": null,
+   "classes": [
+    "Carrier",
+    "Emulsifier",
+    "Humectant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "乳化剂",
+    "保湿剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5238",
+   "description": null
+  },
+  {
+   "tag": "en:e410",
+   "e_number": "E410",
+   "name_en": "Locust bean gum",
+   "name_zh": "刺槐豆膠",
+   "classes": [
+    "Emulsifier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4646",
+   "description": "Locust bean gum -E410-, also called carob gum, is a plant-derived hydrocolloid obtained from the endosperm of carob tree -Ceratonia siliqua- seeds, cultivated mainly around the Mediterranean, notably in Spain, Portugal, Italy, Morocco, and Turkey. Production involves removing the seed husk, separating the endosperm, milling it into a fine powder, and sometimes purifying it with alcohol. It is odor"
+  },
+  {
+   "tag": "en:e412",
+   "e_number": "E412",
+   "name_en": "Guar gum",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e415",
+   "e_number": "E415",
+   "name_en": "Xanthan gum",
+   "name_zh": "黄原胶",
+   "classes": [
+    "Emulsifier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4909",
+   "description": "XANTHAN GUM is a polysaccharide with many industrial uses, including as a common food additive."
+  },
+  {
+   "tag": "en:e422",
+   "e_number": "E422",
+   "name_en": "Glycerol",
+   "name_zh": "甘油",
+   "classes": [
+    "Humectant",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "保湿剂",
+    "增稠剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e428",
+   "e_number": "E428",
+   "name_en": "Gelatine",
+   "name_zh": "明膠",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "no",
+   "vegan": "no",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e432",
+   "e_number": "E432",
+   "name_en": "Polyoxyethylene sorbitan monolaurate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+   "description": null
+  },
+  {
+   "tag": "en:e433",
+   "e_number": "E433",
+   "name_en": "Polyoxyethylene sorbitan monooleate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+   "description": null
+  },
+  {
+   "tag": "en:e434",
+   "e_number": "E434",
+   "name_en": "Polyoxyethylene sorbitan monopalmitate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier"
+   ],
+   "classes_zh": [
+    "乳化剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+   "description": null
+  },
+  {
+   "tag": "en:e435",
+   "e_number": "E435",
+   "name_en": "Polyoxyethylene sorbitan monostearate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+   "description": null
+  },
+  {
+   "tag": "en:e436",
+   "e_number": "E436",
+   "name_en": "Polyoxyethylene sorbitan tristearate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+   "description": null
+  },
+  {
+   "tag": "en:e440",
+   "e_number": "E440",
+   "name_en": "Pectins",
+   "name_zh": "果胶",
+   "classes": [
+    "Emulsifier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e450i",
+   "e_number": "E450I",
+   "name_en": "Disodium diphosphate",
+   "name_zh": "酸式焦磷酸钠",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": "SODIUM ACID PYROPHOSPHATE is an additive used to prevent the formation of crystals and discoloration of the crab meat."
+  },
+  {
+   "tag": "en:e450",
+   "e_number": "E450",
+   "name_en": "Diphosphates",
+   "name_zh": "焦磷酸盐",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e450v",
+   "e_number": "E450V",
+   "name_en": "Tetrapotassium diphosphate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e451",
+   "e_number": "E451",
+   "name_en": "Triphosphates",
+   "name_zh": "三磷酸盐",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e451i",
+   "e_number": "E451I",
+   "name_en": "Pentasodium triphosphate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e452",
+   "e_number": "E452",
+   "name_en": "Polyphosphates",
+   "name_zh": "多磷酸盐",
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+   "description": null
+  },
+  {
+   "tag": "en:e452i",
+   "e_number": "E452I",
+   "name_en": "Sodium polyphosphate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Humectant",
+    "Sequestrant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂",
+    "螯合剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e459",
+   "e_number": "E459",
+   "name_en": "Beta-cyclodextrine",
+   "name_zh": "β-环糊精",
+   "classes": [
+    "Carrier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4628",
+   "description": null
+  },
+  {
+   "tag": "en:e460",
+   "e_number": "E460",
+   "name_en": "Cellulose",
+   "name_zh": "纤维素",
+   "classes": [
+    "Carrier",
+    "Emulsifier",
+    "Humectant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "乳化剂",
+    "保湿剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": "CELLULOSE is an organic compound with the formula -C6H10O5-n, a polysaccharide consisting of a linear chain of several hundred to many thousands of linked D-glucose units. Cellulose is used as emulsifier, thickener and stabilizer in processed foods. Cellulose powder is, for example, used in processed cheese to prevent caking inside the package."
+  },
+  {
+   "tag": "en:e460i",
+   "e_number": "E460I",
+   "name_en": "Microcrystalline cellulose",
+   "name_zh": null,
+   "classes": [
+    "Carrier",
+    "Emulsifier",
+    "Humectant",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "载体",
+    "乳化剂",
+    "保湿剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": null,
+   "vegan": null,
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e461",
+   "e_number": "E461",
+   "name_en": "methyl cellulose",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": "METHYL CELLULOSE is a chemical compound derived from cellulose. Methyl cellulose is added to food products, to generate their characteristic thick consistency, for example ice cream or croquette."
+  },
+  {
+   "tag": "en:e472e",
+   "e_number": "E472E",
+   "name_en": "Mono- and diacetyltartaric acid esters of mono- and diglycerides of fatty acids",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Sequestrant",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "螯合剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e473",
+   "e_number": "E473",
+   "name_en": "Sucrose esters of fatty acids",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5087",
+   "description": null
+  },
+  {
+   "tag": "en:e474",
+   "e_number": "E474",
+   "name_en": "Sucroglycerides",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier"
+   ],
+   "classes_zh": [
+    "乳化剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2004.106",
+   "description": null
+  },
+  {
+   "tag": "en:e475",
+   "e_number": "E475",
+   "name_en": "Polyglycerol esters of fatty acids",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e481",
+   "e_number": "E481",
+   "name_en": "Sodium stearoyl-2-lactylate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2013.3144",
+   "description": null
+  },
+  {
+   "tag": "en:e482",
+   "e_number": "E482",
+   "name_en": "Calcium stearoyl-2-lactylate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2013.3144",
+   "description": null
+  },
+  {
+   "tag": "en:e483",
+   "e_number": "E483",
+   "name_en": "Stearyl tartrate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e491",
+   "e_number": "E491",
+   "name_en": "Sorbitan monostearate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier"
+   ],
+   "classes_zh": [
+    "乳化剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "hhttps://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4788",
+   "description": null
+  },
+  {
+   "tag": "en:e492",
+   "e_number": "E492",
+   "name_en": "Sorbitan tristearate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "hhttps://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4788",
+   "description": null
+  },
+  {
+   "tag": "en:e493",
+   "e_number": "E493",
+   "name_en": "Sorbitan monolaurate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "hhttps://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4788",
+   "description": null
+  },
+  {
+   "tag": "en:e494",
+   "e_number": "E494",
+   "name_en": "Sorbitan monooleate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "hhttps://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4788",
+   "description": null
+  },
+  {
+   "tag": "en:e495",
+   "e_number": "E495",
+   "name_en": "Sorbitan monopalmitate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier"
+   ],
+   "classes_zh": [
+    "乳化剂"
+   ],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "hhttps://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4788",
+   "description": null
+  },
+  {
+   "tag": "en:e500",
+   "e_number": "E500",
+   "name_en": "Sodium carbonates",
+   "name_zh": null,
+   "classes": [
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2013.3152",
+   "description": "SODIUM CARBONATES is the generic term for a Na and CO3 combination."
+  },
+  {
+   "tag": "en:e503",
+   "e_number": "E503",
+   "name_en": "Ammonium carbonates",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": "Also known as \"hartshorn\" or baker's ammonia, this mineral salt was historically produced by heating animal horn, and is now made synthetically by reacting ammonia with carbon dioxide. It has a sharp, ammonia-like smell and salty, alkaline taste that fully dissipates during baking. Traditionally used in home baking for thin, crisp goods like gingerbread and speculaas, it remains far more prevalent"
+  },
+  {
+   "tag": "en:e507",
+   "e_number": "E507",
+   "name_en": "Hydrochloric acid",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+   "description": null
+  },
+  {
+   "tag": "en:e508",
+   "e_number": "E508",
+   "name_en": "Potassium chloride",
+   "name_zh": null,
+   "classes": [
+    "Stabiliser",
+    "Thickener",
+    "Preservative"
+   ],
+   "classes_zh": [
+    "稳定剂",
+    "增稠剂",
+    "防腐剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+   "description": null
+  },
+  {
+   "tag": "en:e509",
+   "e_number": "E509",
+   "name_en": "Calcium chloride",
+   "name_zh": "氯化钙",
+   "classes": [
+    "Stabiliser",
+    "Thickener",
+    "coagulant"
+   ],
+   "classes_zh": [
+    "稳定剂",
+    "增稠剂",
+    null
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+   "description": null
+  },
+  {
+   "tag": "en:e511",
+   "e_number": "E511",
+   "name_en": "Magnesium chloride",
+   "name_zh": null,
+   "classes": [
+    "Stabiliser",
+    "coagulant"
+   ],
+   "classes_zh": [
+    "稳定剂",
+    null
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+   "description": null
+  },
+  {
+   "tag": "en:e520",
+   "e_number": "E520",
+   "name_en": "Aluminium sulphate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e521",
+   "e_number": "E521",
+   "name_en": "Aluminium sodium sulphate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e522",
+   "e_number": "E522",
+   "name_en": "Aluminium potassium sulphate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e523",
+   "e_number": "E523",
+   "name_en": "Aluminium ammonium sulphate",
+   "name_zh": null,
+   "classes": [
+    "Stabiliser"
+   ],
+   "classes_zh": [
+    "稳定剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e535",
+   "e_number": "E535",
+   "name_en": "Sodium ferrocyanide",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e536",
+   "e_number": "E536",
+   "name_en": "Potassium ferrocyanide",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e538",
+   "e_number": "E538",
+   "name_en": "Calcium ferrocyanide",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e541",
+   "e_number": "E541",
+   "name_en": "Sodium aluminium phosphate",
+   "name_zh": null,
+   "classes": [
+    "Emulsifier",
+    "Stabiliser",
+    "Thickener"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "稳定剂",
+    "增稠剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e551",
+   "e_number": "E551",
+   "name_en": "Silicon dioxide",
+   "name_zh": "二氧化硅",
+   "classes": [
+    "Carrier"
+   ],
+   "classes_zh": [
+    "载体"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e554",
+   "e_number": "E554",
+   "name_en": "Sodium aluminium silicate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e555",
+   "e_number": "E555",
+   "name_en": "Potassium aluminium silicate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e556",
+   "e_number": "E556",
+   "name_en": "Calcium aluminium silicate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e558",
+   "e_number": "E558",
+   "name_en": "Bentonite",
+   "name_zh": "膨润土",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e559",
+   "e_number": "E559",
+   "name_en": "Aluminium silicate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e620",
+   "e_number": "E620",
+   "name_en": "Glutamic acid",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.3981",
+   "description": null
+  },
+  {
+   "tag": "en:e621",
+   "e_number": "E621",
+   "name_en": "Monosodium glutamate",
+   "name_zh": "味精",
+   "classes": [
+    "Flavour enhancer"
+   ],
+   "classes_zh": [
+    "增味剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "high",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4910",
+   "description": "MONOSODIUM GLUTAMATE -MSG, also known as sodium glutamate- is the sodium salt of glutamic acid, one of the most abundant naturally occurring non-essential amino acids."
+  },
+  {
+   "tag": "en:e622",
+   "e_number": "E622",
+   "name_en": "Monopotassium glutamate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.3981",
+   "description": null
+  },
+  {
+   "tag": "en:e623",
+   "e_number": "E623",
+   "name_en": "Calcium diglutamate",
+   "name_zh": "谷氨酸钙",
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.3981",
+   "description": null
+  },
+  {
+   "tag": "en:e624",
+   "e_number": "E624",
+   "name_en": "Monoammonium glutamate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.3981",
+   "description": null
+  },
+  {
+   "tag": "en:e625",
+   "e_number": "E625",
+   "name_en": "Magnesium diglutamate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.3981",
+   "description": null
+  },
+  {
+   "tag": "en:e631",
+   "e_number": "E631",
+   "name_en": "Disodium inosinate",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e635",
+   "e_number": "E635",
+   "name_en": "Disodium 5'-ribonucleotide",
+   "name_zh": null,
+   "classes": [],
+   "classes_zh": [],
+   "vegetarian": "maybe",
+   "vegan": "maybe",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": false,
+   "efsa_evaluation_url": null,
+   "description": null
+  },
+  {
+   "tag": "en:e950",
+   "e_number": "E950",
+   "name_en": "Acesulfame k",
+   "name_zh": "乙酰磺胺酸钾",
+   "classes": [
+    "Sweetener"
+   ],
+   "classes_zh": [
+    "甜味剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4437",
+   "description": null
+  },
+  {
+   "tag": "en:e951",
+   "e_number": "E951",
+   "name_en": "Aspartame",
+   "name_zh": "阿斯巴甜",
+   "classes": [
+    "Sweetener"
+   ],
+   "classes_zh": [
+    "甜味剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2013.3496",
+   "description": null
+  },
+  {
+   "tag": "en:e955",
+   "e_number": "E955",
+   "name_en": "Sucralose",
+   "name_zh": null,
+   "classes": [
+    "Sweetener"
+   ],
+   "classes_zh": [
+    "甜味剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": null,
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2016.4361",
+   "description": null
+  },
+  {
+   "tag": "en:e960",
+   "e_number": "E960",
+   "name_en": "Steviol glycosides",
+   "name_zh": null,
+   "classes": [
+    "Sweetener"
+   ],
+   "classes_zh": [
+    "甜味剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "moderate",
+   "anses_of_interest": true,
+   "efsa_evaluation_url": "http://dx.doi.org/10.2903/j.efsa.2015.4146",
+   "description": null
+  },
+  {
+   "tag": "en:e1520",
+   "e_number": "E1520",
+   "name_en": "Propylene glycol",
+   "name_zh": "丙二醇",
+   "classes": [
+    "Emulsifier",
+    "Humectant"
+   ],
+   "classes_zh": [
+    "乳化剂",
+    "保湿剂"
+   ],
+   "vegetarian": "yes",
+   "vegan": "yes",
+   "efsa_overexposure_risk": "no",
+   "anses_of_interest": false,
+   "efsa_evaluation_url": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5235",
+   "description": null
+  }
+ ]
+}

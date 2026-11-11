@@ -25,10 +25,15 @@
     "en:nuts",
     "en:peanuts"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Whole Grain Oats, Sugar, Canola Oil, Rice Flour, Honey, Salt, Brown Sugar Syrup, Baking Soda, Soy Lecithin, Natural Flavor. CONTAINS SOY; MAY CONTAIN PEANUT, ALMOND AND PECAN INGREDIENTS",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322",
+    "en:e322i",
+    "en:e500",
+    "en:e500ii"
+   ]
   },
   {
    "code": "0016000264601",
@@ -49,10 +54,15 @@
     "en:nuts",
     "en:peanuts"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Whole Grain Oats, Sugar, Canola and/or Sunflower Oil, Rice Flour, Honey, Salt, Brown Sugar Syrup, Baking Soda, Soy Lecithin, Natural Flavor",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322",
+    "en:e322i",
+    "en:e500",
+    "en:e500ii"
+   ]
   },
   {
    "code": "0722252101204",
@@ -84,7 +94,7 @@
     "en:nuts",
     "en:sesame-seeds"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Organic rolled oats, organic brown rice syrup, soy rice crisps (soy protein isolate, rice flour, barley malt extract), organic tapioca syrup, peanut butter, peanuts, organic invert cane syrup, peanut flour, chicory root fiber, organic roasted soybeans, organic soy flour, natural flavor, salt",
    "nutriscore_grade": "d",
    "nova_group": 4,
    "additives_tags": []
@@ -103,10 +113,12 @@
    ],
    "allergens_tags": null,
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "40% Wholegrain Scottish Oats, Vegetable Margarine [Vegetable Oil (Palm, Rapeseed), Salt, Flavourings], Chicory Root Fibre, 5% Sunflower Seeds, Soft Light Brown Sugar, 4% Apple Juice Infused Blueberries, Partially Inverted Refiners Syrup, 3% Pumpkin Seeds, Natural Flavouring, Thickener: Xanthan Gum.",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e415"
+   ]
   },
   {
    "code": "0047495210019",
@@ -125,10 +137,17 @@
     "en:gluten"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "Whole Wheat Flour, Cane Sugar, Fig Paste, Brown Rice Syrup, Blueberry Jam (Cane Sugar, Naturally Milled Sugar, Rice Starch, Glycerin, Blueberries, Apple Powder, Natural Flavors, Pectin, Citric Acid, Locust Bean Gum), Canola Oil, Whole Grain Oats, Glycerin, Fruit Juice (for color), Sea Salt, Natural Flavor, Citric Acid, Baking Soda. CONTAINS WHEAT.",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e330",
+    "en:e410",
+    "en:e422",
+    "en:e440",
+    "en:e500",
+    "en:e500ii"
+   ]
   },
   {
    "code": "0038000265013",
@@ -150,10 +169,16 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "toasted rice cereal (rice, sugar, salt, malt flavoring, niacinamide, reduced iron, riboflavin [vitamin b2], folic acid), marshmallow (corn syrup, sugar, gelatin, natural and artificial flavor), fructose, margarine (vegetable oil [soybean and palm oil with tbhq for freshness], water, natural and artificial butter flavor [contains milk], datem, acetylated monoglycerides, bht for freshness, vitamin a palmitate, vitamin d), corn syrup solids, contains two percent or less of dextrose, glycerin, salt, niacinamide, pyridoxine hydrochloride (vitamin b6), thiamin hydrochloride (vitamin b1), riboflavin (vitamin b2), soy lecithin,",
    "nutriscore_grade": "e",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322",
+    "en:e322i",
+    "en:e422",
+    "en:e428",
+    "en:e472e"
+   ]
   },
   {
    "code": "0687456213057",
@@ -169,10 +194,12 @@
    ],
    "allergens_tags": null,
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "PURE GLUTEN FREE OATS, AGAVE SYRUP, CHOCOLATE CHIPS (CANE SUGAR, UNSWEETENED CHOCOLATE, COCOA BUTTER), BROWN RICE SYRUP, SUNFLOWER OIL, INVERT CANE SYRUP, BROWN RICE CRISPS, VEGETABLE EXTRACTS (SPINACH, BROCCOLI, CARROTS, TOMATOES, BEETS, SHIITAKE MUSHROOMS), NATURAL FLAVOR, AGAR, SALT.",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e406"
+   ]
   },
   {
    "code": "0016000439894",
@@ -196,10 +223,17 @@
     "en:peanuts",
     "en:soybeans"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Whole Grain Oats, Corn Syrup, Sugar, Almonds, Cranberries, Roasted Peanuts, Raisins, Rice Flour, Vegetable Glycerin, Ca Fructose, Corn Starch, Soy Lecithin, Salt, Barley Malt Extract, Baking Soda, Natural Flavor, Vitamin E (mixed tocopherols)",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e306",
+    "en:e322",
+    "en:e322i",
+    "en:e422",
+    "en:e500",
+    "en:e500ii"
+   ]
   },
   {
    "code": "0038000356216",
@@ -218,10 +252,23 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "CRUST (WHOLE GRAIN OATS, ENRICHED FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMIN MONONITRATE, RIBOFLAVIN, FOLIC ACID), SOYBEAN OIL, WHOLE WHEAT FLOUR, SUGAR, DEXTROSE, FRUCTOSE, CALCIUM CARBONATE, VEGETABLE GLYCERIN, INVERT SUGAR, WHEY, SOLUBLE CORN FIBER, SALT, WHEAT BRAN, CELLULOSE, NATURAL FLAVORS, POTASSIUM BICARBONATE, CINNAMON, MONOGLYCERIDES, DIGLYCERIDES, SOY LECITHIN, WHEAT GLUTEN, NIACINAMIDE, VITAMIN A PALMITATE, CARRAGEENAN, ZINC OXIDE, REDUCED IRON, GUAR GUM, PYRIDOXINE HYDROCHLORIDE, THIAMIN HYDROCHLORIDE, RIBOFLAVIN), FILLING (INVERT SUGAR, CORN SYRUP, APPLE PUREE CONCENTRATE, VEGETABLE GLYCERIN, SUGAR, MODIFIED FOOD STARCH, SODIUM ALGINATE, SODIUM CITRATE, MALIC ACID, METHYLCELLULOSE, DICALCIUM PHOSPHATE, CINNAMON, CITRIC ACID)",
    "nutriscore_grade": "e",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e296",
+    "en:e322",
+    "en:e322i",
+    "en:e330",
+    "en:e341",
+    "en:e341ii",
+    "en:e401",
+    "en:e407",
+    "en:e412",
+    "en:e422",
+    "en:e460",
+    "en:e461"
+   ]
   },
   {
    "code": "0016000442818",
@@ -248,10 +295,17 @@
     "en:contains-almond",
     "en:milk-and-soy-may-contain-peanut-ingredients"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Almonds, corn syrup, whole grain oats, sugar, rice flour, palm kernel oil, whole grain wheat, vegetable glycerin, honey roasted almond butter (almonds, honey, maltodextrin, palm oil, mixed tocopherols), whey, fructose, canola oil, salt, soy lecithin, corn starch, barley malt extract, baking soda, natural flavor, vitamin e (mixed tocopherols) added to retain freshness.",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e306",
+    "en:e322",
+    "en:e322i",
+    "en:e422",
+    "en:e500",
+    "en:e500ii"
+   ]
   },
   {
    "code": "5010029000023",
@@ -273,7 +327,7 @@
    "traces_tags": [
     "en:gluten"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Whole wheat (95%), malted barley extract, sugar, salt, niacin, iron, riboflavin (b2), thiamin (b1), folic acid.",
    "nutriscore_grade": "a",
    "nova_group": 3,
    "additives_tags": []
@@ -299,7 +353,7 @@
     "en:gluten"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "oats",
    "nutriscore_grade": "a",
    "nova_group": 1,
    "additives_tags": []
@@ -331,7 +385,7 @@
     "en:nuts",
     "en:peanuts"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "80% Shredded Wholegrain Wheat, 16% Wheat Bran, Sugar, Barley Malt Extract, Salt, Honey.",
    "nutriscore_grade": "b",
    "nova_group": 3,
    "additives_tags": []
@@ -352,7 +406,7 @@
    ],
    "allergens_tags": null,
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "Wholegrain Rolled Oats, Wholegrain Oat Flour, Calcium, Niacin, Iron, Riboflavin (B2), Vitamin B6, Thiamin (B1), Folic Acid, Vitamin D, Vitamin B12.",
    "nutriscore_grade": "a",
    "nova_group": 1,
    "additives_tags": []
@@ -386,10 +440,12 @@
     "en:sesame-seeds",
     "en:soybeans"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "63% Hafervollkornflocken, Vollmilchschokoladenstückchen (Zucker, Kakaomasse*, Vollmilchpulver, Kakaobutter*, Emulgator: Lecithine), Zartbitterschokoladenplättchen (Kakaomasse, Zucker, Kakaobutter*, Emulgator: Lecithine), Reis-Kakao-Extrudat (Reismehl, Zucker, Glukosesirup, fettarmes Kakaopulver*, Speisesalz), Knuspermüsli [Hafervollkornflocken, Zucker, Palmöl, Weizenvollkornflocken, Reis-Extrudat (Reismehl, Zucker, Weizenkleber, Malzmehl (Gerste, Weizen), Speisesalz), Kokosraspel, kakaohaltiges Getränkepulver (Zucker, fettarmes Kakaopulver*, Dextrose, Speisesalz, natürliches Aroma), Glukose-Fruktose-Sirup, natürliches Aroma], 2% Mandeldragee (Zucker, Mandeln, Invertzuckersirup, Karamellzuckersirup). Kann Spuren von anderen Schalenfrüchten, Erdnüssen, Soja, Sesam, Senf und Lupinen enthalten.",
    "nutriscore_grade": "c",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322"
+   ]
   },
   {
    "code": "5059319024479",
@@ -410,7 +466,7 @@
     "en:gluten"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "(EN) CHOCOLATE FLAVOUR TOASTED RICE, FORTIFIED WITH VITAMINS AND MINERALS. INGREDIENTS: Rice, sugar, glucose syrup, fat reduced cocoa powder, salt, cocoa mass, barley malt extract, flavourings, niacin, iron, vitamin B6, riboflavin, thiamin, folic acid, vitamin D, vitamin B12. For allergens see ingredients highlighted",
    "nutriscore_grade": "c",
    "nova_group": 4,
    "additives_tags": []
@@ -443,7 +499,7 @@
     "en:nuts",
     "en:rye-spelt"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "_Oat_ Flakes (40%), Malted Toasted Wheat Flakes (38%) (_Wheat_, _Barley_ Malt Extract), Sultanas (15%), Whey Powder (Cows' _Milk_), _Hazelnuts_ (2%), _Almonds_ (1%).",
    "nutriscore_grade": "a",
    "nova_group": 4,
    "additives_tags": []
@@ -472,10 +528,12 @@
     "en:nuts",
     "en:peanuts"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "cereals 64.3% (whole wheat 41.3% wheat flour), sugar, glucose syrup, caramel paste 63% sweetened condensed milk (whole milk, sugar), sugar, glucose syrup, caramelized sugar, salt), sunflower oil, chocolate 4.2% (sugar, cocoa powder, cocoa paste, lean cocoa powder), vitamins and minerals (calcium carbonate, niacin, pantothenic acid, iron, vitamin d, vitamin b6, thiamin, riboflavin , folic acid), salt, natural aromas, emulsifier (sunflower lecithin), caramelized sugar, may contain peanuts and nuts,",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322"
+   ]
   },
   {
    "code": "0038000001109",
@@ -497,7 +555,7 @@
    ],
    "allergens_tags": null,
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "milled corn, sugar, malt flavor, contains 2% or less of salt, bht added to packaging for freshness, vitamins and minerals: iron, vitamin c (sodium ascorbate, ascorbic acid), niacinamide, vitamin b6 (pyridoxine hydrochloride), vitamin b2 (riboflavin), vitamin b1 (thiamin hydrochloride), vitamin a palmitate, folic acid, vitamin d, vitamin b12,",
    "nutriscore_grade": "c",
    "nova_group": 4,
    "additives_tags": []
@@ -531,7 +589,7 @@
     "en:soybeans",
     "el:αλάτι"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "100% wholegrain rolled oats.",
    "nutriscore_grade": "a",
    "nova_group": 1,
    "additives_tags": []
@@ -554,10 +612,13 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "SOYA flour (30%), tapioca starch, dehydrated potato (13%), sunflower oil, potato starch (5%), rice flour, lactose (MILK), sugar, onions, salt, natural flavouring (MILK), yeast extract, tomatoes, colour: paprika extract, acid: malic acid.",
    "nutriscore_grade": "c",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e160c",
+    "en:e296"
+   ]
   },
   {
    "code": "5000137487908",
@@ -581,10 +642,14 @@
     "en:milk",
     "en:sesame-seeds"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Wheat flour, sunflower oil 22 %, sugar, glucose-fructose syrup, raising agents (calcium phosphates, ammonium carbonates, sodium carbonates, potassium carbonates), salt, barley malt flour. May contain egg, milk, sesame.",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e341",
+    "en:e500",
+    "en:e503"
+   ]
   },
   {
    "code": "5060198820052",
@@ -610,7 +675,7 @@
     "en:gluten"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "_Milk_, _rye_ flour, _wheat_ flour, sourdough 11.5% (_rye_ flour, water), _wholewheat_ flour, honey, salt, yeast.",
    "nutriscore_grade": null,
    "nova_group": 3,
    "additives_tags": []
@@ -634,7 +699,7 @@
     "en:milk",
     "en:soybeans"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "corn 57%, legume flour in variable proportion (peas, beans, lentils, chickpeas) 30%, corn oil, pea protein, sea salt, olive extract, may contain traces of soy and milk,",
    "nutriscore_grade": "b",
    "nova_group": 3,
    "additives_tags": []
@@ -660,10 +725,14 @@
    "traces_tags": [
     "en:milk"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "Farine de SOJA (30%), amidon de tapioca, pomme de terre déshydratée (13%), huile de tournesol, amidon de pomme de terre (5%), farine de riz, sucre, extrait de levure, oignons, sel, arômes naturels, tomates, acidifiant : acide malique, colorant: extraits de paprika, antioxydant : extraits de romarin. Allergènes : voir ingrédients en capitales. Fabriqué dans une usine qui utilise du LAIT.",
    "nutriscore_grade": "c",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e160c",
+    "en:e296",
+    "en:e392"
+   ]
   },
   {
    "code": "0856069005209",
@@ -682,10 +751,12 @@
     "en:nuts"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "nut and seed flour blend (almonds, sunflower seeds, flax seeds), tapioca starch, cassava, organic sunflower oil, sea salt, organic onion, organic garlic, rosemary extract (for freshness)",
    "nutriscore_grade": "c",
    "nova_group": 3,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e392"
+   ]
   },
   {
    "code": "0044000004637",
@@ -707,10 +778,16 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "UNBLEACHED ENRICHED FLOUR (WHEAT FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE (VITAMIN B1), RIBOFLAVIN (VITAMIN B2), FOLIC ACID), GRAHAM FLOUR (WHOLE GRAIN WHEAT FLOUR), SUGAR, SOYBEAN AND/OR CANOLA OIL, HONEY, LEAVENING (BAKING SODA, CALCIUM PHOSPHATE), SALT, SOY LECITHIN, ARTIFICIAL FLAVOR, WHEAT, SOY.",
    "nutriscore_grade": null,
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322",
+    "en:e322i",
+    "en:e341",
+    "en:e500",
+    "en:e500ii"
+   ]
   },
   {
    "code": "0044000050986",
@@ -730,7 +807,7 @@
     "en:gluten"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "whole grain wheat, canola oil, sea salt.",
    "nutriscore_grade": "c",
    "nova_group": 3,
    "additives_tags": []
@@ -756,10 +833,14 @@
     "en:gluten",
     "en:soybeans"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "corn flour 68,7%, corn oil, mix of cheese-flavoured ingredients (maltodextrin, whey milk powder, wheat flour, salt, milk powder cheese 0,7%, powdered tomatoes, flavors (containing milk), powdered onions, powdered milk fat, potassium chloride, flavour enhancer (sodium monoglutamate), garlic powder, milk protein, dextrose, acidity correctors (acid , citric acid), dyes (red pepper extract, annatto, plain caramel), spices, sugar, skimmed milk),",
    "nutriscore_grade": "c",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e150a",
+    "en:e160b",
+    "en:e330"
+   ]
   },
   {
    "code": "3168930008958",
@@ -794,7 +875,7 @@
    ],
    "allergens_tags": null,
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "potatoes, vegetable oils (sunflower, rapeseed, maize in variable proportions), salt,",
    "nutriscore_grade": "c",
    "nova_group": 3,
    "additives_tags": []
@@ -821,10 +902,16 @@
     "en:soybeans",
     "en:sulphur-dioxide-and-sulphites"
    ],
-   "ingredients_text": "",
+   "ingredients_text": "ingredie flavor (monosodium glutamate), sugar and potato maltodextrin, garfitos: cheese-flavored baked corn appetizer product: corn grits, sunflower oil*, vegetable fiber, flavoring [flavoring preparations and substances, salt, dairy products (milk), dextrose, flavor enhancers (monosodium glutamate and disodium 5'ribonucleotides), potato maltodextrin and paprika extract], balls: cheese-flavored baked corn appetizer product:  corn grits, sunflower oil*, flavouring [preparations and flavouring substances, dairy products (milk), salt, dextrose, flavour enhancers (monosodium glutamate and disodium 5'ribonudleotides) and potato maltodextrin], bacon rinds: bacon-flavoured fried snack product: corn flour, potato starch, sunflower oil*, rice flour, sorghum flour, corn starch,  salt, aroma, gasimicant (sodium bicarbonate) and coloring plant extracts (radish, apple, black-and-white groselia, carrot, hibiscus and molasses), contains sulfites, contains traces of soy, grids: fried snack product: potato starch, dehydrated potato, sunflower oil&quot;, salt, paprika and turmeric extract, contains sulfites, (*) sunflower oil represents 21.9% of the weight of the assortment of products,",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e160c",
+    "en:e500",
+    "en:e500ii",
+    "en:e621",
+    "en:e635"
+   ]
   },
   {
    "code": "0028400090896",
@@ -843,10 +930,18 @@
     "en:milk"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "CORN, VEGETABLE OIL (CORN, CANOLA, SOYBEAN, AND/OR SUNFLOWER OIL), CORN MALTODEXTRIN, AND LESS THAN 2% OF CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), SALT, WHEY, MONOSODIUM GLUTAMATE, BUTTERMILK, ROMANO CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), WHEY PROTEIN CONCENTRATE, ONION POWDER, POTASSIUM SALT, CORN FLOUR, NATURAL & ARTIFICIAL FLAVORS, DEXTROSE, TOMATO POWDER, LACTOSE, SPICES, ARTIFICIAL COLOR (YELLOW 6, YELLOW 5, RED 40), LACTIC ACID, CITRIC ACID, SUGAR, GARLIC POWDER, SKIM MILK, RED AND GREEN BELL PEPPERS, DISODIUM INOSINATE, AND DISODIUM GUANYLATE CONTAINS MILK INGREDIENTS. FRITO-LAY, INC. PLANO, TX 75024-4099 2013 FRITO-LAY NORTH AMERICA, INC. Frito Lay (R)",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e102",
+    "en:e110",
+    "en:e129",
+    "en:e270",
+    "en:e330",
+    "en:e621",
+    "en:e631"
+   ]
   },
   {
    "code": "0028400040112",
@@ -868,10 +963,15 @@
     "en:milk"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "ENRICHED CORN MEAL (CORN MEAL, FERROUS SULFATE, NIACIN, THIAMIN MONONITRATE, RIBOFLAVIN, FOLIC ACID), VEGETABLE OIL (CORN OIL, CANOLA OIL, SUNFLOWER OIL), WHEY, CHEDDAR CHEESE (MILK, CHEESE CULTURES, SALT, ENZYMES), SALT, CORN MALTODEXTRIN, NATURAL AND ARTIFICIAL FLAVORS, WHEY PROTEIN CONCENTRATE, MONOSODIUM GLUTAMATE, LACTIC ACID, CITRIC ACID, ARTIFICIAL COLOR (YELLOW 6).",
    "nutriscore_grade": "e",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e110",
+    "en:e270",
+    "en:e330",
+    "en:e621"
+   ]
   },
   {
    "code": "0028400090858",
@@ -893,7 +993,7 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "Potatoes, vegetable oil, canola, corn, soybean, and/or sunflower oil), and salt",
    "nutriscore_grade": "d",
    "nova_group": 3,
    "additives_tags": []
@@ -918,10 +1018,13 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "UARE ALLE CAD be nutella FERRERO Da co 2252 336 KALE",
    "nutriscore_grade": "e",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322",
+    "en:e322i"
+   ]
   },
   {
    "code": "3017620422003",
@@ -943,7 +1046,7 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "sugar, palm oil",
    "nutriscore_grade": "e",
    "nova_group": 4,
    "additives_tags": []
@@ -969,10 +1072,13 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "Sucre, huile de palme, NOISETTES 13%, LAIT écrémé en poudre 8,7%, cacao maigre 7,4%, émulsifiants : lécithines [ SOJA ] vanilline",
    "nutriscore_grade": "e",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322",
+    "en:e322i"
+   ]
   },
   {
    "code": "0009800895007",
@@ -998,7 +1104,7 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "sugar, palm oil, hazelnuts, skim milk, cocoa, lecithin as emulsifier (soy), vanillin: an artificial flavor,",
    "nutriscore_grade": "e",
    "nova_group": 4,
    "additives_tags": []
@@ -1027,7 +1133,7 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "sugar, palm oil, hazelnuts, cocoa, skim milk, whey (milk), lecithin as emulsifier (soy), vanillin: an artificial flavor,",
    "nutriscore_grade": "d",
    "nova_group": 4,
    "additives_tags": []
@@ -1052,10 +1158,13 @@
     "en:soybeans"
    ],
    "traces_tags": null,
-   "ingredients_text": "",
+   "ingredients_text": "AZÚCAR, GRASA VEGETAL, AVELLANAS, LECHE DESCREMADA EN POLVO, CACAO EN POLVO DESGRASADO, EMULSIFICANTE (LECITINAS), SABORIZANTE. CONTIENE AVELLANA, LECHE Y DERIVADOS DE SOJA.",
    "nutriscore_grade": "d",
    "nova_group": 4,
-   "additives_tags": []
+   "additives_tags": [
+    "en:e322"
+   ]
   }
- ]
+ ],
+ "enriched_on": "2026-11-10"
 }
