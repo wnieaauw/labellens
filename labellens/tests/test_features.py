@@ -26,8 +26,8 @@ def test_plan_uses_two_model_calls_on_an_ordinary_product():
     assert s.meter.calls == 2 and s.meter.replans == 0
     reqs = c.responses.requests
     assert reqs[0]["tool_choice"] == {"type": "function", "name": "write_plan"}
-    assert reqs[1]["tool_choice"] == {"type": "function", "name": "final_answer"}
-    assert [t["name"] for t in reqs[1]["tools"]] == ["final_answer"]
+    assert reqs[1]["tool_choice"] == "required"                      # final_answer, or add a missed step
+    assert [t["name"] for t in reqs[1]["tools"]] == ["write_plan", "final_answer"]
     assert any(st["kind"] == "plan" for st in trace)
 
 
@@ -227,3 +227,33 @@ def test_baseline_decodes_barcode_photos():
         photo = next(t for t in map(json.loads, f) if t["group"] == "photo")
     r = ev.run_task(photo, "baseline", None, 1, use_judge=False)
     assert r["turns"][0]["final"]["barcode"] == photo["turns"][0]["expect"]["barcode"]
+
+
+# ---------------------------------------------------------------- regressions from the first D run (2026-11-10)
+def test_plan_schema_shows_each_tools_arguments():
+    """The model guessed argument names ({"additive": ...}, {"image_index": 0}) when plan args were untyped."""
+    import agent
+    text = json.dumps(agent.spec("write_plan"))
+    for arg in ('"query"', '"barcode"', '"image"', '"allergens"', '"add_allergens"'):
+        assert arg in text
+    assert "oneOf" not in text
+
+
+def test_plan_rejects_guessed_argument_names_and_defaults_image():
+    import agent
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        agent.WritePlan.model_validate({"steps": [{"tool": "explain_additive", "args": {"additive": "E500"}}]})
+    plan = agent.WritePlan.model_validate({"steps": [{"tool": "decode_barcode", "args": {}},
+                                                     {"tool": "lookup_product", "args": {"barcode": "$decoded"}}]})
+    assert plan.steps[0].args.image == 1
+
+
+def test_plan_can_add_a_missed_step_before_answering():
+    """t142: the plan skipped search_alternatives and the agent was forced to answer without it."""
+    plan1 = {"steps": [{"tool": "get_profile", "args": {}}, {"tool": "lookup_product", "args": {"barcode": OATS}}]}
+    plan2 = {"steps": [{"tool": "search_alternatives", "args": {"barcode": OATS, "allergens": ["en:peanuts"]}}]}
+    s, _ = session([[("write_plan", plan1)], [("write_plan", plan2)],
+                    [("final_answer", final(alternatives=["0047495210019"]))]], variant="D")
+    fa, _ = s.ask("Find me an alternative to " + OATS)
+    assert fa["alternatives"] == ["0047495210019"] and s.meter.schema_errors == 0

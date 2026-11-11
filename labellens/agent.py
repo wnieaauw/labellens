@@ -13,9 +13,9 @@ by the app after the user approves it (Session.approve_pending), never by the mo
 """
 import json
 import time
-from typing import Any, Dict, List, Literal, Optional
+from typing import Annotated, List, Literal, Optional, Union
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, create_model
 
 import additives
 import off
@@ -61,14 +61,14 @@ class ExplainAdditive(BaseModel):
 
 class DecodeBarcode(BaseModel):
     """Read the barcode from a photo the user attached. Returns the EAN-13/EAN-8 code or null."""
-    image: int = Field(description="Number of the attached image, starting at 1.")
+    image: int = Field(1, description="Which attached image: 1 = the first one (images are numbered from 1).")
 
 
 class ReadLabel(BaseModel):
     """Read the printed label in an attached photo, for products not in OFF. Returns the product
     name, ingredients and allergen tags parsed from its 'Contains' / 'May contain' statements.
     The result can be used in final_answer with barcode 'label:<image number>'."""
-    image: int = Field(description="Number of the attached image, starting at 1.")
+    image: int = Field(1, description="Which attached image: 1 = the first one (images are numbered from 1).")
 
 
 class UpdateProfile(BaseModel):
@@ -97,21 +97,32 @@ class FinalAnswer(BaseModel):
     answer: str = Field(description="The reply to the user, in the answer language.")
 
 
-PLAN_TOOLS = ("get_profile", "lookup_product", "search_alternatives", "explain_additive",
-              "decode_barcode", "read_label", "update_profile")
+class PlanLookupProduct(LookupProduct):
+    barcode: str = Field(description='EAN-13 or EAN-8, digits only (12-digit UPC-A: add a leading 0), '
+                                     'or "$decoded" for the barcode decoded earlier in this plan.')
 
 
-class PlanStep(BaseModel):
-    tool: Literal[PLAN_TOOLS]
-    args: Dict[str, Any] = Field(default_factory=dict,
-                                 description='Tool arguments. Use "$profile.allergens" for the profile '
-                                             'allergens and "$decoded" for the barcode decoded earlier in the plan.')
+class PlanSearchAlternatives(SearchAlternatives):
+    barcode: str = Field(description='Barcode of the product to replace, or "$decoded".')
+    allergens: Union[List[AllergenTag], Literal["$profile.allergens"]] = Field(
+        description='Allergens to avoid, or "$profile.allergens" before you have the profile.')
+
+
+PLAN_ARGS = {"get_profile": GetProfile, "lookup_product": PlanLookupProduct,
+             "search_alternatives": PlanSearchAlternatives, "explain_additive": ExplainAdditive,
+             "decode_barcode": DecodeBarcode, "read_label": ReadLabel, "update_profile": UpdateProfile}
+
+# One typed step per tool, so the plan schema shows each tool's exact arguments.
+_STEPS = [create_model(f"Step_{name}", tool=(Literal[name], ...),
+                       args=(model, Field(default_factory=model) if name == "get_profile" else ...))
+          for name, model in PLAN_ARGS.items()]
+PlanStep = Annotated[Union[tuple(_STEPS)], Field(discriminator="tool")]
 
 
 class WritePlan(BaseModel):
     """Write the tool calls needed to answer the user's latest message, in order. They run as a
     batch and you get all results back. Leave out final_answer; you write it after the results."""
-    steps: List[PlanStep] = Field(description="1-6 steps.")
+    steps: List[PlanStep] = Field(description="1-6 steps; each has `tool` and that tool's `args`.")
 
 
 TOOL_MODELS = {"get_profile": GetProfile, "lookup_product": LookupProduct,
@@ -120,9 +131,23 @@ TOOL_MODELS = {"get_profile": GetProfile, "lookup_product": LookupProduct,
                "final_answer": FinalAnswer, "write_plan": WritePlan}
 
 
+def _no_oneof(node):
+    """Some function-calling servers reject oneOf; anyOf with the discriminator is equivalent here."""
+    if isinstance(node, dict):
+        if "oneOf" in node:
+            node["anyOf"] = node.pop("oneOf")
+        node.pop("discriminator", None)
+        for v in node.values():
+            _no_oneof(v)
+    elif isinstance(node, list):
+        for v in node:
+            _no_oneof(v)
+    return node
+
+
 def spec(name):
     model = TOOL_MODELS[name]
-    schema = model.model_json_schema()
+    schema = _no_oneof(model.model_json_schema())
     schema.pop("title", None)
     schema.pop("description", None)
     return {"name": name, "description": model.__doc__.strip(), "parameters": schema}
@@ -461,7 +486,7 @@ class Session:
         """Run the plan's steps in code. Returns (results, reasons to replan)."""
         results, reasons = [], []
         for i, step in enumerate(plan.steps[:6]):
-            args = {k: self._substitute(v) for k, v in step.args.items()}
+            args = {k: self._substitute(v) for k, v in step.args.model_dump().items()}
             call = {"id": f"plan-step-{i}", "name": step.tool, "arguments": json.dumps(args, ensure_ascii=False)}
             self.meter.tool_calls += 1
             entry = {"kind": "tool", "name": step.tool, "args": call["arguments"], "planned": True}
@@ -536,5 +561,5 @@ class Session:
             elif any(c["name"] == "final_answer" for c in reply.calls):
                 tools, choice = both, "required"        # verifier rejected: fix (maybe with more lookups)
             else:
-                tools, choice = [spec("final_answer")], "final_answer"
+                tools, choice = both, "required"        # usually final_answer; may add a missed step
         trace.append({"kind": "max_steps"})
