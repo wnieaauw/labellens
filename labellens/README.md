@@ -13,6 +13,20 @@ OPENAI_API_KEY=sk-... python app.py       # web app at http://127.0.0.1:7860 (li
 ./run_experiments.sh                      # all proposal experiments (asks for the key)
 ```
 
+## Run with a local Ollama model
+
+Start Ollama, then download the vision model and run the web app:
+
+```bash
+ollama pull qwen3-vl:2b
+LABELLENS_BACKEND=ollama LABELLENS_OFF=snapshot python app.py
+```
+
+This uses Ollama at `http://127.0.0.1:11434/v1` without a cloud API key.
+Set `LABELLENS_MODEL` or `LABELLENS_BASE_URL` to override the defaults.
+Choose a model with tool calling support, and vision support for label photos.
+The snapshot mode uses the bundled Open Food Facts records.
+
 ## How it works
 
 ```

@@ -9,7 +9,7 @@ ResponsesBackend   OpenAI Responses API (GPT-5.4+ needs it for tools + reasoning
 ChatBackend        any OpenAI-compatible Chat Completions server (Together, vLLM, ...)
 
 Configure with env vars:
-  LABELLENS_BACKEND   responses (default) | chat
+  LABELLENS_BACKEND   responses (default) | chat | ollama
   LABELLENS_MODEL     model id (default gpt-6-luna)
   LABELLENS_BASE_URL  for chat backends, e.g. https://api.together.xyz/v1
   LABELLENS_API_KEY   key for that server (falls back to TOGETHER_API_KEY, then OPENAI_API_KEY)
@@ -119,7 +119,7 @@ class ChatBackend:
                 else:
                     msgs.append({"role": h["role"], "content": h["content"]})
             elif h["role"] == "assistant":
-                m = {"role": "assistant", "content": h.get("text") or None}
+                m = {"role": "assistant", "content": h.get("text") or ""}
                 if h["calls"]:
                     m["tool_calls"] = [{"id": c["id"], "type": "function",
                                         "function": {"name": c["name"], "arguments": c["arguments"]}}
@@ -158,16 +158,20 @@ class ChatBackend:
 def make_backend(client=None, model=None, backend=None, effort=None):
     """Build the backend from arguments or env vars. `client` is injected in tests."""
     backend = backend or os.environ.get("LABELLENS_BACKEND", "responses")
-    model = model or os.environ.get("LABELLENS_MODEL", "gpt-6-luna")
+    default_model = "qwen3-vl:2b" if backend == "ollama" else "gpt-6-luna"
+    model = model or os.environ.get("LABELLENS_MODEL", default_model)
     effort = effort or os.environ.get("LABELLENS_EFFORT") or None
     if client is None:
         from openai import OpenAI
         base = os.environ.get("LABELLENS_BASE_URL")
         key = os.environ.get("LABELLENS_API_KEY") or (os.environ.get("TOGETHER_API_KEY") if base else None) \
             or os.environ.get("OPENAI_API_KEY")
+        if backend == "ollama":
+            base = base or "http://127.0.0.1:11434/v1"
+            key = os.environ.get("LABELLENS_API_KEY") or "ollama"
         client = OpenAI(base_url=base, api_key=key, max_retries=5, timeout=120) if base else \
             OpenAI(api_key=key, max_retries=5, timeout=120)
-    cls = ChatBackend if backend == "chat" else ResponsesBackend
+    cls = ChatBackend if backend in ("chat", "ollama") else ResponsesBackend
     return cls(client, model, effort)
 
 
