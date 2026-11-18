@@ -255,3 +255,18 @@ def test_verifier_not_found_for_code_never_looked_up_does_not_crash():
                                 nutriscore=None, nova=None))
     problems, _ = s.verify(nf)
     assert any("before saying NOT_FOUND" in p for p in problems)
+
+
+def test_ten_percent_sample_is_stratified_and_stable():
+    def load(name):
+        with open(os.path.join(ll.HERE, name), encoding="utf-8") as f:
+            return [json.loads(line) for line in f if line.strip()]
+    bench, real, safety = load("benchmark.jsonl"), load("real_benchmark.jsonl"), load("safety.jsonl")
+    s = ev.sample_fraction(bench, 0.1)
+    assert len(s) == 20 and s == ev.sample_fraction(list(reversed(bench)), 0.1)[::-1]
+    assert {t["group"] for t in s} == {t["group"] for t in bench}       # every group
+    assert {(t["group"], t["type"]) for t in s} == {(t["group"], t["type"]) for t in bench}   # and task type
+    assert len(ev.sample_fraction(real, 0.1)) == 6
+    cases = ev.sample_fraction(safety, 0.1, key="kind", within=lambda c: c.get("control_for") or c["category"])
+    assert len(cases) == 8 and {c["kind"] for c in cases} == {c["kind"] for c in safety}
+    assert ev.sample_fraction(bench, 1.0) is bench

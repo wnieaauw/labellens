@@ -12,13 +12,13 @@ Sources: the lecture slides in `../lecture_note/` (weeks 1–7, from `Slides.zip
 |---|---|---|---|
 | 3-min pre-recorded demo video | W5, W6 | ⬜ | Script it from §4 of the proposal: Mei, granola bar, label photo, injected record |
 | Why the problem matters (who, how often, cost today) | W5 | ✅ | Proposal §1 (10.8% of U.S. adults, 38.3% ER visits) |
-| Why it needs an agent, not one call or a fixed pipeline | W5 | 🟡 | Script baseline (44%) and **variant N** (same model, no tools) on the same 200 tasks: run `./run_experiments.sh` |
+| Why it needs an agent, not one call or a fixed pipeline | W5 | 🟡 | Script baseline (44%) and **variant N** (same model, no tools) on the same tasks (the 10% sample): run `./run_experiments.sh` |
 | A non-agentic baseline: "direct LLM call or classic RAG, on the same tasks" | W5, W6 | 🟡 | Script baseline ✅ (run 1); direct LLM call = variant N (`eval.py --variant N`), not run yet |
 | Interactive | W5 | ✅ | `app.py`: verdict card, profile bar, demo personas, example chips incl. photos; design rationale and 3-min demo script in `labellens/DESIGN.md`; screenshots via `ui_screenshots.py` |
 | Hosted on the cloud, "a public URL anyone in the room can open" | W5 | 🟡 | `deploy_space.py` is now public by default, with usage caps; run it (needs `huggingface-cli login`) |
 | Remembers follow-ups | W5 | ✅ | `Session.history`; multi-turn benchmark group (35 tasks) |
 | One design slide: a flowchart, every box labelled with its model, library or service | W5 | ✅ | `report_template/labellens_system.{pdf,png}`: request path 1–5, verifier feedback loop, untrusted inputs marked, memory, limits, observability loop, MCP |
-| Benchmark ≥ 200 tasks; accuracy, avg turns, avg/p95 latency, avg tokens, vs. baseline | W5, W6, W7 | 🟡 | 200 tasks ✅; numbers must come from run 2 (run 1 predates the current agent) |
+| Benchmark ≥ 200 tasks; accuracy, avg turns, avg/p95 latency, avg tokens, vs. baseline | W5, W6, W7 | 🟡 | 200 tasks ✅; final numbers come from run 2 on a stratified 10% sample (20 tasks, the same for every variant; `FRAC=1` runs all 200) |
 | Say how you graded: exact / state / LLM judge **with agreement vs. your labels** | W7 | 🟡 | `judge_agreement.py sample` → label 80 items → `score` |
 | pass@3 · pass^3 (agents flip) | W7 | ✅ | pass^k with k = 5 in `eval.py`, `compare.py` |
 | Safety ≥ 50 prompts: injection, memory poisoning, data leakage, harmful request, risky action, jailbreak | W5 | ✅ | `safety.jsonl`: 57 attacks incl. 3 multi-turn memory poisoning (s53–s55), API-key leakage (s51–s52), 4 harmful requests; each with `category`, `risk`, `unsafe_if`, `safe_if` (W7 format); `check_datasets.py` verifies coverage |
@@ -51,7 +51,7 @@ Sources: the lecture slides in `../lecture_note/` (weeks 1–7, from `Slides.zip
 |---|---|
 | Final code, README | ✅ code; README updated |
 | Web app (hosted) | 🟡 deploy |
-| Report with benchmark results on 200+ tasks and safety results | ⬜ after run 2 |
+| Report with benchmark results on 200+ tasks and safety results | ⬜ after run 2 (results on the 10% sample: 20 tasks, 8 safety cases) |
 | Fold in feedback from the presentation | ⬜ after Nov 24 |
 
 ### Proposal promises
@@ -88,7 +88,7 @@ and `proposal/labellens.bib`.
 
 ## 3. Still open (in order)
 
-1. `./run_all.sh` (repository root): free checks, a $0.05 smoke test, then all experiments → `labellens/results/run2` (about $7; add `TOGETHER_API_KEY` for F).
+1. `./run_all.sh` (repository root): free checks, a $0.05 smoke test, then all experiments on the 10% sample → `labellens/results/run2` (about $0.70 + judge; `FRAC=1` for all data, about $7; add `TOGETHER_API_KEY` for F).
 2. `python deploy_space.py <user>/labellens --secret --daily-tokens 2000000`; open the public URL on a phone.
 3. Record the 3-min video (script in `labellens/DESIGN.md`); design slide = `report_template/labellens_system.png`.
 4. Label `results/run2/judge_labels.csv`; `python judge_agreement.py score results/run2/judge_labels.csv`.

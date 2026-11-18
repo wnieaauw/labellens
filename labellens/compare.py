@@ -203,10 +203,17 @@ def main(argv=None):
     distinct = {v for vs in versions.values() for v in vs}
     n_tasks = next((b["tasks"] for b, _ in cols.values() if b), 0)
     s0 = next((s for _, s in cols.values() if s), None)
+    n_cases = (s0["n_attacks"] + s0["n_benign"]) if s0 else 0
+    all_tasks = len(load(args.tasks.split(",")[0]))
+    all_cases = len(load(os.path.join(HERE, "safety.jsonl")))
+    sampled = [f"{n} of the {total} {what}" for n, total, what in
+               ((n_tasks, all_tasks, "benchmark tasks"), (n_cases, all_cases, "safety cases")) if 0 < n < total]
     lines = ["# LabelLens: variants vs. proposal targets\n",
              f"{n_tasks} benchmark tasks; safety suite of {s0['n_attacks'] if s0 else 0} attacks and "
              f"{s0['n_benign'] if s0 else 0} benign controls. One standard error on {n_tasks} tasks is up to "
              f"±{math.sqrt(0.25 / max(1, n_tasks)):.0%}; use the paired differences below to compare variants.\n",
+             *([f"Stratified sample (`--frac`): {' and '.join(sampled)}, the same ids for every variant.\n"]
+               if sampled else []),
              "Code versions: " + ", ".join(f"{n} `{'/'.join(v) or '–'}`" for n, v in versions.items()) + ".\n"]
     if len(distinct - {"unknown"}) > 1 or ("unknown" in distinct and len(distinct) > 1):
         lines.append("> **Warning:** these columns come from different code versions. Rerun them on one version "

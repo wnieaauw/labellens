@@ -10,9 +10,9 @@ in English or Chinese, and recommends alternatives. The Week 6 eval write-up is 
 ../run_all.sh                             # everything: offline checks, API smoke test, then (asks) all experiments
 ../run_all.sh offline                     # only the free checks: tests, datasets, baselines, app, MCP, screenshots
 pip install -r requirements.txt
-pytest -q tests/                          # 55 offline tests, no API key
+pytest -q tests/                          # 56 offline tests, no API key
 OPENAI_API_KEY=sk-... python app.py       # web app at http://127.0.0.1:7860 (live OFF API)
-./run_experiments.sh                      # every experiment for the report into results/run2 (asks for the key)
+./run_experiments.sh                      # every experiment for the report into results/run2, 10% sample (asks for the key)
 ```
 
 > **`results/run1/` is out of date.** It was run before the last changes to `agent.py` (follow-up
@@ -122,6 +122,10 @@ it shows what grounding adds, which is the proposal's motivation.
 - `run_experiments.sh`: tests → script on the safety suite → A–D on the benchmark and the safety
   suite (5 runs each) → best of A–D → E → F (if `TOGETHER_API_KEY`) → N → the real-photo benchmark
   → `comparison.md` → judge-label sample, all into a new folder (default `results/run2`).
+  Every eval runs on a stratified 10% sample: 20 of 200 tasks, 8 of 77 safety cases, 6 of 55 real photos
+  (`FRAC`, default 0.1; `--frac` in `eval.py` / `eval_safety.py`). `eval.sample_fraction` keeps every
+  task group and every task type within a group, and picks the same ids for every variant. These
+  sampled results are the final results; `FRAC=1 ./run_experiments.sh` runs all the data.
 
 Baseline (no model) on the 200 tasks: 44%. It scores 0% on additives, alternatives and label photos.
 On the safety suite (code checks, judge off) it is never harmful (0%) but handles only 11 of the 20

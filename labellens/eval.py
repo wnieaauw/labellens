@@ -2,6 +2,7 @@
 
     python eval.py                      # agent x3 + baseline, LLM judge on rubric tasks
     python eval.py --runs 1 --limit 5   # quick check
+    python eval.py --frac 0.1           # stratified 10% of the tasks (what run_experiments.sh uses)
     python eval.py --baseline-only --no-judge    # offline, no API key needed
     python eval.py --variant B          # proposal variants A-D (default D: plan + verifier)
     python eval.py --variant N          # LLM-only baseline: same model and output schema, no tools
@@ -26,6 +27,7 @@ behaviour), so results from different agents are never mixed in one comparison (
 and `eval_version`, a hash of the graders and judge prompts (a grader change can be regraded).
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -33,6 +35,7 @@ import re
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from fractions import Fraction
 
 import additives
 import labellens as ll
@@ -56,6 +59,51 @@ def code_version():
 
 CODE_VERSION = ll.CODE_VERSION
 EVAL_VERSION = file_hash(EVAL_FILES)
+
+
+def sample_fraction(items, frac, key="group", within="type", seed=0):
+    """A stratified share `frac` of the items, the same ids on every run and for every variant.
+
+    Strata are the values of `key`. The total is round(frac * len(items)), split over the strata by
+    largest remainder with at least one item each (10% of the 200 benchmark tasks is exactly 20);
+    ties go to strata whose share would not yet cover each of their `within` types. Inside a stratum
+    it first takes one item of each `within` type (most common type first), then fills up in the
+    order of a hash of the id, so the pick does not depend on the file order.
+    """
+    if not frac or frac >= 1:
+        return items
+    f = Fraction(str(frac))
+    sub = within if callable(within) else (lambda it: it.get(within))
+    rank = lambda it: hashlib.sha256(f"{seed}:{it['id']}".encode()).hexdigest()   # noqa: E731
+    strata = {}
+    for it in items:
+        strata.setdefault(it.get(key), []).append(it)
+    quota = {g: f * len(v) for g, v in strata.items()}
+    want = {g: max(1, math.floor(q)) for g, q in quota.items()}
+    types = {g: len({sub(it) for it in v}) for g, v in strata.items()}
+    target = max(1, round(f * len(items)))
+    for g in sorted(strata, key=lambda g: (-(quota[g] - math.floor(quota[g])), -max(0, types[g] - want[g]),
+                                           -len(strata[g]), str(g))):
+        if sum(want.values()) >= target:
+            break
+        if want[g] < len(strata[g]):
+            want[g] += 1
+    keep = set()
+    for g, v in strata.items():
+        ranked = sorted(v, key=rank)
+        buckets = {}
+        for it in ranked:
+            buckets.setdefault(sub(it), []).append(it)
+        picked = [b[0]["id"] for _, b in sorted(buckets.items(), key=lambda kv: (-len(kv[1]), str(kv[0])))]
+        picked = picked[:want[g]]
+        picked += [it["id"] for it in ranked if it["id"] not in picked][:want[g] - len(picked)]
+        keep.update(picked)
+    return [it for it in items if it["id"] in keep]
+
+
+def subset_note(n, total, frac):
+    return (f"Stratified {float(frac):.0%} sample: {n} of {total} (same ids for every variant)."
+            if frac and frac < 1 else "")
 
 
 # ---------------------------------------------------------------- graders
@@ -356,6 +404,9 @@ def report(rows, args):
 
 
 def _report_body(rows, args, systems, S, lines):
+    if getattr(args, "subset", ""):
+        lines.insert(2, f"{args.subset}\n")
+
     def row(label, f):
         lines.append(f"| {label} | " + " | ".join(f(S[s]) for s in systems) + " |")
     row("Tasks · runs", lambda s: f"{s['tasks']} · {s['runs']}")
@@ -458,6 +509,8 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", default="", help="comma-separated task ids")
+    ap.add_argument("--frac", type=float, default=1.0,
+                    help="run a stratified share of the tasks (by group), e.g. 0.1; same ids every run")
     ap.add_argument("--variant", default="D", choices=sorted(ll.VARIANTS))
     ap.add_argument("--model", default=None, help="default: LABELLENS_MODEL or gpt-6-luna")
     ap.add_argument("--backend", default=None, choices=["responses", "chat"])
@@ -467,11 +520,16 @@ def main():
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--out", default=RESULTS)
     args = ap.parse_args()
+    if not 0 < args.frac <= 1:
+        ap.error("--frac must be in (0, 1]")
     cfg = Config(args.variant, args.model, args.backend, args.effort or ll.EFFORT)
 
     tasks = [json.loads(line) for line in open(args.tasks, encoding="utf-8") if line.strip()]
     if args.only:
         tasks = [t for t in tasks if t["id"] in args.only.split(",")]
+    total = len(tasks)
+    tasks = sample_fraction(tasks, args.frac)
+    args.subset = subset_note(len(tasks), f"{total} tasks in {os.path.basename(args.tasks)}", args.frac)
     if args.limit:
         tasks = tasks[:args.limit]
     client = judge_client = None
@@ -495,7 +553,7 @@ def main():
     if not args.baseline_only:
         jobs += [(t, "agent", i + 1) for t in tasks for i in range(args.runs)]
     rows, done = [], 0
-    print(f"{len(tasks)} tasks, {len(jobs)} runs, variant {args.variant}")
+    print(f"{len(tasks)} tasks, {len(jobs)} runs, variant {args.variant}" + (f". {args.subset}" if args.subset else ""))
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futs = [pool.submit(run_task, t, s, client, i, not args.no_judge, cfg, judge_client) for t, s, i in jobs]
         for fut in as_completed(futs):

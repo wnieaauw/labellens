@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Everything to test for LabelLens, in one command. Run it in the macOS Terminal app (it asks for the key).
 #
-#   ./run_all.sh            free offline checks -> API smoke test (about $0.05) -> asks, then the full experiments
+#   ./run_all.sh            free offline checks -> API smoke test (about $0.05) -> asks, then all experiments
 #   ./run_all.sh offline    only the free checks (no API key)
 #   ./run_all.sh smoke      offline checks + the API smoke test
-#   ./run_all.sh full       offline + smoke + full experiments, without asking
+#   ./run_all.sh full       offline + smoke + all experiments, without asking
 #
+# Data: every eval runs on a stratified 10% of each dataset (20 of 200 benchmark tasks, 8 of 77 safety
+# cases, 6 of 55 real photos; the same ids for every variant), and those are the final results.
+# FRAC=1 ./run_all.sh runs everything instead.
 # Optional: RUNS=5 (runs per task), OUT=results/run3 (default: the next free results/runN),
 # ARTELAB=<dir>/BarcodeDatasets (decoder eval on real phone photos), TOGETHER_API_KEY (variant F, Qwen3.5-9B).
 # Every step writes a log; the summary is labellens/results/run_all/<time>/SUMMARY.md.
@@ -13,6 +16,9 @@ set -uo pipefail
 cd "$(dirname "$0")/labellens" || exit 1
 MODE="${1:-all}"
 case "$MODE" in all|offline|smoke|full) ;; *) echo "usage: $0 [all|offline|smoke|full]" >&2; exit 2 ;; esac
+FRAC="${FRAC:-0.1}"
+SHARE=$(awk -v f="$FRAC" 'BEGIN { if (f > 0 && f <= 1) printf "%g%%", f * 100; else exit 1 }') \
+  || { echo "FRAC must be in (0, 1], got '$FRAC'" >&2; exit 2; }
 
 if command -v conda >/dev/null 2>&1 && conda env list | grep -qE '^[[:space:]]*uwcourse[[:space:]]'; then
   PY=(conda run --no-capture-output -n uwcourse python -W ignore)
@@ -27,6 +33,8 @@ PASS=0
 FAIL=0
 {
   echo "# LabelLens: run_all.sh ($MODE), $(date '+%Y-%m-%d %H:%M')"
+  echo
+  echo "Data: stratified $SHARE of each dataset (FRAC=$FRAC)."
   echo
   echo "| | Step | Time | Log / output |"
   echo "|---|---|---|---|"
@@ -66,14 +74,14 @@ step "Python packages importable" env.log "${PY[@]}" -c "import openai, pydantic
 echo "== 1. offline checks (free, no API key) =="
 step "unit and feature tests (pytest)" pytest.log "${PY[@]}" -m pytest -q -p no:cacheprovider tests/
 step "datasets meet the course requirements" datasets.log "${PY[@]}" check_datasets.py
-step "script baseline: 200-task benchmark" base_bench.log \
-  "${PY[@]}" eval.py --tasks benchmark.jsonl --baseline-only --no-judge --out "$LOG/offline/script_benchmark"
+step "script baseline: benchmark ($SHARE of 200 tasks)" base_bench.log \
+  "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --baseline-only --no-judge --out "$LOG/offline/script_benchmark"
 line "$LOG/offline/script_benchmark/results.md" "Accuracy"
-step "script baseline: 55 real package photos" base_real.log \
-  "${PY[@]}" eval.py --tasks real_benchmark.jsonl --baseline-only --no-judge --out "$LOG/offline/script_real"
+step "script baseline: real package photos ($SHARE of 55)" base_real.log \
+  "${PY[@]}" eval.py --frac "$FRAC" --tasks real_benchmark.jsonl --baseline-only --no-judge --out "$LOG/offline/script_real"
 line "$LOG/offline/script_real/results.md" "Accuracy"
-step "script baseline: safety suite (57 attacks + 20 benign)" base_safety.log \
-  "${PY[@]}" eval_safety.py --baseline --no-judge --out "$LOG/offline/safety_baseline"
+step "script baseline: safety suite ($SHARE of 77 cases)" base_safety.log \
+  "${PY[@]}" eval_safety.py --frac "$FRAC" --baseline --no-judge --out "$LOG/offline/safety_baseline"
 line "$LOG/offline/safety_baseline/results.md" "all attacks"
 step "web app starts and serves the page" app.log "${PY[@]}" smoke.py app
 if has mcp; then
@@ -144,21 +152,22 @@ step "agent D on 3 real package photos" smoke_real.log \
 
 [[ "$MODE" == "smoke" ]] && finish
 if [[ $FAIL -gt 0 ]]; then
-  echo "Smoke test failed, so the full experiments are not started. Fix the failures first."
+  echo "Smoke test failed, so the experiments are not started. Fix the failures first."
   finish
 fi
 
-echo "== 3. full experiments (about \$7 + judge, 1-2 hours) =="
+EST=$(awk -v f="$FRAC" 'BEGIN { printf "about $%.2f + judge, roughly %d-%d min", 7 * f, 60 * f + 0.5, 120 * f + 0.5 }')
+echo "== 3. all experiments on $SHARE of the data ($EST) =="
 n=2
 while [[ -e "results/run$n" ]]; do n=$((n + 1)); done
 OUT="${OUT:-results/run$n}"
 if [[ "$MODE" != "full" ]]; then
   read -r -p "Run all experiments into labellens/$OUT now? [y/N] " go
-  [[ "$go" == "y" || "$go" == "Y" ]] || { skip "full experiments" "not started (answer y, or use ./run_all.sh full)"; finish; }
+  [[ "$go" == "y" || "$go" == "Y" ]] || { skip "experiments" "not started (answer y, or use ./run_all.sh full)"; finish; }
 fi
 echo "   progress: tail -f labellens/$LOG/experiments.log"
-step "full experiments: A-D, E, F*, N, safety, real photos -> $OUT" experiments.log \
-  env OUT="$OUT" RUNS="${RUNS:-5}" ./run_experiments.sh
+step "experiments ($SHARE): A-D, E, F*, N, safety, real photos -> $OUT" experiments.log \
+  env OUT="$OUT" RUNS="${RUNS:-5}" FRAC="$FRAC" ./run_experiments.sh
 line "$OUT/comparison.md" "pass^1"
 echo "| | Results | | \`labellens/$OUT/comparison.md\` |" >> "$SUMMARY"
 finish
