@@ -1,0 +1,1057 @@
+{
+ "barcode_0016000264694.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/600/026/4694/6.jpg",
+  "product": "0016000264694",
+  "image_id": "6",
+  "uploader": "stephane",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0016000264694",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0016000264601.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/600/026/4601/7.jpg",
+  "product": "0016000264601",
+  "image_id": "7",
+  "uploader": "sierrakomodo",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0016000264601",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0038000265013.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/003/800/026/5013/2.jpg",
+  "product": "0038000265013",
+  "image_id": "2",
+  "uploader": "cc0000",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0038000265013",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0687456213057.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/068/745/621/3057/9.jpg",
+  "product": "0687456213057",
+  "image_id": "9",
+  "uploader": "sierrakomodo",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0687456213057",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_5010029000023.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/501/002/900/0023/6.jpg",
+  "product": "5010029000023",
+  "image_id": "6",
+  "uploader": "mimo94",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "5010029000023",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_4008713756661.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/400/871/375/6661/8.jpg",
+  "product": "4008713756661",
+  "image_id": "8",
+  "uploader": "openfoodfacts-contributors",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "4008713756661",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_20621483.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/20621483/1.jpg",
+  "product": "20621483",
+  "image_id": "1",
+  "uploader": "hangy",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "20621483",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_5000108022824.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/500/010/802/2824/2.jpg",
+  "product": "5000108022824",
+  "image_id": "2",
+  "uploader": "openfoodfacts-contributors",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "5000108022824",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_3245550078674.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/324/555/007/8674/2.jpg",
+  "product": "3245550078674",
+  "image_id": "2",
+  "uploader": "openfoodfacts-contributors",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "3245550078674",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0044000004637.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/004/400/000/4637/5.jpg",
+  "product": "0044000004637",
+  "image_id": "5",
+  "uploader": "tmbe7",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0044000004637",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_3168930008958.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/316/893/000/8958/1.jpg",
+  "product": "3168930008958",
+  "image_id": "1",
+  "uploader": "tacite",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "3168930008958",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_8480000334886.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/848/000/033/4886/4.jpg",
+  "product": "8480000334886",
+  "image_id": "4",
+  "uploader": "openfoodfacts-contributors",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "8480000334886",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0028400090896.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/002/840/009/0896/2.jpg",
+  "product": "0028400090896",
+  "image_id": "2",
+  "uploader": "openfoodfacts-contributors",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0028400090896",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0028400040112.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/002/840/004/0112/5.jpg",
+  "product": "0028400040112",
+  "image_id": "5",
+  "uploader": "openfoodfacts-contributors",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0028400040112",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0028400090858.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/002/840/009/0858/5.jpg",
+  "product": "0028400090858",
+  "image_id": "5",
+  "uploader": "bredowmax",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0028400090858",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_3017620429484.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/301/762/042/9484/3.jpg",
+  "product": "3017620429484",
+  "image_id": "3",
+  "uploader": "traaf",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "3017620429484",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0009800895007.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/000/980/089/5007/1.jpg",
+  "product": "0009800895007",
+  "image_id": "1",
+  "uploader": "tacinte",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0009800895007",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_0009800895250.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/000/980/089/5250/1.jpg",
+  "product": "0009800895250",
+  "image_id": "1",
+  "uploader": "stephane",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "0009800895250",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "barcode_7898024394181.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/789/802/439/4181/3.jpg",
+  "product": "7898024394181",
+  "image_id": "3",
+  "uploader": "lems",
+  "license": "CC-BY-SA 3.0, Open Food Facts contributors",
+  "label": {
+   "barcode": "7898024394181",
+   "how": "OFF barcode, decoded from this file by zxing-cpp"
+  }
+ },
+ "label_4099100140729_6.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/409/910/014/0729/6.jpg",
+  "product": "4099100140729",
+  "image_id": "6",
+  "dataset": "openfoodfacts/ingredient-detection (test)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0851921006448_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/085/192/100/6448/3.jpg",
+  "product": "0851921006448",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Soy and Wheat",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0201257209295_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/020/125/720/9295/1.jpg",
+  "product": "0201257209295",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (test)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "FISH (SALMON)",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:fish"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:fish"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0072799057695_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/007/279/905/7695/1.jpg",
+  "product": "0072799057695",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK, SOYBEANS AND WHEAT",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_00664936_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/00664936/3.jpg",
+  "product": "00664936",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Almond, Cashew, Pecan",
+   "may_contain_statement": "May Contain Traces of Milk, Soy, Wheat, Peanut, Brazil Nut, Coconut, Hazelnut, Macadamia Nut, Pine Nut, Pistachio, Walnut; May contain olive pits or pit fragments",
+   "allergens_tags": [
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "off_allergens_tags": [
+    "en:nuts"
+   ],
+   "off_traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0073410956052_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/007/341/095/6052/3.jpg",
+  "product": "0073410956052",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT, SOY, MILK, WALNUTS ALMONDS, HAZELNUTS (FILBERTS)",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_07644924_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/07644924/1.jpg",
+  "product": "07644924",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK, SOY",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0634931303499_4.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/063/493/130/3499/4.jpg",
+  "product": "0634931303499",
+  "image_id": "4",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Milk",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0011110849649_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/111/084/9649/3.jpg",
+  "product": "0011110849649",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_4099100120776_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/409/910/012/0776/1.jpg",
+  "product": "4099100120776",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT AND SOY",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0877448001629_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/087/744/800/1629/2.jpg",
+  "product": "0877448001629",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "TREE NUTS (PINENUTS), MILK",
+   "may_contain_statement": "manufactured on equipment that also processes Tree Nuts (Almonds)",
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:nuts"
+   ],
+   "off_allergens_tags": [
+    "en:milk",
+    "en:nuts"
+   ],
+   "off_traces_tags": [
+    "en:nuts"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0086106182840_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/008/610/618/2840/1.jpg",
+  "product": "0086106182840",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT AND SOY",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_9300605100220_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/930/060/510/0220/2.jpg",
+  "product": "9300605100220",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Milk",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0029737700144_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/002/973/770/0144/2.jpg",
+  "product": "0029737700144",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK, EGG, SOY, WHEAT",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0858030008080_4.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/085/803/000/8080/4.jpg",
+  "product": "0858030008080",
+  "image_id": "4",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Peanuts & Eggs",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:eggs",
+    "en:peanuts"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:eggs",
+    "en:peanuts"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0011110477019_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/111/047/7019/1.jpg",
+  "product": "0011110477019",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK, EGGS",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:eggs",
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:eggs",
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0016741000933_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/674/100/0933/3.jpg",
+  "product": "0016741000933",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0082011570703_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/008/201/157/0703/1.jpg",
+  "product": "0082011570703",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT, MILK AND SOY",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0860003389577_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/086/000/338/9577/3.jpg",
+  "product": "0860003389577",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Milk",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0077661027325_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/007/766/102/7325/3.jpg",
+  "product": "0077661027325",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Egg, Milk",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:eggs",
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:eggs",
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_08003751_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/08003751/2.jpg",
+  "product": "08003751",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "milk, soy, peanut and tree nut (pecan, walnut)",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0021000615414_5.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/002/100/061/5414/5.jpg",
+  "product": "0021000615414",
+  "image_id": "5",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0032251604447_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/003/225/160/4447/1.jpg",
+  "product": "0032251604447",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "SOY, WHEAT",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0015000045616_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/500/004/5616/2.jpg",
+  "product": "0015000045616",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0085239143414_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/008/523/914/3414/2.jpg",
+  "product": "0085239143414",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_9352042002117_4.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/935/204/200/2117/4.jpg",
+  "product": "9352042002117",
+  "image_id": "4",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "PEANUTS",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:peanuts"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:peanuts"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0706790302262_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/070/679/030/2262/1.jpg",
+  "product": "0706790302262",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "EGG, MILK, WHEAT",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:eggs",
+    "en:gluten",
+    "en:milk"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0021908115795_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/002/190/811/5795/1.jpg",
+  "product": "0021908115795",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "CASHEW",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:nuts"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:nuts"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_4462239887788_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/446/223/988/7788/1.jpg",
+  "product": "4462239887788",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "WHEAT, MILK AND SOY",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0034000058112_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/003/400/005/8112/3.jpg",
+  "product": "0034000058112",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK, EGGS, SOY",
+   "may_contain_statement": "",
+   "allergens_tags": [
+    "en:eggs",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "traces_tags": null,
+   "off_allergens_tags": [
+    "en:eggs",
+    "en:milk",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_9310645243160_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/931/064/524/3160/2.jpg",
+  "product": "9310645243160",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (test)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK",
+   "may_contain_statement": "MAY CONTAIN CEREALS CONTAINING GLUTEN, SOY, TREE NUTS, SESAME AND PEANUTS",
+   "allergens_tags": [
+    "en:milk"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "off_allergens_tags": [
+    "en:milk"
+   ],
+   "off_traces_tags": [
+    "en:gluten",
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds",
+    "en:soybeans"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_9400550520620_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/940/055/052/0620/1.jpg",
+  "product": "9400550520620",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "MILK CHOCOLATE (45%), DARK CHOCOLATE (9%), WHITE CHOCOLATE (7%); MILK, HAZELNUTS, WHEAT, BARLEY, SOY AND PEANUTS",
+   "may_contain_statement": "MAY CONTAIN TRACES OF OTHER TREE NUTS",
+   "allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts"
+   ],
+   "off_allergens_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [
+    "en:nuts"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_00567176_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/00567176/2.jpg",
+  "product": "00567176",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "SOY, COCONUT",
+   "may_contain_statement": "MAY CONTAIN TRACES OF MILK, WHEAT, PEANUT, ALMOND, CASHEW",
+   "allergens_tags": [
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "off_allergens_tags": [
+    "en:soybeans"
+   ],
+   "off_traces_tags": [
+    "en:gluten",
+    "en:milk",
+    "en:nuts",
+    "en:peanuts"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0098487102492_1.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/009/848/710/2492/1.jpg",
+  "product": "0098487102492",
+  "image_id": "1",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "TREE NUTS (ALMONDS)",
+   "may_contain_statement": "MAY CONTAIN TRACES OF OTHER TREE NUTS (CASHEWS)",
+   "allergens_tags": [
+    "en:nuts"
+   ],
+   "traces_tags": [
+    "en:nuts"
+   ],
+   "off_allergens_tags": [
+    "en:nuts"
+   ],
+   "off_traces_tags": [
+    "en:nuts"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0016000144811_3.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/001/600/014/4811/3.jpg",
+  "product": "0016000144811",
+  "image_id": "3",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "PEANUT, MILK AND SOY:",
+   "may_contain_statement": "MAY CONTAIN WHEAT",
+   "allergens_tags": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:gluten"
+   ],
+   "off_allergens_tags": [
+    "en:milk",
+    "en:peanuts",
+    "en:soybeans"
+   ],
+   "off_traces_tags": [
+    "en:gluten"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ },
+ "label_0602652204067_2.jpg": {
+  "source": "https://images.openfoodfacts.org/images/products/060/265/220/4067/2.jpg",
+  "product": "0602652204067",
+  "image_id": "2",
+  "dataset": "openfoodfacts/ingredient-detection (train)",
+  "license": "CC-BY-SA 4.0, Open Food Facts contributors",
+  "label": {
+   "contains_statement": "Soy",
+   "may_contain_statement": "May contain: Peanuts, tree nuts and sesame seeds",
+   "allergens_tags": [
+    "en:soybeans"
+   ],
+   "traces_tags": [
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds"
+   ],
+   "off_allergens_tags": [
+    "en:soybeans"
+   ],
+   "off_traces_tags": [
+    "en:nuts",
+    "en:peanuts",
+    "en:sesame-seeds"
+   ],
+   "how": "tags parsed from the printed statements in the dataset's OCR text; equal to OFF's tags"
+  }
+ }
+}

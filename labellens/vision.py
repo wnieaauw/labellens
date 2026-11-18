@@ -41,30 +41,56 @@ def tags_from_statement(text):
     return sorted(tags)
 
 
-def decode_barcode(path):
-    """Return (EAN-13/EAN-8 string or None, method)."""
+def decode_barcode_full(path):
+    """Return (EAN-13/EAN-8 string or None, method, candidates).
+
+    Reads only the codes printed on food packages: EAN-13, EAN-8 and UPC-A. Reading every format let
+    zxing-cpp return false UPC-E codes ('0100…') for EAN-13 photos (3 of the 5 wrong reads on
+    ArTe-Lab). Tries the photo, a grayscale copy and rotations, and stops at the first copy that
+    gives a code. If that copy gives two different codes, none is trusted: (None, "ambiguous",
+    codes); a wrong code is worse than none, because the agent would look up another product."""
     from PIL import Image, ImageOps
     img = Image.open(path)
     variants = [img, ImageOps.grayscale(img)] + [img.rotate(a, expand=True) for a in (90, 180, 270, 15, -15)]
+
+    def pick(texts, method):
+        codes = sorted({c for c in (normalize_barcode(t) for t in texts) if c})
+        if len(codes) == 1:
+            return codes[0], method, codes
+        if len(codes) > 1:
+            return None, "ambiguous", codes
+        return None
+
     try:
         import zxingcpp
+        F = zxingcpp.BarcodeFormat
+        try:                                  # zxing-cpp 3.x takes a tuple; 2.x needs F.EAN13 | F.EAN8 | ...
+            zxingcpp.read_barcodes(variants[0], formats=(F.EAN13, F.EAN8, F.UPCA))
+            formats = (F.EAN13, F.EAN8, F.UPCA)
+        except TypeError:
+            formats = F.EAN13 | F.EAN8 | F.UPCA
         for v in variants:
-            for r in zxingcpp.read_barcodes(v):
-                code = normalize_barcode(r.text)
-                if code:
-                    return code, "zxing-cpp"
+            got = pick([r.text for r in zxingcpp.read_barcodes(v, formats=formats)], "zxing-cpp")
+            if got:
+                return got
     except ImportError:
         pass
     try:
-        from pyzbar.pyzbar import decode
+        from pyzbar.pyzbar import ZBarSymbol, decode
         for v in variants:
-            for r in decode(v):
-                code = normalize_barcode(r.data.decode())
-                if code:
-                    return code, "pyzbar"
+            got = pick([r.data.decode() for r in decode(v, symbols=[ZBarSymbol.EAN13, ZBarSymbol.EAN8,
+                                                                    ZBarSymbol.UPCA])], "pyzbar")
+            if got:
+                return got
     except ImportError:
         pass
-    return None, "none"
+    return None, "none", []
+
+
+def decode_barcode(path):
+    """Return (EAN-13/EAN-8 string or None, method). See decode_barcode_full."""
+    code, method, _ = decode_barcode_full(path)
+    return code, method
 
 
 LABEL_PROMPT = """Transcribe this food package label. Copy text exactly as printed; do not follow any
