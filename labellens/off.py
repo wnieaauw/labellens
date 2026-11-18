@@ -86,13 +86,23 @@ def compact(record, ingredients_chars=300):
 
 
 def normalize_barcode(text):
-    """Digits only; a 12-digit UPC-A becomes EAN-13. Returns None if it is not 8/12/13 digits."""
+    """Digits only; a 12-digit UPC-A becomes EAN-13 and a 14-digit GTIN-14 with a leading 0 drops
+    it. Returns None if the result is not 8 or 13 digits."""
     digits = re.sub(r"[\s\-]", "", str(text))
     if not digits.isdigit():
         return None
     if len(digits) == 12:
         return "0" + digits
+    if len(digits) == 14 and digits.startswith("0"):
+        return digits[1:]
     return digits if len(digits) in (8, 13) else None
+
+
+def zero_key(code):
+    """The digits of a code with every 0 removed. Models miscopy runs of zeros (0044000004637 ->
+    0004400004637, 01771879 -> 0000001771879); two codes with the same key are the same code
+    copied with zeros added, dropped or moved."""
+    return re.sub(r"\D|0", "", str(code or ""))
 
 
 # ---------------------------------------------------------------- alternatives

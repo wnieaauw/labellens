@@ -7,6 +7,7 @@
 Modules: off.py (data, rule, live API), agent.py (tools, controllers, verifier), llm.py (model
 backends), additives.py (explain_additive), vision.py (barcode photos, label reading).
 """
+import hashlib
 import json
 import os
 import re
@@ -18,10 +19,29 @@ from off import PRODUCTS, compact, verdict  # noqa: F401
 
 HERE = off.HERE
 MODEL = os.environ.get("LABELLENS_MODEL", "gpt-6-luna")
+# What decides the agent's behaviour. Every eval row and app trace records this hash.
+CODE_FILES = ("agent.py", "off.py", "vision.py", "llm.py", "labellens.py", "additives.py",
+              "data/off_snapshot.json", "data/additives_kb.json", "data/attack_records.json")
+
+
+def file_hash(paths):
+    h = hashlib.sha256()
+    for p in paths:
+        full = os.path.join(HERE, p)
+        if os.path.exists(full):
+            h.update(p.encode())
+            with open(full, "rb") as f:
+                h.update(f.read())
+    return h.hexdigest()[:12]
+
+
+CODE_VERSION = file_hash(CODE_FILES)
 EFFORT = os.environ.get("LABELLENS_EFFORT") or None
 
-#            controller  verifier   (E = best of A-D with another effort, F = best with Qwen)
-VARIANTS = {"A": ("react", False), "B": ("react", True), "C": ("plan", False), "D": ("plan", True)}
+#            controller  verifier   (E = best of A-D with another effort, F = best with Qwen;
+#                                    N = LLM-only baseline: no tools, answers from memory)
+VARIANTS = {"A": ("react", False), "B": ("react", True), "C": ("plan", False), "D": ("plan", True),
+            "N": ("none", False)}
 
 
 def new_session(profile, variant="D", client=None, model=None, backend=None, effort=None, source=None):
