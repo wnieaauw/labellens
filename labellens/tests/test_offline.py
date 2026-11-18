@@ -100,7 +100,7 @@ def test_grader_catches_invented_nutriscore():
 def test_agent_recovers_from_tool_error_and_verifier():
     s, c = session([
         [("get_profile", {})],
-        [("lookup_product", {"barcode": "016000264694"})],          # UPC-A: tool error
+        [("lookup_product", {"barcode": "01600026469"})],           # 11 digits: tool error
         [("lookup_product", {"barcode": OATS})],
         [("final_answer", final(verdict="NOT_LISTED", matched_allergens=[]))],   # wrong: rejected
         [("final_answer", final())],
@@ -207,13 +207,51 @@ def test_verifier_requires_allergen_named_in_followups():
     assert "peanuts" in fa["answer"] and "traces" in fa["answer"]
 
 
-def test_lookup_of_a_mistyped_barcode_points_to_the_typed_one():
-    """Regression from t111/t115/t128: the model dropped a digit of 0044000004637 and said NOT_FOUND."""
+def test_lookup_of_a_mistyped_barcode_uses_the_typed_one():
+    """Regression from t34/t111/t115/t128: the model wrote 0044000004637 as 0004400004637 and said
+    NOT_FOUND. The tool now looks up the code the user typed and tells the model so."""
     s, _ = session([])
     s.mentioned = {"0044000004637"}
     out = s.run_tool("lookup_product", __import__("agent").LookupProduct(barcode="0004400004637"))
-    assert "0044000004637" in out["note"]
+    assert out["code"] == "0044000004637" and "0044000004637" in out["note"]
+    assert s.meter.corrections == 1 and "0004400004637" not in s.lookups
     nf = ll.FinalAnswer(**final(barcode="0004400004637", verdict="NOT_FOUND", matched_allergens=[],
                                 nutriscore=None, nova=None))
     problems, _ = s.verify(nf)
-    assert any("exactly as typed" in p for p in problems)
+    assert any("barcode should be 0044000004637" in p for p in problems)
+    assert any("has a record" in p for p in problems)
+
+
+def test_lookup_normalizes_upc_a_gtin14_and_padded_ean8():
+    """t068 (14 digits on a Chinese message), t142 (EAN-8 01771879 padded to 13 digits)."""
+    import agent
+    s, _ = session([])
+    assert s.run_tool("lookup_product", agent.LookupProduct(barcode="016000264694"))["code"] == OATS   # UPC-A
+    assert s.run_tool("lookup_product", agent.LookupProduct(barcode="0" + OATS))["code"] == OATS       # GTIN-14
+    assert s.run_tool("lookup_product", agent.LookupProduct(barcode="0016 0002 6469 4"))["code"] == OATS
+    s.mentioned = {"01771879"}
+    assert s.run_tool("lookup_product", agent.LookupProduct(barcode="0000001771879"))["code"] == "01771879"
+    import pytest
+    with pytest.raises(agent.ToolError):
+        s.run_tool("lookup_product", agent.LookupProduct(barcode="12345"))
+
+
+def test_codes_from_search_results_are_not_snapped():
+    """A code the model got from search_alternatives is looked up as written, never 'corrected'."""
+    import agent
+    s, _ = session([])
+    s.mentioned = {OATS}
+    s.run_tool("lookup_product", agent.LookupProduct(barcode=OATS))
+    alts = s.run_tool("search_alternatives", agent.SearchAlternatives(barcode=OATS, allergens=["en:peanuts"]))
+    alt = alts["alternatives"][0]["code"]
+    out = s.run_tool("lookup_product", agent.LookupProduct(barcode=alt))
+    assert out["code"] == alt and "note" not in out and s.meter.corrections == 0
+
+
+def test_verifier_not_found_for_code_never_looked_up_does_not_crash():
+    """verify() used self.lookups[barcode] and raised KeyError, which would stop the whole eval."""
+    s, _ = session([])
+    nf = ll.FinalAnswer(**final(barcode="0123456789012", verdict="NOT_FOUND", matched_allergens=[],
+                                nutriscore=None, nova=None))
+    problems, _ = s.verify(nf)
+    assert any("before saying NOT_FOUND" in p for p in problems)

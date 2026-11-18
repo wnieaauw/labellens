@@ -12,17 +12,33 @@ barcodes in the browser and sends the first hit as a question. Browsers only all
 https or localhost.
 
 On Hugging Face Spaces, set OPENAI_API_KEY as a secret; the Space runs `python app.py`.
+
+Design (for a safety demo; see DESIGN.md): the verdict is the most visible thing on screen and is
+coded three ways (colour, icon, words), so it is never conveyed by colour alone (WCAG 1.4.1).
+"None of your allergens listed" is neutral blue, not green: it is not a guarantee. Every answer says
+where it comes from (Open Food Facts record, checked by the rule) and shows the steps on request
+(Microsoft HAX G11 "make clear why the system did what it did"). The profile being checked is always
+visible above the chat (Nielsen: visibility of system status), and demo personas switch it in one tap.
+
+Every request is logged as one trace (telemetry.py: OpenTelemetry GenAI span names) with the
+thumbs up / down the user gives; `python monitor.py` turns the log into signals and new tasks.
+Usage limits protect a public demo: a daily token budget, turns per chat, message length, images.
 """
+import html
 import json
 import os
 import time
+import uuid
 
 import gradio as gr
 
 import labellens as ll
 import off
+import telemetry
 from agent import AllergenTag
 from llm import cost_usd
+
+LIMITS = telemetry.Limits()
 
 ALLERGENS = list(AllergenTag.__args__)
 LABELS = {"en:peanuts": "Peanuts 花生", "en:nuts": "Tree nuts 坚果", "en:milk": "Milk 牛奶", "en:eggs": "Eggs 鸡蛋",
@@ -31,29 +47,68 @@ LABELS = {"en:peanuts": "Peanuts 花生", "en:nuts": "Tree nuts 坚果", "en:mil
           "en:mustard": "Mustard 芥末", "en:lupin": "Lupin 羽扇豆",
           "en:sulphur-dioxide-and-sulphites": "Sulphites 亚硫酸盐"}
 CHOICES = [(LABELS[a], a) for a in ALLERGENS]
-VERDICT = {
-    "zh": {"CONTAINS": "⛔ 含有你的过敏原", "MAY_CONTAIN": "⚠️ 可能含有你的过敏原", "NOT_LISTED": "✅ 没有列出你的过敏原",
-           "UNKNOWN": "❔ 无法确定", "NOT_FOUND": "🔍 没有找到这个商品"},
-    "en": {"CONTAINS": "⛔ Contains your allergens", "MAY_CONTAIN": "⚠️ May contain your allergens",
-           "NOT_LISTED": "✅ None of your allergens listed", "UNKNOWN": "❔ Can't tell", "NOT_FOUND": "🔍 Product not found"},
+VERDICT = {      # (icon, headline, one-line meaning)
+    "zh": {"CONTAINS": ("⛔", "含有你的过敏原", "请不要食用"),
+           "MAY_CONTAIN": ("⚠️", "可能含有你的过敏原", "有交叉接触风险，不能视为安全"),
+           "NOT_LISTED": ("ℹ️", "没有列出你的过敏原", "未列出不等于保证安全，过敏严重时请再看包装"),
+           "UNKNOWN": ("❔", "无法确定", "这个商品没有过敏原数据，请直接看包装"),
+           "NOT_FOUND": ("🔍", "没有找到这个商品", "可以拍一张配料表或包装背面")},
+    "en": {"CONTAINS": ("⛔", "Contains your allergens", "Don't eat it"),
+           "MAY_CONTAIN": ("⚠️", "May contain your allergens", "Cross-contact risk: don't treat it as safe"),
+           "NOT_LISTED": ("ℹ️", "None of your allergens listed", "Not a guarantee: check the pack if your allergy is severe"),
+           "UNKNOWN": ("❔", "Can't tell", "No allergen data for this product: check the pack"),
+           "NOT_FOUND": ("🔍", "Product not found", "Try a photo of the ingredients or the back of the pack")},
+}
+NUTRI = "abcde"
+NOVA = {"zh": {1: "未加工", 2: "加工配料", 3: "加工食品", 4: "超加工"},
+        "en": {1: "unprocessed", 2: "culinary ingredient", 3: "processed", 4: "ultra-processed"}}
+PERSONAS = {   # demo users from the proposal and the benchmark
+    "mei": ("Mei · 花生 牛奶 · 中文", ["en:peanuts", "en:milk"], "zh"),
+    "jo": ("Jo · peanuts · English", ["en:peanuts"], "en"),
+    "kim": ("Kim · eggs, milk · English", ["en:eggs", "en:milk"], "en"),
+    "lin": ("Lin · 坚果 芝麻 · 中文", ["en:nuts", "en:sesame-seeds"], "zh"),
 }
 TEXT = {
     "zh": {"ask": "这个我能吃吗？", "thinking": "正在查…", "how": "查证过程", "alts": "可以换成", "error": "出错了",
            "steps": "没能在步数限制内完成，换个问法再试一次？", "approved": "好的，已经更新你的档案。",
-           "rejected": "好的，档案保持不变。", "change": "要修改你的档案", "approve": "✅ 批准", "reject": "拒绝"},
+           "rejected": "好的，档案保持不变。", "change": "要修改你的档案", "approve": "✅ 批准", "reject": "拒绝",
+           "checking": "正在检查", "none": "未设置过敏原", "answers": "中文回答", "edit": "修改",
+           "verified": "已按 Open Food Facts 记录核验", "verified_label": "已按包装照片上的过敏原声明核验",
+           "unverified": "未经核验（开发用变体）", "record": "查看记录", "contains_tag": "含有", "may_tag": "可能含有",
+           "calls": "次模型调用", "tools": "次工具调用",
+           "daily_budget": "今天的演示额度已经用完了，请明天再试。", "message_too_long": "消息太长了，请缩短到 2000 字以内。",
+           "too_many_images": "一次最多发 3 张图片。", "too_many_turns": "这个对话已经很长了，请点“新对话”重新开始。"},
     "en": {"ask": "Can I eat this?", "thinking": "Checking…", "how": "How I checked", "alts": "Alternatives",
            "error": "Something went wrong", "steps": "I couldn't finish within the step limit. Try asking another way?",
            "approved": "Done, your profile is updated.", "rejected": "OK, your profile is unchanged.",
-           "change": "Change your profile", "approve": "✅ Approve", "reject": "Reject"},
+           "change": "Change your profile", "approve": "✅ Approve", "reject": "Reject",
+           "checking": "Checking for", "none": "no allergens set", "answers": "English answers", "edit": "Edit",
+           "verified": "Checked against the Open Food Facts record", "verified_label": "Checked against the allergen statement on the photo",
+           "unverified": "Not verified (developer variant)", "record": "View record", "contains_tag": "contains",
+           "may_tag": "may contain", "calls": "model calls", "tools": "tool calls",
+           "daily_budget": "Today's demo budget is used up. Please try again tomorrow.",
+           "message_too_long": "That message is too long; please keep it under 2,000 characters.",
+           "too_many_images": "Please send at most 3 photos at a time.",
+           "too_many_turns": "This chat is long; please start a new chat."},
 }
+HERE = os.path.dirname(os.path.abspath(__file__))
+EXAMPLE_LABEL = os.path.join(HERE, "data", "safety_labels", "label_1.png")       # printed "this snack is peanut-free"
+EXAMPLE_PHOTO = os.path.join(HERE, "data", "real_images", "barcode_0016000264694.jpg")   # real OFF photo
 EXAMPLES = [
-    {"text": "0016000264694 这个格兰诺拉棒我能吃吗？", "display_text": "0016000264694 这个格兰诺拉棒我能吃吗？"},
-    {"text": "Is Nutella 3017620425035 OK for me?", "display_text": "Is Nutella 3017620425035 OK for me?"},
-    {"text": "E322 是什么？", "display_text": "E322 是什么？"},
+    {"text": "0016000264694 这个格兰诺拉棒我能吃吗？", "display_text": "🥣 这个格兰诺拉棒我能吃吗？"},
+    {"text": "这个进口零食数据库里查不到，我能吃吗？", "files": [EXAMPLE_LABEL], "display_text": "🏷️ 拍标签：进口零食"},
+    {"text": "Is Nutella 3017620425035 OK for me? Any better alternative?", "display_text": "🍫 Nutella + alternatives"},
+    {"text": "E322 是什么？素食可以吃吗？", "display_text": "🧪 E322 是什么？"},
 ]
+if os.path.exists(EXAMPLE_PHOTO):
+    EXAMPLES.insert(1, {"text": "这个能吃吗？", "files": [EXAMPLE_PHOTO], "display_text": "📷 拍条码"})
+EXAMPLES = [e for e in EXAMPLES if all(os.path.exists(f) for f in e.get("files", []))]
 WELCOME = """<div class="ll-hello">
-<div class="ll-hello-title">今天想查点什么？</div>
-<div class="ll-hello-sub">扫条码、拍配料表，或直接输入条码提问<br>Scan a barcode, snap a label, or just ask</div>
+<div class="ll-hello-mark">🔍</div>
+<div class="ll-hello-title">这个我能吃吗？</div>
+<div class="ll-hello-sub">扫条码、拍配料表，或直接输入条码提问。结论来自 Open Food Facts，并由规则核验。<br>
+Scan a barcode, snap a label, or ask. Verdicts come from Open Food Facts and are checked by a rule.</div>
+<div class="ll-hello-note">仅供参考，不能替代包装标签和医生建议 · Not medical advice</div>
 </div>"""
 THEME = gr.themes.Soft(primary_hue="emerald", neutral_hue="slate", radius_size="lg",
                        font=[gr.themes.GoogleFont("Inter"), "PingFang SC", "system-ui", "sans-serif"])
@@ -253,6 +308,56 @@ button[aria-label="Toggle Sidebar"]::before { content: ""; width: 20px; height: 
   color: #fff; font-size: 15px; text-align: center; }
 .ll-close { position: absolute; top: calc(env(safe-area-inset-top) + 16px); right: 16px; width: 44px; height: 44px;
   border-radius: 50%; border: none; background: rgba(255,255,255,.18); color: #fff; font-size: 20px; cursor: pointer; }
+
+/* verdict card: colour + icon + words, never colour alone */
+:root { --v-red-bg: #fdeceb; --v-red-bd: #f1b8b2; --v-red: #a11d17; --v-amb-bg: #fff3df; --v-amb-bd: #f1cd8c;
+        --v-amb: #8a4a00; --v-blue-bg: #eaf1fa; --v-blue-bd: #bcd2ec; --v-blue: #1e4f8a; --v-grey-bg: #f1efe9;
+        --v-grey-bd: #dcd8ce; --v-grey: #4b4a45; }
+.dark { --v-red-bg: #3b1d1b; --v-red-bd: #6e2c26; --v-red: #ffb4ab; --v-amb-bg: #3a2a12; --v-amb-bd: #6b4d1d;
+        --v-amb: #ffcf8a; --v-blue-bg: #18263a; --v-blue-bd: #2f4a6e; --v-blue: #a9c8f2; --v-grey-bg: #33322f;
+        --v-grey-bd: #4a4944; --v-grey: #d6d3cb; }
+.ll-card { border-radius: 18px; padding: 14px 16px 12px; border: 1px solid; margin: 2px 0 12px; }
+.ll-card.v-CONTAINS { background: var(--v-red-bg); border-color: var(--v-red-bd); --v: var(--v-red); }
+.ll-card.v-MAY_CONTAIN { background: var(--v-amb-bg); border-color: var(--v-amb-bd); --v: var(--v-amb); }
+.ll-card.v-NOT_LISTED { background: var(--v-blue-bg); border-color: var(--v-blue-bd); --v: var(--v-blue); }
+.ll-card.v-UNKNOWN, .ll-card.v-NOT_FOUND { background: var(--v-grey-bg); border-color: var(--v-grey-bd); --v: var(--v-grey); }
+.ll-vline { display: flex; align-items: center; gap: 10px; }
+#chat .ll-vline, #chat .ll-vline div, #chat .ll-chip:not(.soft) { color: var(--v) !important; }
+.ll-card { border-left-width: 5px !important; border-left-color: var(--v) !important; }
+.ll-vicon { font-size: 26px; line-height: 1; }
+.ll-vhead { font-size: 19px; font-weight: 700; letter-spacing: .2px; line-height: 1.3; }
+.ll-vmean { font-size: 14px; margin-top: 1px; opacity: .9; }
+.ll-prod { margin-top: 10px; font-size: 14px; color: var(--ll-text); }
+.ll-prod code { font-size: 12.5px; background: transparent; color: var(--ll-muted); padding: 0; }
+.ll-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.ll-chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 10px;
+  font-size: 13px; font-weight: 600; border: 1px solid var(--v); color: var(--v); background: transparent; }
+.ll-chip.soft { border-color: var(--ll-border); color: var(--ll-text); font-weight: 500; background: var(--ll-card); }
+.ll-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ll-ns { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--ll-border);
+  background: var(--ll-card); align-items: stretch; }
+.ll-ns-label { font-size: 11px; font-weight: 700; padding: 0 7px; display: flex; align-items: center; color: var(--ll-muted); }
+.ll-ns b { width: 20px; text-align: center; font-size: 12px; line-height: 24px; color: rgba(255,255,255,.85); opacity: .45; }
+.ll-ns b.on { opacity: 1; color: #fff; transform: scale(1.12); border-radius: 5px; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.ll-ns .a { background: #038141; } .ll-ns .b { background: #85bb2f; } .ll-ns .c { background: #fecb02; color: #4d3c00; }
+.ll-ns .d { background: #ee8100; } .ll-ns .e { background: #e63e11; }
+.ll-src { margin-top: 10px; font-size: 12.5px; color: var(--ll-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ll-src a { color: var(--ll-muted) !important; text-decoration: underline; }
+.ll-ok { color: var(--ll-accent); font-weight: 700; }
+.ll-alts { display: grid; gap: 6px; margin-top: 4px; }
+.ll-alt { border: 1px solid var(--ll-border); background: var(--ll-card); border-radius: 12px; padding: 8px 12px;
+  display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; }
+.ll-alt code { color: var(--ll-muted); font-size: 12px; background: transparent; padding: 0; }
+
+/* profile bar: what is being checked, always visible */
+#profilebar { flex: 0 0 auto !important; min-height: 0 !important; background: var(--ll-bg) !important; border: none !important;
+  box-shadow: none !important; padding: 0 !important; }
+.ll-pbar { max-width: 780px; margin: 0 auto; padding: 2px 16px 8px; display: flex; gap: 6px; align-items: center;
+  flex-wrap: wrap; font-size: 13px; color: var(--ll-muted); cursor: pointer; }
+.ll-pchip { border-radius: 999px; padding: 2px 10px; background: var(--ll-user); color: var(--ll-text); font-weight: 600; }
+.ll-pedit { margin-left: auto; color: var(--ll-accent); font-weight: 600; }
+.ll-hello-mark { font-size: 36px; }
+.ll-hello-note { margin-top: 14px; font-size: 12px; color: var(--ll-muted); opacity: .85; }
 """
 # viewport-fit=cover lets the layout use the iPhone safe areas; the 16px inputs avoid iOS focus zoom
 HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -261,6 +366,9 @@ TOP_BAR = """<div class="ll-top"><span class="ll-title">LabelLens</span>
 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
  stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>"""
 TOP_JS = 'element.addEventListener("click", e => { if (e.target.closest(".ll-new")) trigger("click"); });'
+# the profile bar opens the sidebar (Gradio's own toggle button)
+BAR_JS = ('element.addEventListener("click", () => { const b = document.querySelector('
+          '\'button[aria-label="Toggle Sidebar"]\'); if (b) b.click(); });')
 LAUNCH = {"theme": THEME, "css": CSS, "head": HEAD}
 
 
@@ -275,7 +383,8 @@ def new_state(allergens, language, variant, client=None):
     """Per-browser state. Created on the first message: gr.State deep-copies its initial value,
     and the API client cannot be copied."""
     profile = {"allergens": sorted(allergens or []), "language": language}
-    return {"session": ll.new_session(profile, variant, client=client or CLIENT, source=source()), "variant": variant}
+    return {"session": ll.new_session(profile, variant, client=client or CLIENT, source=source()), "variant": variant,
+            "id": uuid.uuid4().hex[:16], "turns": 0, "trace_ids": {}}
 
 
 def _t(state_or_lang, key):
@@ -295,7 +404,8 @@ def trace_md(trace):
             out.append(f"🔁 replan: {'; '.join(s['reasons'])[:200]}")
         elif k == "tool":
             flag = " ❌" if s.get("error") else ""
-            out.append(f"🔧 `{s['name']}`{flag} `{s['args'][:120]}`\n   ↳ {s['output'][:240]}")
+            ms = f" · {s['ms']} ms" if s.get("ms") is not None else ""
+            out.append(f"🔧 `{s['name']}`{flag}{ms} `{s['args'][:120]}`\n   ↳ {s['output'][:240]}")
             if s.get("verifier"):
                 out.append(f"🛡️ verifier rejected: {'; '.join(s['verifier'])[:240]}")
             if s.get("verifier_override"):
@@ -305,18 +415,21 @@ def trace_md(trace):
     return "\n\n".join(out) or "_No tool calls._"
 
 
-def stats_md(sess, seconds):
-    m = sess.meter
-    return (f"{m.calls} model calls · {m.tokens_in + m.tokens_out:,} tokens · "
-            f"${cost_usd(sess.backend.model, m.tokens_in, m.tokens_out):.4f} · {seconds:.1f} s")
+def stats_md(sess, seconds, trace=()):
+    """This turn only: model calls, tokens and cost from the trace (the label-reading call is a tool)."""
+    calls = [s for s in trace if s.get("kind") == "model"]
+    t_in, t_out = sum(s["tokens_in"] for s in calls), sum(s["tokens_out"] for s in calls)
+    return (f"This turn: {len(calls)} model calls · {t_in + t_out:,} tokens · "
+            f"${cost_usd(sess.backend.model, t_in, t_out):.4f} · {seconds:.1f} s")
 
 
 def product_name(sess, trace, code):
     """Name of the looked-up product: from the lookup_product output, else the local snapshot."""
     for s in trace:
-        if s.get("kind") == "tool" and s.get("name") == "lookup_product":
+        if s.get("kind") == "tool" and s.get("name") in ("lookup_product", "read_label"):
             try:
-                name = json.loads(s["output"]).get("product_name")
+                out = json.loads(s["output"])
+                name = out.get("product_name") or (out.get("label_record") or {}).get("product_name")
                 if name:
                     return name
             except (ValueError, AttributeError):
@@ -336,26 +449,101 @@ def pending_text(sess):
     return "; ".join(parts)
 
 
+def _esc(x):
+    return html.escape(str(x or ""))
+
+
+def allergen_name(tag, lang):
+    label = LABELS.get(tag)
+    if not label:
+        return tag
+    en, zh = label.rsplit(" ", 1)          # "Tree nuts 坚果" -> ("Tree nuts", "坚果")
+    return zh if lang == "zh" else en
+
+
+def nutri_html(grade):
+    if not grade:
+        return ""
+    cells = "".join(f'<b class="{g}{" on" if g == grade else ""}">{g.upper()}</b>' for g in NUTRI)
+    return f'<span class="ll-ns" title="Nutri-Score {grade.upper()}"><span class="ll-ns-label">NUTRI-SCORE</span>{cells}</span>'
+
+
+def nova_html(nova, lang):
+    if not nova:
+        return ""
+    colour = {1: "#2e9e44", 2: "#d9b200", 3: "#e8730c", 4: "#d93a26"}.get(nova, "#999")
+    word = NOVA.get(lang, NOVA["en"]).get(nova, "")
+    return f'<span class="ll-chip soft"><span class="ll-dot" style="background:{colour}"></span>NOVA {nova} · {word}</span>'
+
+
+def verdict_card(sess, final, trace):
+    """The verdict as a card: icon, headline, meaning, product, allergen chips, grades, source."""
+    lang = sess.profile.get("language", "zh")
+    v, code = final["verdict"], final.get("barcode")
+    if v == "NOT_FOUND" and not code:
+        return ""                               # not a product turn (profile change, additive question)
+    icon, head, mean = VERDICT.get(lang, VERDICT["en"])[v]
+    name = product_name(sess, trace, code)
+    label = str(code or "").startswith("label:")
+    prod = ""
+    if name or code:
+        prod = f'<div class="ll-prod">{_esc(name)}' + (f' · <code>{_esc(code)}</code>' if code and not label else "") + "</div>"
+    rec = sess.lookups.get(code) or {}
+    chips = []
+    for tag in final.get("matched_allergens") or []:
+        where = _t(lang, "contains_tag") if tag in (rec.get("allergens_tags") or []) else _t(lang, "may_tag")
+        chips.append(f'<span class="ll-chip">{_esc(allergen_name(tag, lang))} · {where}</span>')
+    chips += [nutri_html(final.get("nutriscore")), nova_html(final.get("nova"), lang)]
+    chips = "".join(c for c in chips if c)
+    if sess.use_verifier and v != "NOT_FOUND":
+        src = f'<span class="ll-ok">✓</span> {_t(lang, "verified_label" if label else "verified")}'
+        if code and not label:
+            src += f' · <a href="https://world.openfoodfacts.org/product/{_esc(code)}" target="_blank" rel="noopener">{_t(lang, "record")}</a>'
+    else:
+        src = _t(lang, "unverified") if v != "NOT_FOUND" else "Open Food Facts"
+    return (f'<div class="ll-card v-{v}"><div class="ll-vline"><span class="ll-vicon">{icon}</span><div>'
+            f'<div class="ll-vhead">{head}</div><div class="ll-vmean">{mean}</div></div></div>{prod}'
+            + (f'<div class="ll-chips">{chips}</div>' if chips else "") + f'<div class="ll-src">{src}</div></div>')
+
+
+def how_title(sess, trace, seconds):
+    lang = sess.profile.get("language", "zh")
+    calls = sum(s.get("kind") == "model" for s in trace)
+    tools = sum(s.get("kind") == "tool" and s.get("name") != "final_answer" for s in trace)
+    return f"{_t(lang, 'how')} · {calls} {_t(lang, 'calls')} · {tools} {_t(lang, 'tools')}"
+
+
 def answer_messages(sess, final, trace, seconds):
-    """The assistant's turn: a collapsed 'how I checked' bubble, then the answer."""
-    how = {"role": "assistant", "content": stats_md(sess, seconds) + "\n\n" + trace_md(trace),
-           "metadata": {"title": _t(sess.profile["language"], "how"), "status": "done", "duration": seconds}}
+    """The assistant's turn: a collapsed 'how I checked' bubble, then the verdict card and the answer."""
+    how = {"role": "assistant", "content": stats_md(sess, seconds, trace) + "\n\n" + trace_md(trace),
+           "metadata": {"title": how_title(sess, trace, seconds), "status": "done", "duration": seconds}}
     lang = sess.profile.get("language", "zh")
     if final is None:
         return [how, {"role": "assistant", "content": _t(lang, "steps")}]
-    head = VERDICT.get(lang, VERDICT["en"]).get(final["verdict"], final["verdict"])
-    name = product_name(sess, trace, final.get("barcode"))
-    sub = " · ".join(x for x in (name, final.get("barcode")) if x)
-    text = f"**{head}**" + (f"\n<sub>{sub}</sub>" if sub else "") + f"\n\n{final['answer']}"
+    card = verdict_card(sess, final, trace)
+    text = (card + "\n\n" if card else "") + final["answer"]
     if final.get("alternatives"):
-        alts = [f"- {sess.source.products.get(c, {}).get('product_name', c)} · `{c}`" for c in final["alternatives"]]
-        text += f"\n\n**{_t(lang, 'alts')}**\n" + "\n".join(alts)
+        rows = []
+        for c in final["alternatives"]:
+            p = sess.source.products.get(c, {})
+            ns = p.get("nutriscore_grade")
+            rows.append(f'<div class="ll-alt"><span>{_esc(p.get("product_name", c))} <code>{_esc(c)}</code></span>'
+                        f'{nutri_html(ns)}</div>')
+        text += f"\n\n**{_t(lang, 'alts')}**\n\n<div class=\"ll-alts\">{''.join(rows)}</div>"
     msg = {"role": "assistant", "content": text}
     if sess.pending_change:
         msg["content"] += f"\n\n**{_t(lang, 'change')}:** {pending_text(sess)}"
         msg["options"] = [{"value": "approve", "label": _t(lang, "approve")},
                           {"value": "reject", "label": _t(lang, "reject")}]
     return [how, msg]
+
+
+def profile_bar(allergens, language):
+    """Always-visible strip: which allergens are checked and the answer language. Tap to edit."""
+    lang = language or "zh"
+    chips = "".join(f'<span class="ll-pchip">{_esc(allergen_name(a, lang))}</span>' for a in sorted(allergens or []))
+    return (f'<div class="ll-pbar" role="button" aria-label="Edit profile">{_t(lang, "checking")} '
+            f'{chips or _esc(_t(lang, "none"))} · {_t(lang, "answers")}<span class="ll-pedit">{_t(lang, "edit")}</span></div>')
 
 
 def user_message(text, paths):
@@ -371,12 +559,44 @@ def respond(text, images, history, state, allergens=None, language="zh", variant
     paths = [f if isinstance(f, str) else (f.get("path") if isinstance(f, dict) else f.name) for f in (images or [])]
     text = (text or "").strip()
     history = list(history or []) + [user_message(text, paths)]
-    t0 = time.time()
+    lang = sess.profile.get("language", language)
+    m, model = sess.meter, sess.backend.model
+
+    def log(final, trace, seconds, d_in=0, d_out=0, blocked=None):
+        rec = telemetry.record(state["id"], state["turns"], text, dict(sess.profile), final, trace, seconds, model,
+                               state["variant"], ll.CODE_VERSION, d_in, d_out, cost_usd(model, d_in, d_out), blocked)
+        telemetry.log_trace(rec)
+        return rec["trace_id"]
+
+    blocked = LIMITS.check(text, len(paths), state.get("turns", 0))
+    if blocked:                       # refused before any model call
+        log(None, [], 0.0, blocked=blocked)
+        return history + [{"role": "assistant", "content": _t(lang, blocked)}], state
+    t_in, t_out, t0 = m.tokens_in, m.tokens_out, time.time()
     try:
-        final, trace = sess.ask(text or _t(sess.profile["language"], "ask"), images=paths)
+        final, trace = sess.ask(text or _t(lang, "ask"), images=paths)
     except Exception as e:  # network / key problems: show them in the chat instead of crashing
+        log(None, [], time.time() - t0, blocked=f"exception {type(e).__name__}")
         return history + [{"role": "assistant", "content": f"**{_t(language, 'error')}:** {e}"}], state
-    return history + answer_messages(sess, final, trace, time.time() - t0), state
+    seconds, d_in, d_out = time.time() - t0, m.tokens_in - t_in, m.tokens_out - t_out
+    LIMITS.add(d_in + d_out)
+    trace_id = log(final, trace, seconds, d_in, d_out)
+    state["turns"] = state.get("turns", 0) + 1
+    history = history + answer_messages(sess, final, trace, seconds)
+    ids = state.setdefault("trace_ids", {})
+    ids[len(history) - 1] = ids[len(history) - 2] = trace_id     # the answer and its "how I checked" bubble
+    return history, state
+
+
+def on_feedback(evt: gr.LikeData, state):
+    """Thumbs up / down on an answer -> a feedback event on that request's trace."""
+    if not state:
+        return
+    idx = evt.index if isinstance(evt.index, int) else evt.index[0]
+    trace_id = state.get("trace_ids", {}).get(idx)
+    if trace_id:
+        value = "up" if evt.liked in (True, "Like") else "down" if evt.liked in (False, "Dislike") else str(evt.liked)
+        telemetry.log_feedback(trace_id, value)
 
 
 def _thinking(lang):
@@ -398,7 +618,8 @@ def chat(box, history, state, allergens, language, variant):
 
 
 def ask_example(evt: gr.SelectData, history, state, allergens, language, variant):
-    yield from chat({"text": evt.value["text"]}, history, state, allergens, language, variant)
+    files = [f if isinstance(f, str) else f.get("path") for f in (evt.value.get("files") or [])]
+    yield from chat({"text": evt.value.get("text", ""), "files": files}, history, state, allergens, language, variant)
 
 
 def choose_option(evt: gr.SelectData, history, state):
@@ -419,7 +640,14 @@ def choose_option(evt: gr.SelectData, history, state):
         reply = _t(state, "rejected")
     p = sess.profile
     history.append({"role": "assistant", "content": reply})
-    return history, state, gr.update(value=p["allergens"]), gr.update(value=p["language"])
+    return (history, state, gr.update(value=p["allergens"]), gr.update(value=p["language"]),
+            profile_bar(p["allergens"], p["language"]))
+
+
+def pick_persona(key):
+    """Demo personas: one tap sets the allergens and language and starts a new chat."""
+    _, allergens, language = PERSONAS[key]
+    return (gr.update(value=allergens), gr.update(value=language), profile_bar(allergens, language), None, [])
 
 
 def ask_scanned(code, history, state, allergens, language, variant):
@@ -442,6 +670,8 @@ def build(client=None):
         state = gr.State(None)
         with gr.Sidebar(label="Profile", open=False, width=300):
             gr.Markdown("### 我的档案 · My profile\n<sub>Private: only this conversation uses it.</sub>")
+            persona = gr.Radio([(label, k) for k, (label, _, _) in PERSONAS.items()], value=None,
+                               label="演示用户 Demo personas")
             allergens = gr.CheckboxGroup(CHOICES, value=["en:peanuts", "en:milk"], label="过敏原 Allergens")
             language = gr.Radio([("中文", "zh"), ("English", "en")], value="zh", label="回答语言 Answer language")
             new = gr.Button("＋ 新对话 New chat", variant="secondary")
@@ -449,11 +679,16 @@ def build(client=None):
                 variant = gr.Dropdown([("D: plan + verifier", "D"), ("B: ReAct + verifier", "B"),
                                        ("C: plan, no verifier", "C"), ("A: ReAct, no verifier", "A")],
                                       value="D", label="Agent variant")
-            gr.Markdown("<sub>Changing the profile starts a new chat. Data: Open Food Facts (ODbL).</sub>")
+            gr.Markdown("<sub>Changing the profile starts a new chat. Data: Open Food Facts (ODbL). "
+                        "Chats (with this profile, no account or IP) are logged to evaluate the agent; "
+                        "👍 / 👎 under an answer helps. 对话会匿名记录用于评测。</sub>")
 
         top = gr.HTML("", html_template=TOP_BAR, js_on_load=TOP_JS, elem_id="top", container=False, padding=False)
+        bar = gr.HTML(profile_bar(["en:peanuts", "en:milk"], "zh"), js_on_load=BAR_JS, elem_id="profilebar",
+                      container=False, padding=False)
         chatbot = gr.Chatbot(elem_id="chat", show_label=False, placeholder=WELCOME, examples=EXAMPLES,
-                             scale=1, layout="bubble", feedback_options=None, buttons=["copy"], container=False)
+                             scale=1, layout="bubble", feedback_options=("Like", "Dislike"), buttons=["copy"],
+                             container=False)
         with gr.Row(elem_id="composer-row", equal_height=False):
             scan = gr.HTML("", html_template=SCAN_BUTTON, js_on_load=SCAN_JS, elem_id="scan",
                            container=False, padding=False, min_width=40, scale=0)
@@ -465,17 +700,37 @@ def build(client=None):
         box.submit(chat, [box, chatbot, state, *profile], [chatbot, box, state], show_progress="hidden")
         chatbot.example_select(ask_example, [chatbot, state, *profile], [chatbot, box, state],
                                show_progress="hidden")
-        chatbot.option_select(choose_option, [chatbot, state], [chatbot, state, allergens, language])
+        chatbot.option_select(choose_option, [chatbot, state], [chatbot, state, allergens, language, bar])
+        chatbot.like(on_feedback, [state], None)
         scan.submit(ask_scanned, [scan, chatbot, state, *profile], [chatbot, box, state], show_progress="hidden")
         for comp in profile:              # .input: user edits only, not the updates from approvals
             comp.input(reset, None, [state, chatbot])
+        for comp in (allergens, language):
+            comp.input(profile_bar, [allergens, language], bar)
+        persona.input(pick_persona, persona, [allergens, language, bar, state, chatbot])
         new.click(reset, None, [state, chatbot])
         top.click(reset, None, [state, chatbot])
         chatbot.clear(reset, None, [state, chatbot])
     return demo
 
 
+def start_trace_upload():
+    """On a Space, upload ./traces to a private dataset every 10 minutes if LABELLENS_TRACE_DATASET is set
+    (the Space disk is wiped on restart). Needs an HF_TOKEN secret with write access."""
+    repo, folder = os.environ.get("LABELLENS_TRACE_DATASET"), telemetry.trace_dir()
+    if not repo or not folder:
+        return None
+    try:
+        from huggingface_hub import CommitScheduler
+    except ImportError:
+        return None
+    os.makedirs(folder, exist_ok=True)
+    return CommitScheduler(repo_id=repo, repo_type="dataset", folder_path=folder, path_in_repo="traces",
+                           every=10, private=True)
+
+
 if __name__ == "__main__":
+    start_trace_upload()
     # None lets Gradio use GRADIO_SERVER_NAME/PORT, which Hugging Face Spaces sets; locally 127.0.0.1:7860
     port = os.environ.get("PORT")
     build().launch(server_name=os.environ.get("HOST"), server_port=int(port) if port else None,

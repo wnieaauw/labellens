@@ -6,3 +6,4 @@ zxing-cpp>=2.2
 gradio>=4.44,<7
 pytest>=8
 python-barcode>=0.15   # tests only: generates barcode images
+mcp>=2                   # mcp_server.py only
