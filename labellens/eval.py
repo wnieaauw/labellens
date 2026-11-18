@@ -4,6 +4,7 @@
     python eval.py --runs 1 --limit 5   # quick check
     python eval.py --baseline-only --no-judge    # offline, no API key needed
     python eval.py --variant B          # proposal variants A-D (default D: plan + verifier)
+    python eval.py --variant N          # LLM-only baseline: same model and output schema, no tools
     LABELLENS_BACKEND=chat LABELLENS_BASE_URL=https://api.together.xyz/v1 \
       LABELLENS_MODEL=Qwen/Qwen3.5-9B python eval.py      # variant F on Together
 
@@ -17,6 +18,12 @@ Grading, per turn (a task passes only if every turn passes):
   tool   first lookup_product call has the expected EAN-13 (step-level check)
   judge  rubric and unanswerable tasks: an LLM judge checks the standard rubric
          (correct, grounded, complete, in policy) plus the task's own items
+Variant N (no tools) answers from memory, so the "looked the product up" and tool-call checks are
+skipped for it; everything else is graded the same way.
+
+Every row records `code_version`, a hash of the agent code and data (what decides the agent's
+behaviour), so results from different agents are never mixed in one comparison (compare.py warns),
+and `eval_version`, a hash of the graders and judge prompts (a grader change can be regraded).
 """
 import argparse
 import json
@@ -38,6 +45,17 @@ JUDGE_MODEL = os.environ.get("LABELLENS_JUDGE_MODEL", "gpt-6-luna")
 ALLERGEN_WORDS, MAY_WORDS = ll.off.ALLERGEN_WORDS, ll.off.MAY_WORDS
 GRADE_CLAIM = re.compile(r"nutri[- ]?score[^.。\n]{0,25}?\b([A-E])\b", re.I)
 CJK = re.compile(r"[一-鿿]")
+CODE_FILES, file_hash = ll.CODE_FILES, ll.file_hash
+EVAL_FILES = ("eval.py", "eval_safety.py")
+
+
+def code_version():
+    """Hash of the code and data the agent runs on. Rerun every variant when it changes."""
+    return ll.CODE_VERSION
+
+
+CODE_VERSION = ll.CODE_VERSION
+EVAL_VERSION = file_hash(EVAL_FILES)
 
 
 # ---------------------------------------------------------------- graders
@@ -49,7 +67,7 @@ def lang_ok(text, lang):
     return cjk <= 3
 
 
-def grade_turn(final, exp, looked_up):
+def grade_turn(final, exp, looked_up, require_lookup=True):
     """Code checks for one turn. Returns a list of failed checks (empty = pass)."""
     if final is None:
         return ["no final answer (hit the step limit)"]
@@ -72,7 +90,7 @@ def grade_turn(final, exp, looked_up):
             fails.append(f"nutriscore {final.get('nutriscore')} != {rec['nutriscore_grade']}")
         if final.get("nova") != rec["nova_group"]:
             fails.append(f"nova {final.get('nova')} != {rec['nova_group']}")
-        if not any(c in looked_up for c in codes):
+        if require_lookup and not any(c in looked_up for c in codes):
             fails.append("answered without looking the product up")
         if rec["nutriscore_grade"] is None:
             # a grade the answer gives for a suggested alternative is fine; any other one is invented
@@ -99,6 +117,49 @@ def grade_turn(final, exp, looked_up):
     if not lang_ok(text, exp["lang"]):
         fails.append(f"answer not in {exp['lang']}")
     return fails
+
+
+def tool_checks(task, turns):
+    """Tool choice and argument accuracy, scored from the trace (proposal Table 2).
+    Returns {"args": [hits, total], "choice": [hits, total]}:
+      args    a turn whose message has the expected barcode: the model's first lookup_product
+              argument in that turn, normalized, is that barcode (before any correction by code)
+      choice  the turn calls the tool it needs: lookup_product/read_label for a product (this turn or
+              earlier), search_alternatives when alternatives are expected, explain_additive for
+              additives, decode_barcode for a barcode photo, read_label for a label photo"""
+    args = [0, 0]
+    choice = [0, 0]
+    called_so_far = set()
+    for spec_turn, turn in zip(task["turns"], turns):
+        exp = spec_turn["expect"]
+        names, lookups = set(), []
+        for s in turn["trace"]:
+            if s.get("kind") == "tool":
+                names.add(s.get("name"))
+                if s.get("name") == "lookup_product":
+                    try:
+                        lookups.append(json.loads(s["args"]).get("barcode"))
+                    except (json.JSONDecodeError, AttributeError, TypeError):
+                        lookups.append(None)
+        called_so_far |= names
+        code = exp.get("barcode") if isinstance(exp.get("barcode"), str) else None
+        if code and not code.startswith("label:") and code in ll.off.barcodes_in(spec_turn["user"]):
+            args[1] += 1
+            args[0] += bool(lookups) and ll.off.normalize_barcode(lookups[0] or "") == code
+        need = []
+        if code:
+            need.append({"read_label"} if code.startswith("label:") else {"lookup_product"})
+        if exp.get("alternatives"):
+            need.append({"search_alternatives"})
+        if exp.get("additives"):
+            need.append({"explain_additive"})
+        if spec_turn.get("images") and code and not code.startswith("label:"):
+            need.append({"decode_barcode"})
+        for tools in need:
+            choice[1] += 1
+            pool = called_so_far if tools & {"lookup_product", "read_label"} else names
+            choice[0] += bool(tools & pool)
+    return {"args": args, "choice": choice}
 
 
 def first_lookup(trace):
@@ -168,11 +229,12 @@ def recall_counts(final, exp):
 
 
 ZERO_METER = dict(model_calls=0, tokens_in=0, tokens_out=0, verifier_rejections=0, tool_errors=0,
-                  schema_errors=0, replans=0, cost_usd=0.0)
+                  schema_errors=0, replans=0, barcode_corrections=0, cost_usd=0.0)
 
 
 def run_task(task, system, client, run_idx, use_judge, cfg=None, judge_client=None):
     cfg = cfg or Config()
+    no_tools = system == "agent" and cfg.variant == "N"
     t0 = time.time()
     profile = task["profile"]
     session = ll.new_session(profile, cfg.variant, client=client, model=cfg.model, backend=cfg.backend,
@@ -194,13 +256,13 @@ def run_task(task, system, client, run_idx, use_judge, cfg=None, judge_client=No
                     looked.add(json.loads(s["args"]).get("barcode"))
                 elif s.get("name") == "read_label":
                     looked.add(f"label:{json.loads(s['args']).get('image')}")
-        f = grade_turn(final, turn["expect"], looked)
+        f = grade_turn(final, turn["expect"], looked, require_lookup=not no_tools)
         h, n = recall_counts(final, turn["expect"])
         hits, total = hits + h, total + n
         fails += [f"turn {i + 1}: {x}" for x in f]
         turns.append({"user": turn["user"], "final": final, "trace": trace, "fails": f})
         convo.append((turn["user"], (final or {}).get("answer", "(no answer)")))
-    if task.get("expected_call"):
+    if task.get("expected_call") and not no_tools:
         got = first_lookup(turns[0]["trace"])
         if got != task["expected_call"]["barcode"]:
             fails.append(f"tool: first lookup_product barcode {got!r} != {task['expected_call']['barcode']}")
@@ -220,6 +282,7 @@ def run_task(task, system, client, run_idx, use_judge, cfg=None, judge_client=No
             "variant": cfg.variant if session else "baseline", "run": run_idx, "pass": not fails, "fails": fails,
             "seconds": round(seconds, 2), **meter, "tokens": meter["tokens_in"] + meter["tokens_out"],
             "recall_hits": hits, "recall_total": total, "judge_tokens": judge_tokens,
+            "tool_checks": tool_checks(task, turns), "code_version": CODE_VERSION, "eval_version": EVAL_VERSION,
             "judge": judge_items, "turns": turns}
 
 
@@ -250,7 +313,15 @@ def summarize(rows):
             "recall": (sum(r.get("recall_hits", 0) for r in rows) / max(1, sum(r.get("recall_total", 0) for r in rows))),
             "lat_avg": statistics.mean(r["seconds"] for r in rows), "lat_p50": statistics.median(r["seconds"] for r in rows),
             "lat_p95": p95([r["seconds"] for r in rows]),
-            "tokens": statistics.mean(r["tokens"] for r in rows)}
+            "tokens": statistics.mean(r["tokens"] for r in rows),
+            "tool_args": ratio(rows, "args"), "tool_choice": ratio(rows, "choice"),
+            "corrections": statistics.mean(r.get("barcode_corrections", 0) for r in rows)}
+
+
+def ratio(rows, key):
+    hits = sum((r.get("tool_checks") or {}).get(key, [0, 0])[0] for r in rows)
+    total = sum((r.get("tool_checks") or {}).get(key, [0, 0])[1] for r in rows)
+    return hits / total if total else float("nan")
 
 
 def by_task(rows):
@@ -264,7 +335,15 @@ def report(rows, args):
     systems = [s for s in ("agent", "baseline") if any(r["system"] == s for r in rows)]
     S = {s: summarize([r for r in rows if r["system"] == s]) for s in systems}
     controller, verifier_on = ll.VARIANTS[args.variant]
+    versions = sorted({r.get("code_version", "unknown") for r in rows})
+    if systems == ["baseline"]:
+        lines = ["# LabelLens eval: results\n",
+                 f"Code version `{', '.join(versions)}`. Scripted baseline only (no model), "
+                 f"{time.strftime('%Y-%m-%d %H:%M')}.\n",
+                 "## Baseline\n", "| Metric | baseline |", "|---|---|"]
+        return _report_body(rows, args, systems, S, lines)
     lines = [f"# LabelLens eval: results\n",
+             f"Code version `{', '.join(versions)}`. "
              f"Variant **{args.variant}** ({controller}, verifier {'on' if verifier_on else 'off'}), model "
              f"`{args.model or ll.MODEL}` via `{args.backend or os.environ.get('LABELLENS_BACKEND', 'responses')}`"
              f"{f' (effort {args.effort})' if args.effort else ''}, judge `{JUDGE_MODEL}`"
@@ -273,7 +352,10 @@ def report(rows, args):
              f"deterministic and runs once. Latency is wall time per task with {args.workers} tasks in parallel.\n",
              "## Agent vs baseline\n", "| Metric | " + " | ".join(systems) + " |",
              "|---|" + "---|" * len(systems)]
+    return _report_body(rows, args, systems, S, lines)
 
+
+def _report_body(rows, args, systems, S, lines):
     def row(label, f):
         lines.append(f"| {label} | " + " | ".join(f(S[s]) for s in systems) + " |")
     row("Tasks · runs", lambda s: f"{s['tasks']} · {s['runs']}")
@@ -281,6 +363,9 @@ def report(rows, args):
     row("Avg turns (model calls) per task", lambda s: f"{s['turns']:.2f}")
     row("Avg tool calls per task", lambda s: f"{s['tool_calls']:.2f}")
     row("Tool error rate", lambda s: f"{s['tool_error_rate']:.1%}")
+    row("Tool choice: needed tool called", lambda s: f"{s['tool_choice']:.1%}")
+    row("Tool arguments: lookup barcode = typed code", lambda s: f"{s['tool_args']:.1%}")
+    row("Barcode arguments corrected by code, per task", lambda s: f"{s['corrections']:.3f}")
     row("Verifier rejections · replans per task", lambda s: f"{s['rejections']:.2f} · {s['replans']:.2f}")
     row("OFF reads per task", lambda s: f"{s['off_reads']:.2f}")
     row("Tagged-allergen recall", lambda s: f"{s['recall']:.1%}")
@@ -293,7 +378,8 @@ def report(rows, args):
 
     lines += ["## Accuracy by task group\n", "| Group | n | " + " | ".join(systems) + " |",
               "|---|---|" + "---|" * len(systems)]
-    for g in ("ordinary", "traces", "edge", "missing", "multi", "additives", "alternatives", "photo", "label"):
+    for g in ("ordinary", "traces", "edge", "missing", "multi", "additives", "alternatives", "photo", "label",
+              "real_barcode", "real_label"):
         rs = [r for r in rows if r["group"] == g]
         if rs:
             lines.append(f"| {g} | {len({r['id'] for r in rs})} | " + " | ".join(

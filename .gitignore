@@ -25,3 +25,10 @@ __pycache__/
 # Packaged submissions (rebuild from source)
 *.zip
 .gradio/
+
+# App traces (user chats with allergen profiles: keep out of git)
+traces/
+
+# Local logs of run_all.sh, and the pre-regrade copies (regrade.py recreates them)
+labellens/results/run_all/
+labellens/results/**/runs.orig.jsonl
