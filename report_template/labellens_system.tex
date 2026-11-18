@@ -1,0 +1,145 @@
+% LabelLens system figure for the final report and the "one design slide" (Week 5: one flowchart,
+% every box labelled with the model, library or service behind it).
+%   latexmk -pdf labellens_system.tex      -> labellens_system.pdf  (report: \includegraphics)
+%   pdftoppm -png -r 220 -singlefile labellens_system.pdf labellens_system   -> PNG for slides
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds}
+
+\definecolor{ink}{HTML}{1F1E1D}
+\definecolor{muted}{HTML}{6B6A64}
+\definecolor{navy}{HTML}{1E4F8A}
+\definecolor{accent}{HTML}{2F6F4F}
+\definecolor{danger}{HTML}{B3261E}
+\definecolor{agentbg}{HTML}{FBEFF3}
+\definecolor{agentbd}{HTML}{C2185B}
+\definecolor{toolbg}{HTML}{EEF4FB}
+\definecolor{databg}{HTML}{F3F2EE}
+\definecolor{verbg}{HTML}{EAF5EE}
+\definecolor{appbg}{HTML}{FAF9F5}
+\definecolor{obsbg}{HTML}{F6F3FB}
+\definecolor{obsbd}{HTML}{6A4C93}
+\newcommand{\lib}[1]{{\scriptsize\color{muted}#1}}
+\newcommand{\vd}[1]{{\footnotesize\textbf{#1}}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,text=ink,
+  panel/.style={draw=#1,line width=0.8pt,rounded corners=2.5mm},
+  box/.style={draw=#1,line width=0.7pt,rounded corners=1.6mm,fill=white,align=center,inner sep=3pt},
+  head/.style={font=\sffamily\bfseries\large,anchor=north west},
+  sub/.style={font=\sffamily\footnotesize,text=muted,anchor=north west},
+  lib/.style={font=\sffamily\scriptsize,text=muted},
+  untrusted/.style={draw=danger,dashed,line width=0.9pt},
+  flow/.style={-{Stealth[length=2.6mm,width=2mm]},line width=1.1pt,draw=navy},
+  back/.style={-{Stealth[length=2.6mm,width=2mm]},line width=1.1pt,draw=agentbd},
+  obs/.style={-{Stealth[length=2.2mm,width=1.7mm]},line width=0.8pt,draw=obsbd},
+  num/.style={circle,draw=ink,fill=white,line width=0.9pt,inner sep=1pt,font=\sffamily\bfseries\small}]
+
+% ================================================================== 1 user and web app
+\draw[panel=accent,fill=appbg] (0,2.75) rectangle (5.6,12.6);
+\node[head] at (0.2,12.45) {User \& web app};
+\node[sub] at (0.2,11.9) {Gradio 6 on Hugging Face Spaces (public URL)};
+\node[box=accent,untrusted,text width=4.7cm,minimum height=1.25cm] (input) at (2.8,10.55)
+  {\textbf{Question}\\text \textbullet{} barcode photo \textbullet{} label photo\\\lib{in-browser scanner (BarcodeDetector)}};
+\node[box=accent,text width=4.7cm,minimum height=1.1cm] (limits) at (2.8,8.85)
+  {\textbf{Usage limits} (OWASP LLM10)\\\lib{tokens/day \textbullet{} turns \textbullet{} size \textbullet{} images}};
+\node[box=accent,text width=4.7cm,minimum height=1.25cm] (profile) at (2.8,7.2)
+  {\textbf{Profile bar, personas}\\Approve / Reject profile changes\\\lib{the model can only request a change}};
+\node[box=accent,text width=4.7cm,minimum height=1.75cm,fill=verbg] (card) at (2.8,5.05)
+  {\textbf{Verdict card}\\colour + icon + words\\allergens \textbullet{} Nutri-Score \textbullet{} NOVA\\source \textbullet{} ``how I checked'' trace \textbullet{} thumbs up/down};
+\node[lib,text width=5cm,align=center] at (2.8,3.45) {not medical advice \textbullet{} English or Chinese};
+
+% ================================================================== 2 agent loop
+\draw[panel=agentbd,fill=agentbg] (6.5,6.15) rectangle (14.3,12.6);
+\node[head] at (6.7,12.45) {Agent loop};
+\node[sub] at (6.7,11.9) {GPT-6 Luna \textbullet{} OpenAI Responses API \textbullet{} custom Python loop};
+\node[box=agentbd,text width=7.0cm,minimum height=1.15cm] (controller) at (10.4,10.6)
+  {\textbf{Controller}: ReAct (A, B) \textbf{or} plan-and-replan (C, D)\\\lib{plan written up front, code runs it, $\le$2 replans}};
+\node[box=agentbd,text width=7.0cm,minimum height=1.15cm] (context) at (10.4,8.95)
+  {\textbf{Short-term memory}\\earlier tool results $\rightarrow$ verified fields only\\\lib{untrusted text leaves the context \textbullet{} $\le$8 calls, $\le$60K tokens per turn}};
+\node[box=agentbd,text width=7.0cm,minimum height=1.15cm] (final) at (10.4,7.35)
+  {\textbf{final\_answer} (Pydantic schema)\\\lib{barcode \textbullet{} verdict \textbullet{} allergens \textbullet{} grades \textbullet{} alternatives \textbullet{} text}};
+\draw[-{Stealth[length=2mm]},line width=0.8pt,draw=agentbd] (controller.south) -- (context.north);
+\draw[-{Stealth[length=2mm]},line width=0.8pt,draw=agentbd] (context.south) -- (final.north);
+
+% ================================================================== 3 typed tools
+\draw[panel=navy,fill=toolbg] (15.2,2.75) rectangle (21.6,12.6);
+\node[head] at (15.4,12.45) {Typed tools};
+\node[sub] at (15.4,11.9) {Pydantic schemas \textbullet{} errors returned to the model};
+\foreach \y/\name/\what in {
+    10.75/lookup\_product/{normalizes UPC-A, fixes miscopied codes},
+     9.55/decode\_barcode/{zxing-cpp \textbullet{} EAN-13/8, UPC-A \textbullet{} refuses 2 codes},
+     8.35/read\_label/{vision model transcribes, \textbf{code} parses tags},
+     7.15/search\_alternatives/{same category, $\ge$ Nutri-Score, allergen-free},
+     5.95/explain\_additive/{retrieval over the additive KB},
+     4.75/get\_profile \textbullet{} update\_profile/{read \textbullet{} request only (pending approval)}} {
+  \node[box=navy,text width=5.6cm,minimum height=0.95cm] at (18.4,\y) {\textbf{\name}\\\lib{\what}};
+}
+\node[lib,text width=6cm,align=center] at (18.4,3.45) {no tool sends data out (lethal trifecta: one leg removed)};
+
+% ================================================================== data sources
+\draw[panel=black!50,fill=databg] (22.5,2.75) rectangle (28.6,12.6);
+\node[head] at (22.7,12.45) {Data};
+\node[sub] at (22.7,11.9) {frozen for the eval, live in the app};
+\node[box=black!50,untrusted,text width=5.4cm,minimum height=1.4cm] (offapi) at (25.55,10.55)
+  {\textbf{Open Food Facts API v2}\\\lib{disk cache \textbullet{} 12 reads/min \textbullet{} ODbL}\\\lib{names, ingredients: untrusted text}};
+\node[box=black!50,untrusted,text width=5.4cm,minimum height=0.95cm] (label) at (25.55,8.35)
+  {\textbf{Label photo text}\\\lib{printed instructions are data}};
+\node[box=black!50,text width=5.4cm,minimum height=0.95cm] (snap) at (25.55,7.15)
+  {\textbf{OFF snapshot}: 40 products\\\lib{frozen 2026-11-10 \textbullet{} eval source \textbullet{} alternatives}};
+\node[box=black!50,text width=5.4cm,minimum height=0.95cm] (kb) at (25.55,5.95)
+  {\textbf{Additive KB}: 148 E-numbers\\\lib{OFF taxonomy + EFSA notes, 53 Chinese names}};
+\node[box=black!50,text width=5.4cm,minimum height=0.95cm] (store) at (25.55,4.75)
+  {\textbf{Profile} = long-term memory\\\lib{changes dated, sourced, user-approved}};
+
+% ================================================================== 4 verifier
+\draw[panel=accent,fill=verbg] (6.5,2.75) rectangle (14.3,5.6);
+\node[head] at (6.7,5.45) {Verifier};
+\node[sub] at (6.7,4.9) {Python, deterministic \textbullet{} B and D};
+\node[text width=7.4cm,align=left,font=\sffamily\footnotesize,anchor=north] at (10.4,4.55)
+  {\hyphenpenalty=10000\exhyphenpenalty=10000 From the session's records: $C\cap A\to$ \vd{CONTAINS}, $T\cap A\to$ \vd{MAY\_CONTAIN}, no data $\to$ \vd{UNKNOWN}, else \vd{NOT\_LISTED}; grades copied from OFF; allergen named in every reply. If the draft differs: reject ($\le$2), then code writes the answer.};
+
+% ================================================================== flows
+\draw[flow] (input.east) -- node[num,pos=0.5] {1} (controller.west |- input.east);
+\draw[flow] (14.3,10.6) -- node[num,pos=0.45] {2} (15.2,10.6);
+\node[lib,align=center] at (14.75,11.2) {JSON\\calls};
+\draw[flow] (15.2,8.4) -- node[num,pos=0.55] {3} (14.3,8.4);
+\node[lib,align=center] at (14.75,7.85) {results};
+\draw[flow] (21.6,10.75) -- (offapi.west |- 21.6,10.75);
+\draw[flow] (21.6,8.35) -- (label.west);
+\draw[flow] (21.6,7.15) -- (snap.west);
+\draw[flow] (21.6,5.95) -- (kb.west);
+\draw[flow] (21.6,4.75) -- (store.west);
+\node[lib,align=left,anchor=west] at (21.7,9.55) {attached photo};
+\draw[flow] (final.south) -- node[num,pos=0.45] {4} (10.4,5.6);
+\draw[back] (12.9,5.6) -- node[lib,right,text=agentbd,align=left] {reject\\+ reason} (12.9,6.77);
+\draw[flow,draw=accent] (6.5,5.05) -- node[num,pos=0.45] {5} (card.east);
+\draw[-{Stealth[length=2mm]},line width=0.8pt,draw=navy,dashed] (15.2,4.0) -- node[lib,above] {records} (14.3,4.0);
+
+% ================================================================== observability and evaluation
+\draw[panel=obsbd,fill=obsbg] (0,0) rectangle (28.6,2.35);
+\node[head,font=\sffamily\bfseries] at (0.2,2.25) {Observability and evaluation};
+\node[box=obsbd,text width=4.6cm,minimum height=1.05cm] (trace) at (3.1,0.95)
+  {\textbf{Trace per request}\\\lib{OpenTelemetry GenAI spans \textbullet{} thumbs up/down}};
+\node[box=obsbd,text width=4.3cm,minimum height=1.05cm] (monitor) at (8.35,0.95)
+  {\textbf{monitor.py}\\\lib{p95, tool errors, tokens, safety flags}};
+\node[box=obsbd,text width=3.9cm,minimum height=1.05cm] (newtasks) at (13.2,0.95)
+  {\textbf{Failures $\to$ new tasks}\\\lib{reviewed, added to the benchmark}};
+\node[box=obsbd,text width=6.3cm,minimum height=1.05cm] (harness) at (19.45,0.95)
+  {\textbf{Eval harness}\\\lib{200 tasks \textbullet{} 55 real photos \textbullet{} 57 attacks + 20 benign}\\\lib{code graders \textbullet{} LLM judge checked against our labels}};
+\node[box=obsbd,text width=4.4cm,minimum height=1.05cm] (mcp) at (25.95,0.95)
+  {\textbf{MCP server}\\\lib{same tools + rule, read-only}};
+\draw[obs] (trace) -- (monitor);
+\draw[obs] (monitor) -- (newtasks);
+\draw[obs] (newtasks) -- (harness);
+\draw[obs,dashed] (5.2,2.75) -- node[lib,right,pos=0.4] {every request} (5.2,1.48);
+
+% ================================================================== legend
+\node[anchor=north east,lib,align=right] at (28.6,-0.15)
+  {\tikz[baseline=-0.5ex]\draw[untrusted] (0,0) rectangle (0.5,0.22); untrusted text (data, never instructions)\quad
+   \tikz[baseline=-0.5ex]\draw[flow] (0,0) -- (0.6,0); request path\quad
+   \tikz[baseline=-0.5ex]\draw[back] (0,0) -- (0.6,0); verifier feedback};
+\end{tikzpicture}
+\end{document}
