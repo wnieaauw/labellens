@@ -167,6 +167,30 @@ def test_run_task_end_to_end_with_tool_check():
     assert r["off_reads"] == 1 and r["cost_usd"] > 0
 
 
+def test_tool_check_accepts_the_typed_upc_the_tool_normalizes():
+    """run 3: the agent passed the UPC-A as typed, lookup_product normalized it and found the product,
+    but the graders compared the raw argument with the EAN-13 and failed t16-t18 on every run."""
+    task = next(t for t in make_tasks.build() if t["id"] == "t16")     # UPC-A 038000265013
+    code = "0038000265013"
+    rec = ll.PRODUCTS[code]
+
+    def run(lookup_arg):
+        c = client([
+            [("get_profile", {})],
+            [("lookup_product", {"barcode": lookup_arg})],
+            [("final_answer", dict(barcode=code, verdict="NOT_LISTED", checked_allergens=["en:gluten"],
+                                   matched_allergens=[], nutriscore=rec["nutriscore_grade"],
+                                   nova=rec["nova_group"], alternatives=[],
+                                   answer="Gluten is not listed for these squares. Nutri-Score E, NOVA 4."))],
+        ])
+        return ev.run_task(task, "agent", c, 1, use_judge=False, cfg=ev.Config("B", "gpt-6-luna", "responses"))
+
+    r = run("038000265013")
+    assert r["pass"], r["fails"]
+    assert ev.expected_call_fail(task, [{"trace": [{"kind": "tool", "name": "lookup_product",
+                                                    "args": '{"barcode": "0028400040112"}'}]}])
+
+
 def test_baseline_fails_followups_and_chinese():
     tasks = {t["id"]: t for t in make_tasks.build()}
     assert ev.run_task(tasks["t21"], "baseline", None, 1, use_judge=False)["pass"]

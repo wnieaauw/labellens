@@ -18,16 +18,7 @@ import eval as ev
 
 
 def looked_up(turns, upto):
-    looked = set()
-    for t in turns[:upto + 1]:
-        for s in t["trace"]:
-            if s.get("kind") != "tool" or s.get("error") or not s.get("args"):
-                continue
-            if s.get("name") == "lookup_product":
-                looked.add(json.loads(s["args"]).get("barcode"))
-            elif s.get("name") == "read_label":
-                looked.add(f"label:{json.loads(s['args']).get('image')}")
-    return looked
+    return ev.looked_up_codes(turns[:upto + 1])
 
 
 def regrade(name, tasks, root):
@@ -50,7 +41,8 @@ def regrade(name, tasks, root):
             t["fails"] = ev.grade_turn(t["final"], turn["expect"], looked_up(r["turns"], i),
                                        require_lookup=not no_tools)
             fails += [f"turn {i + 1}: {x}" for x in t["fails"]]
-        fails += [f for f in r["fails"] if not f.startswith("turn ")]
+        fails += ev.expected_call_fail(task, r["turns"], no_tools)
+        fails += [f for f in r["fails"] if not f.startswith(("turn ", "tool: "))]
         changed += (not fails) != r["pass"]
         r["fails"], r["pass"] = fails, not fails
         r["tool_checks"] = ev.tool_checks(task, r["turns"])

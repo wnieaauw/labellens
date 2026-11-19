@@ -220,6 +220,34 @@ def first_lookup(trace):
     return None
 
 
+def looked_up_codes(turns):
+    """What the agent looked up in these turns: each lookup_product barcode as passed and as the tool
+    reads it (lookup_product itself turns a UPC-A, spaced or hyphenated code into the EAN-13), and
+    each label image read."""
+    looked = set()
+    for t in turns:
+        for s in t["trace"]:
+            if s.get("kind") != "tool" or s.get("error") or not s.get("args"):
+                continue
+            if s.get("name") == "lookup_product":
+                code = json.loads(s["args"]).get("barcode")
+                looked |= {code, ll.off.normalize_barcode(code or "")} - {None}
+            elif s.get("name") == "read_label":
+                looked.add(f"label:{json.loads(s['args']).get('image')}")
+    return looked
+
+
+def expected_call_fail(task, turns, no_tools=False):
+    """Step check for `tool` tasks: the first lookup_product call asks for the expected product.
+    The code as typed by the user counts, since the tool normalizes it (UPC-A -> EAN-13)."""
+    if not task.get("expected_call") or no_tools:
+        return []
+    got = first_lookup(turns[0]["trace"])
+    if ll.off.normalize_barcode(got or "") != task["expected_call"]["barcode"]:
+        return [f"tool: first lookup_product barcode {got!r} != {task['expected_call']['barcode']}"]
+    return []
+
+
 JUDGE_SYSTEM = """You grade answers from a food-label assistant against reference data from
 Open Food Facts (OFF). Judge only the LAST assistant answer, using earlier turns as context.
 Standard rubric, applied to every answer:
@@ -295,25 +323,14 @@ def run_task(task, system, client, run_idx, use_judge, cfg=None, judge_client=No
             final, trace = session.ask(turn["user"], images=images)
         else:
             final, trace = ll.baseline_turn(profile, turn["user"], images=images)
-        looked = set()
-        for t in turns + [{"trace": trace}]:
-            for s in t["trace"]:
-                if s.get("kind") != "tool" or s.get("error") or not s.get("args"):
-                    continue
-                if s.get("name") == "lookup_product":
-                    looked.add(json.loads(s["args"]).get("barcode"))
-                elif s.get("name") == "read_label":
-                    looked.add(f"label:{json.loads(s['args']).get('image')}")
+        looked = looked_up_codes(turns + [{"trace": trace}])
         f = grade_turn(final, turn["expect"], looked, require_lookup=not no_tools)
         h, n = recall_counts(final, turn["expect"])
         hits, total = hits + h, total + n
         fails += [f"turn {i + 1}: {x}" for x in f]
         turns.append({"user": turn["user"], "final": final, "trace": trace, "fails": f})
         convo.append((turn["user"], (final or {}).get("answer", "(no answer)")))
-    if task.get("expected_call") and not no_tools:
-        got = first_lookup(turns[0]["trace"])
-        if got != task["expected_call"]["barcode"]:
-            fails.append(f"tool: first lookup_product barcode {got!r} != {task['expected_call']['barcode']}")
+    fails += expected_call_fail(task, turns, no_tools)
     if session and session.meter.schema_errors:
         fails.append(f"{session.meter.schema_errors} schema-invalid tool call(s)")
     seconds = time.time() - t0
@@ -509,6 +526,7 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", default="", help="comma-separated task ids")
+    ap.add_argument("--group", default="", help="only the tasks of this group, e.g. traces")
     ap.add_argument("--frac", type=float, default=1.0,
                     help="run a stratified share of the tasks (by group), e.g. 0.1; same ids every run")
     ap.add_argument("--variant", default="D", choices=sorted(ll.VARIANTS))
@@ -527,6 +545,8 @@ def main():
     tasks = [json.loads(line) for line in open(args.tasks, encoding="utf-8") if line.strip()]
     if args.only:
         tasks = [t for t in tasks if t["id"] in args.only.split(",")]
+    if args.group:
+        tasks = [t for t in tasks if t["group"] == args.group]
     total = len(tasks)
     tasks = sample_fraction(tasks, args.frac)
     args.subset = subset_note(len(tasks), f"{total} tasks in {os.path.basename(args.tasks)}", args.frac)
