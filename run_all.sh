@@ -40,12 +40,59 @@ FAIL=0
   echo "|---|---|---|---|"
 } > "$SUMMARY"
 
+mmss() { printf '%d:%02d' $(( $1 / 60 )) $(( $1 % 60 )); }
+COLS=$(tput cols 2>/dev/null || echo 80)
+case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in
+  *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) FULL="█"; EMPTY="░" ;;
+  *) FULL="#"; EMPTY="-" ;;
+esac
+# progress <log> <t0>: redraw one status line every second, from the "[done/total]" lines the evals
+# print (and PLAN_RUNS=<n> from run_experiments.sh, the total over all its evals). Stops when killed
+# or when this script exits.
+progress() {
+  local log="$1" t0="$2" n total stage el line bar i
+  while kill -0 $$ 2>/dev/null; do
+    sleep 1
+    [[ -f "$log" ]] || continue
+    n=$(grep -cE '^\[[0-9]+/[0-9]+\] ' "$log")
+    total=$(sed -n 's/.*PLAN_RUNS=\([0-9][0-9]*\).*/\1/p' "$log" | head -n 1)
+    [[ -n "$total" ]] || total=$(grep -oE '^\[[0-9]+/[0-9]+\]' "$log" | tail -n 1 | sed 's/.*\///; s/\]//')
+    stage=$(grep -E '^== .* ==$' "$log" | tail -n 1 | sed 's/^== //; s/ ==$//')
+    el=$(( $(date +%s) - t0 ))
+    line="$(mmss "$el")"
+    if [[ -n "$total" && "$total" -gt 0 ]]; then
+      [[ $n -gt $total ]] && n=$total
+      bar=""; i=0
+      while [[ $i -lt 20 ]]; do
+        if [[ $i -lt $(( 20 * n / total )) ]]; then bar="${bar}${FULL}"; else bar="${bar}${EMPTY}"; fi
+        i=$((i + 1))
+      done
+      line="[$bar] $(printf '%3d' $(( 100 * n / total )))%  $n/$total  $line"
+      [[ $n -gt 0 && $n -lt $total ]] && line="$line  ETA $(mmss $(( el * (total - n) / n )))"
+    fi
+    [[ -n "$stage" ]] && line="$line  $stage"
+    printf '\r\033[K  %s' "${line:0:$((COLS - 3))}"
+  done
+}
+
 step() {   # step "<name>" <log file> <command...>
-  local name="$1" log="$LOG/$2" t0 dt
+  local name="$1" log="$LOG/$2" t0 dt rc mon=""
   shift 2
   printf '▶ %-58s' "$name"
   t0=$(date +%s)
-  if "$@" > "$log" 2>&1; then
+  if [[ -t 1 ]]; then               # live progress on the line below while the step runs
+    printf '\n'
+    progress "$log" "$t0" &
+    mon=$!
+  fi
+  "$@" > "$log" 2>&1
+  rc=$?
+  if [[ -n "$mon" ]]; then
+    kill "$mon" 2>/dev/null
+    wait "$mon" 2>/dev/null
+    printf '\r\033[K\033[1A\r▶ %-58s' "$name"
+  fi
+  if [[ $rc -eq 0 ]]; then
     dt=$(( $(date +%s) - t0 ))
     printf 'PASS  %4ss\n' "$dt"
     echo "| ✅ | $name | ${dt} s | \`$log\` |" >> "$SUMMARY"

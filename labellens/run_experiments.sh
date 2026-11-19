@@ -55,6 +55,21 @@ echo "$VERSION" > "$OUT/code_version.txt"
 echo "$FRAC" > "$OUT/frac.txt"
 echo "== code version $VERSION, FRAC=$FRAC -> $OUT =="
 
+# How many runs every eval below adds up to (for the progress bar in run_all.sh).
+read -r NB NS NR <<< "$("${PY[@]}" -c "
+import json, sys, eval as ev
+def n(path, key):
+    return len(ev.sample_fraction([json.loads(l) for l in open(path, encoding='utf-8') if l.strip()], float(sys.argv[1]), key=key))
+print(n('benchmark.jsonl', 'group'), n('safety.jsonl', 'kind'), n('real_benchmark.jsonl', 'group'))
+" "$FRAC")"
+NV=0; for v in $STEPS; do NV=$((NV + 1)); done
+PLAN=$(( NS + NB + NV * RUNS * (NB + NS) ))                 # script on safety + benchmark, then each variant
+if [[ "$STEPS" == "A B C D" ]]; then
+  PLAN=$(( PLAN + 3 * RUNS * NB + 4 * NR ))                 # E low/high, N, real photos (script + 3 runs)
+  [[ -n "${TOGETHER_API_KEY:-}" ]] && PLAN=$(( PLAN + RUNS * (NB + NS) ))   # F
+fi
+echo "PLAN_RUNS=$PLAN (benchmark $NB tasks, safety $NS cases, real photos $NR, $RUNS runs each)"
+
 echo "== script baseline: safety suite =="
 "${PY[@]}" eval_safety.py --frac "$FRAC" --baseline --out "$OUT/safety_baseline" || exit 1
 
