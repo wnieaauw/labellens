@@ -407,11 +407,11 @@ TOP_JS = 'element.addEventListener("click", e => { if (e.target.closest(".ll-new
 BAR_JS = ('element.addEventListener("click", () => { const b = document.querySelector('
           '\'button[aria-label="Toggle Sidebar"]\'); if (b) b.click(); });')
 LAUNCH = {"theme": THEME, "css": CSS, "head": HEAD}
-# display language: the saved choice, else the browser's language (zh-* -> 中文, anything else -> English)
+# display language: the choice saved in this browser, else English
 UI_LOAD_JS = """(ui, allergens, language) => {
   let v = null;
   try { v = localStorage.getItem("labellens-ui"); } catch (e) {}
-  if (v !== "zh" && v !== "en") v = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+  if (v !== "zh" && v !== "en") v = "en";
   return [v, allergens, language];
 }"""
 UI_SAVE_JS = """(ui, allergens, language) => {
@@ -788,8 +788,8 @@ def build(client=None):
         for comp in (allergens, language):
             comp.input(profile_bar, [allergens, language, ui], bar)
         persona.input(pick_persona, [persona, ui], [allergens, language, bar, state, chatbot])
-        # display language: relabels the app without touching the chat; remembered in this browser,
-        # and on first visit it follows the browser's language
+        # display language: relabels the app without touching the chat; English until the user picks
+        # 中文, which this browser then remembers
         relabel = [heading, ui, persona, allergens, language, new, dev, variant, footer, bar, chatbot, box]
         ui.input(apply_ui, [ui, allergens, language], relabel, js=UI_SAVE_JS, show_progress="hidden")
         demo.load(apply_ui, [ui, allergens, language], relabel, js=UI_LOAD_JS, show_progress="hidden")

@@ -63,7 +63,7 @@ the printed "Contains" / "May contain" statements into tags, so the same rule ap
 | `additives.py` | `explain_additive` retrieval over `data/additives_kb.json` (148 E-numbers, 53 with Chinese names) |
 | `vision.py` | `decode_barcode` (zxing-cpp, rotations; pyzbar fallback), label transcription parsing |
 | `labellens.py` | `new_session(profile, variant)`, the scripted baseline, `CODE_VERSION` |
-| `app.py` | Gradio app: verdict card, profile bar, demo personas, photos, approve/reject changes, trace, 👍/👎, usage limits; display language (中文 / English, separate from the answer language; follows the browser, remembered per browser, `LABELLENS_UI` sets the server default). Design notes and demo script: [DESIGN.md](DESIGN.md) |
+| `app.py` | Gradio app: verdict card, profile bar, demo personas, photos, approve/reject changes, trace, 👍/👎, usage limits; display language (English by default or 中文, separate from the answer language; the choice is remembered per browser). Design notes and demo script: [DESIGN.md](DESIGN.md) |
 | `telemetry.py` | One trace per request (OpenTelemetry GenAI span names) → `traces/<date>.jsonl`; feedback events; usage limits for a public demo |
 | `monitor.py` | Signals and alerts from the trace log (Week 6 thresholds); `export` turns failing requests into candidate tasks |
 | `mcp_server.py` | The tools and the verdict rule as a read-only MCP server (stdio or streamable HTTP) |
