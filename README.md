@@ -23,7 +23,7 @@ cd labellens
 pip install -r requirements.txt
 pytest -q tests/              # 56 offline tests, no API key
 OPENAI_API_KEY=sk-... python app.py   # web app
-./run_experiments.sh          # all experiments (about 3.5 hours); asks for the OpenAI key (not saved)
+./run_experiments.sh          # the report's experiments (about 1 hour); asks for the OpenAI key (not saved)
 ```
 
 ## Working together

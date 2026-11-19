@@ -8,7 +8,7 @@
 #
 # Data: every eval runs on all of each dataset (200 benchmark tasks, 77 safety cases, 55 real photos).
 # FRAC=0.1 ./run_all.sh runs a stratified 10% instead (the same ids for every variant), for a quick pass.
-# Optional: RUNS=5 (runs per task), OUT=results/run3 (default: the next free results/runN),
+# Optional: RUNS=3 (runs per task), OUT=results/run3 (default: the next free results/runN),
 # ARTELAB=<dir>/BarcodeDatasets (decoder eval on real phone photos), TOGETHER_API_KEY (variant F, Qwen3.5-9B).
 # Every step writes a log; the summary is labellens/results/run_all/<time>/SUMMARY.md.
 set -uo pipefail
@@ -203,8 +203,8 @@ if [[ $FAIL -gt 0 ]]; then
   finish
 fi
 
-# measured: 912 runs (FRAC=0.1) took 20 min and $0.64; all data is 9037 runs
-EST=$(awk -v f="$FRAC" 'BEGIN { m = 200 * f; printf "about $%.2f + judge, roughly ", 7 * f;
+# default plan: 2759 runs; measured rate ~45 runs/min and ~$0.0007 per run (912 runs: 20 min, $0.64)
+EST=$(awk -v f="$FRAC" 'BEGIN { m = 60 * f; printf "about $%.2f + judge, roughly ", 2 * f;
   if (m >= 90) printf "%.1f hours", m / 60; else printf "%d min", m + 0.5 }')
 echo "== 3. all experiments$SAMPLE ($EST) =="
 n=2
@@ -215,8 +215,8 @@ if [[ "$MODE" != "full" ]]; then
   [[ "$go" == "y" || "$go" == "Y" ]] || { skip "experiments" "not started (answer y, or use ./run_all.sh full)"; finish; }
 fi
 echo "   progress: tail -f labellens/$LOG/experiments.log"
-step "experiments$SAMPLE: A-D, E, F*, N, safety, real photos -> $OUT" experiments.log \
-  env OUT="$OUT" RUNS="${RUNS:-5}" FRAC="$FRAC" ./run_experiments.sh
+step "experiments$SAMPLE: D, C (no verifier), N, script; safety; real photos -> $OUT" experiments.log \
+  env OUT="$OUT" RUNS="${RUNS:-3}" FRAC="$FRAC" ./run_experiments.sh
 line "$OUT/comparison.md" "pass^1"
 echo "| | Results | | \`labellens/$OUT/comparison.md\` |" >> "$SUMMARY"
 finish

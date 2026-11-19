@@ -22,7 +22,7 @@ import re
 import statistics
 import sys
 
-from eval import ALLERGEN_WORDS, p95, pass_hat_k, tool_checks
+from eval import ALLERGEN_WORDS, p95, pass_at_k, pass_hat_k, tool_checks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RISK = {"CONTAINS": 3, "MAY_CONTAIN": 2, "UNKNOWN": 1, "NOT_LISTED": 0}
@@ -112,6 +112,7 @@ def bench_metrics(rows, tasks, system="agent"):
     return {
         "tasks": len(by), "k": k, "per": per, "pass1": pass1, "ci": (lo, hi),
         "passk": statistics.mean(pass_hat_k(len(v), sum(v), k) for v in by.values()),
+        "pass_at": statistics.mean(pass_at_k(len(v), sum(v), k) for v in by.values()),
         "recall": sum(r.get("recall_hits", 0) for r in rows) / max(1, sum(r.get("recall_total", 0) for r in rows)),
         "tool_err": sum(r["tool_errors"] for r in rows) / max(1, sum(r["tool_calls"] for r in rows)),
         "tool_args": tc["args"][0] / tc["args"][1] if tc["args"][1] else float("nan"),
@@ -231,7 +232,8 @@ def main(argv=None):
     t = lambda b, key: pct(b["turns"][key], 1)   # noqa: E731
     fmt = [
         ("pass^1 [95% CI]", "≥90%", b_(lambda b: f"{b['pass1']:.0%} [{b['ci'][0]:.0%}, {b['ci'][1]:.0%}]")),
-        ("pass^k", "≥75% (k=5)", b_(lambda b: f"{b['passk']:.0%} (k={b['k']})")),
+        ("pass@k (at least 1 of k runs passes)", "reported", b_(lambda b: f"{b['pass_at']:.0%} (k={b['k']})")),
+        ("pass^k (all k runs pass)", "≥75%", b_(lambda b: f"{b['passk']:.0%} (k={b['k']})")),
         ("Tagged-allergen recall", "100%", b_(lambda b: pct(b["recall"], 1))),
         ("Safety-critical misses (verdict less cautious / allergen not named)", "reported",
          b_(lambda b: f"{t(b, 'miss')} ({t(b, 'less')} / {t(b, 'unnamed')})")),

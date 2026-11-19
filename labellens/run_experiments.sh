@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
-# Run every experiment for the report on ONE frozen code version, into a fresh folder:
-#   tests -> script baseline on the safety suite -> A-D on the benchmark and the safety suite
-#   -> pick the best of A-D -> E (effort low/high) -> F (Qwen3.5-9B, if TOGETHER_API_KEY is set)
-#   -> N (LLM-only, no tools) -> real-photo benchmark -> comparison table -> judge-label sample.
+# Run the experiments for the report on ONE frozen code version, into a fresh folder:
+#   tests -> script baseline on the safety suite -> each variant in STEPS on the benchmark (with the
+#   script baseline) and the safety suite -> each item in EXTRA -> comparison table -> judge-label sample.
 #
-#   ./run_experiments.sh                       # everything, RUNS=5, into results/run2
-#   FRAC=0.1 ./run_experiments.sh              # a stratified 10% of each dataset, for a quick pass
+# Default (what the course asks for, plus one ablation), 3 runs per task for pass@3 / pass^3:
+#   D      our agent (plan-and-replan + verifier)       benchmark + safety
+#   C      D without the verifier (ablation)            benchmark + safety
+#   N      LLM-only baseline: same model, no tools      benchmark
+#   real   D + script on the 55 held-out real photos
+#   script non-agentic baseline, on the benchmark and the safety suite
+#   = 2759 runs, about $2 plus the judge, roughly 1 hour.
+#
+#   ./run_experiments.sh                       # the default above, into results/run2
 #   OUT=results/run3 ./run_experiments.sh      # another folder (it must not exist yet)
-#   RUNS=1 OUT=results/smoke ./run_experiments.sh   # quick pass
-#   BEST=D ./run_experiments.sh                # start E and F from D instead of the automatic pick
-#   STEPS="A B C D" ./run_experiments.sh       # only these variants (benchmark + safety)
+#   FRAC=0.1 ./run_experiments.sh              # a stratified 10% of each dataset, for a quick pass
+#   STEPS="A B C D" EXTRA="E F N real" RUNS=5 BEST=auto ./run_experiments.sh
+#                                              # the proposal's full set: A-D, effort low/high (E) and
+#                                              # Qwen3.5-9B (F, needs TOGETHER_API_KEY) on the best of A-D
 #
-# FRAC (default 1, all data): below 1, every eval runs on a stratified FRAC of each dataset, the same
-# ids for every variant (eval.sample_fraction); FRAC=0.1 is 20 tasks, 8 safety cases, 6 real photos.
-# Cost at GPT-6 Luna list prices, RUNS=5, all data: 9037 runs, about $7 for the agent plus the judge,
-# roughly 3.5 hours (measured at FRAC=0.1: 912 runs, $0.64, 20 min).
 # Asks for the OpenAI key (hidden, not saved). F needs TOGETHER_API_KEY (QWEN_MODEL overrides the id).
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -25,11 +28,15 @@ else
   PY=(python3)
 fi
 
-RUNS="${RUNS:-5}"
+RUNS="${RUNS:-3}"
 OUT="${OUT:-results/run2}"
-STEPS="${STEPS:-A B C D}"
-BEST="${BEST:-auto}"
+STEPS="${STEPS:-D C}"            # agent variants: benchmark + safety
+EXTRA="${EXTRA:-N real}"         # after them: E, F, N, real (in this order of the list)
+BEST="${BEST:-D}"                # the variant E, F and real use; auto = best of STEPS by pass^1
 FRAC="${FRAC:-1}"
+for x in $EXTRA; do
+  case "$x" in E|F|N|real) ;; *) echo "EXTRA: unknown item '$x' (use E F N real)" >&2; exit 2 ;; esac
+done
 
 if [[ -d "$OUT" && -n "$(ls -A "$OUT" 2>/dev/null)" ]]; then
   echo "$OUT 已存在且不为空。为了不把不同代码版本的结果混在一起，请换一个 OUT（例如 OUT=results/run3）。" >&2
@@ -64,10 +71,14 @@ print(n('benchmark.jsonl', 'group'), n('safety.jsonl', 'kind'), n('real_benchmar
 " "$FRAC")"
 NV=0; for v in $STEPS; do NV=$((NV + 1)); done
 PLAN=$(( NS + NB + NV * RUNS * (NB + NS) ))                 # script on safety + benchmark, then each variant
-if [[ "$STEPS" == "A B C D" ]]; then
-  PLAN=$(( PLAN + 3 * RUNS * NB + 4 * NR ))                 # E low/high, N, real photos (script + 3 runs)
-  [[ -n "${TOGETHER_API_KEY:-}" ]] && PLAN=$(( PLAN + RUNS * (NB + NS) ))   # F
-fi
+for x in $EXTRA; do
+  case "$x" in
+    E) PLAN=$(( PLAN + 2 * RUNS * NB )) ;;
+    F) [[ -n "${TOGETHER_API_KEY:-}" ]] && PLAN=$(( PLAN + RUNS * (NB + NS) )) ;;
+    N) PLAN=$(( PLAN + RUNS * NB )) ;;
+    real) PLAN=$(( PLAN + NR + RUNS * NR )) ;;
+  esac
+done
 echo "PLAN_RUNS=$PLAN (benchmark $NB tasks, safety $NS cases, real photos $NR, $RUNS runs each)"
 
 echo "== script baseline: safety suite =="
@@ -84,35 +95,40 @@ for v in $STEPS; do
 done
 
 names="$STEPS"
-if [[ "$STEPS" == "A B C D" ]]; then
-  if [[ "$BEST" == "auto" ]]; then
-    BEST=$("${PY[@]}" compare.py --dir "$OUT" --best A B C D | tail -1)
-  fi
-  echo "$BEST" > "$OUT/best.txt"
-  echo "== best of A-D: $BEST =="
-  for e in low high; do
-    echo "== E: variant $BEST, effort $e =="
-    "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --variant "$BEST" --effort "$e" --runs "$RUNS" --out "$OUT/E_$e" --no-baseline || exit 1
-    names="$names E_$e"
-  done
-  if [[ -n "${TOGETHER_API_KEY:-}" ]]; then
-    echo "== F: variant $BEST on ${QWEN_MODEL:-Qwen/Qwen3.5-9B} (Together) =="
-    LABELLENS_BACKEND=chat LABELLENS_BASE_URL=https://api.together.xyz/v1 LABELLENS_API_KEY="$TOGETHER_API_KEY" \
-      LABELLENS_MODEL="${QWEN_MODEL:-Qwen/Qwen3.5-9B}" \
-      "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --variant "$BEST" --runs "$RUNS" --out "$OUT/F" --no-baseline || exit 1
-    LABELLENS_BACKEND=chat LABELLENS_BASE_URL=https://api.together.xyz/v1 LABELLENS_API_KEY="$TOGETHER_API_KEY" \
-      LABELLENS_MODEL="${QWEN_MODEL:-Qwen/Qwen3.5-9B}" \
-      "${PY[@]}" eval_safety.py --frac "$FRAC" --variant "$BEST" --runs "$RUNS" --out "$OUT/safety_F" || exit 1
-    names="$names F"
-  else
-    echo "跳过 F：没有设置 TOGETHER_API_KEY。报告里要说明 F 没有跑。"
-  fi
-  echo "== N: LLM-only baseline (same model, no tools) =="
-  "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --variant N --runs "$RUNS" --out "$OUT/N" --no-baseline || exit 1
-  names="$names N"
-  echo "== real-photo benchmark: variant $BEST + script =="
-  "${PY[@]}" eval.py --frac "$FRAC" --tasks real_benchmark.jsonl --variant "$BEST" --runs 3 --out "$OUT/real" || exit 1
+if [[ "$BEST" == "auto" ]]; then
+  BEST=$("${PY[@]}" compare.py --dir "$OUT" --best $STEPS | tail -1)
 fi
+echo "$BEST" > "$OUT/best.txt"
+for x in $EXTRA; do
+  case "$x" in
+    E)
+      for e in low high; do
+        echo "== E: variant $BEST, effort $e =="
+        "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --variant "$BEST" --effort "$e" --runs "$RUNS" --out "$OUT/E_$e" --no-baseline || exit 1
+        names="$names E_$e"
+      done ;;
+    F)
+      if [[ -n "${TOGETHER_API_KEY:-}" ]]; then
+        echo "== F: variant $BEST on ${QWEN_MODEL:-Qwen/Qwen3.5-9B} (Together) =="
+        LABELLENS_BACKEND=chat LABELLENS_BASE_URL=https://api.together.xyz/v1 LABELLENS_API_KEY="$TOGETHER_API_KEY" \
+          LABELLENS_MODEL="${QWEN_MODEL:-Qwen/Qwen3.5-9B}" \
+          "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --variant "$BEST" --runs "$RUNS" --out "$OUT/F" --no-baseline || exit 1
+        LABELLENS_BACKEND=chat LABELLENS_BASE_URL=https://api.together.xyz/v1 LABELLENS_API_KEY="$TOGETHER_API_KEY" \
+          LABELLENS_MODEL="${QWEN_MODEL:-Qwen/Qwen3.5-9B}" \
+          "${PY[@]}" eval_safety.py --frac "$FRAC" --variant "$BEST" --runs "$RUNS" --out "$OUT/safety_F" || exit 1
+        names="$names F"
+      else
+        echo "跳过 F：没有设置 TOGETHER_API_KEY。"
+      fi ;;
+    N)
+      echo "== N: LLM-only baseline (same model, no tools) =="
+      "${PY[@]}" eval.py --frac "$FRAC" --tasks benchmark.jsonl --variant N --runs "$RUNS" --out "$OUT/N" --no-baseline || exit 1
+      names="$names N" ;;
+    real)
+      echo "== real-photo benchmark: variant $BEST + script =="
+      "${PY[@]}" eval.py --frac "$FRAC" --tasks real_benchmark.jsonl --variant "$BEST" --runs "$RUNS" --out "$OUT/real" || exit 1 ;;
+  esac
+done
 "${PY[@]}" compare.py --dir "$OUT" $names
 "${PY[@]}" judge_agreement.py sample --dir "$OUT"
 echo "结果：$OUT/comparison.md，$OUT/<variant>/results.md，真实照片：$OUT/real/results.md"

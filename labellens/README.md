@@ -84,8 +84,8 @@ the printed "Contains" / "May contain" statements into tags, so the same rule ap
 | N | LLM-only baseline: same model and `final_answer` schema, **no tools** | – | `--variant N` |
 
 "Best of A–D" (`compare.py --best`): the highest pass^1; among variants within 1 point of the top,
-the one with the fewest tokens per task. On run 1 this picks D. `BEST=D ./run_experiments.sh`
-overrides it. N answers from memory, so its "looked the product up" and tool-call checks are skipped;
+the one with the fewest tokens per task. On run 1 this picks D. `run_experiments.sh` uses D unless
+`BEST=auto`. N answers from memory, so its "looked the product up" and tool-call checks are skipped;
 it shows what grounding adds, which is the proposal's motivation.
 
 ## Evaluation
@@ -119,9 +119,10 @@ it shows what grounding adds, which is the proposal's motivation.
   you label them yes/no and `score` reports agreement, Cohen's kappa and every disagreement.
 - `regrade.py --dir <run>`: recompute the code graders on saved runs (no API calls); it warns if the
   runs came from other agent code, since regrading cannot turn them into results of the current agent.
-- `run_experiments.sh`: tests → script on the safety suite → A–D on the benchmark and the safety
-  suite (5 runs each) → best of A–D → E → F (if `TOGETHER_API_KEY`) → N → the real-photo benchmark
-  → `comparison.md` → judge-label sample, all into a new folder (default `results/run2`).
+- `run_experiments.sh`: tests → script on the safety suite → D and C (D without the verifier) on
+  the benchmark and the safety suite → N → D on the real-photo benchmark, 3 runs each (pass@3,
+  pass^3) → `comparison.md` → judge-label sample, all into a new folder. `STEPS="A B C D"
+  EXTRA="E F N real" RUNS=5 BEST=auto` runs the proposal's full set (A–D, E, F).
   Every eval runs on all the data. For a quick pass, `FRAC=0.1` (`--frac` in `eval.py` /
   `eval_safety.py`) runs a stratified 10%: `eval.sample_fraction` keeps every task group and every
   task type within a group, and picks the same ids for every variant.

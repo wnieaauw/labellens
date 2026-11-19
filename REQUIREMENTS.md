@@ -59,7 +59,7 @@ Sources: the lecture slides in `../lecture_note/` (weeks 1–7, from `Slides.zip
 | Promise | Status |
 |---|---|
 | 7 typed tools, verifier, ReAct vs. plan-and-replan, with and without verifier (A–D) | ✅ |
-| E: effort low/high on the best of A–D | ✅ code (auto-picks the best); run 1 had it, run 2 pending |
+| E: effort low/high on the best of A–D | ✅ code; run 1 had it; the final run compares D with C (verifier ablation), N and the script (`EXTRA=E` adds E) |
 | F: Qwen3.5-9B on Together | 🟡 needs `TOGETHER_API_KEY`; otherwise say in the report that F was not run |
 | "Only verifier-checked summaries stay in context" (Challenges) | ✅ now implemented: `Session._summarize_earlier_results` |
 | UPC-A normalized to EAN-13; manual entry kept | ✅ in code (`lookup_product`), not in the prompt |
@@ -88,7 +88,7 @@ and `proposal/labellens.bib`.
 
 ## 3. Still open (in order)
 
-1. `./run_all.sh` (repository root): free checks, a $0.05 smoke test, then all experiments → `labellens/results/run3` (about $7 + judge, about 3.5 hours; add `TOGETHER_API_KEY` for F).
+1. `./run_all.sh` (repository root): free checks, a $0.05 smoke test, then the report's experiments → `labellens/results/run3`: D, C (no verifier), N and the script, 3 runs each on the 200 tasks, safety suite, real photos (2759 runs, about $2 + judge, about 1 hour).
 2. `python deploy_space.py <user>/labellens --secret --daily-tokens 2000000`; open the public URL on a phone.
 3. Record the 3-min video (script in `labellens/DESIGN.md`); design slide = `report_template/labellens_system.png`.
 4. Label `results/run3/judge_labels.csv`; `python judge_agreement.py score results/run3/judge_labels.csv`.
