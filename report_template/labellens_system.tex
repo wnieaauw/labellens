@@ -40,7 +40,7 @@
 % ================================================================== 1 user and web app
 \draw[panel=accent,fill=appbg] (0,2.75) rectangle (5.6,12.6);
 \node[head] at (0.2,12.45) {User \& web app};
-\node[sub] at (0.2,11.9) {Gradio 6 on Hugging Face Spaces (public URL)};
+\node[sub] at (0.2,11.9) {Gradio 6 web app};
 \node[box=accent,untrusted,text width=4.7cm,minimum height=1.25cm] (input) at (2.8,10.55)
   {\textbf{Question}\\text \textbullet{} barcode photo \textbullet{} label photo\\\lib{in-browser scanner (BarcodeDetector)}};
 \node[box=accent,text width=4.7cm,minimum height=1.1cm] (limits) at (2.8,8.85)
@@ -77,7 +77,7 @@
      4.75/get\_profile \textbullet{} update\_profile/{read \textbullet{} request only (pending approval)}} {
   \node[box=navy,text width=5.6cm,minimum height=0.95cm] at (18.4,\y) {\textbf{\name}\\\lib{\what}};
 }
-\node[lib,text width=6cm,align=center] at (18.4,3.45) {no tool sends data out (lethal trifecta: one leg removed)};
+\node[lib,text width=6cm,align=center] at (18.4,3.45) {no tool sends data where the model chooses (trifecta: one leg removed)};
 
 % ================================================================== data sources
 \draw[panel=black!50,fill=databg] (22.5,2.75) rectangle (28.6,12.6);
@@ -126,11 +126,11 @@
 \node[box=obsbd,text width=4.3cm,minimum height=1.05cm] (monitor) at (8.35,0.95)
   {\textbf{monitor.py}\\\lib{p95, tool errors, tokens, safety flags}};
 \node[box=obsbd,text width=3.9cm,minimum height=1.05cm] (newtasks) at (13.2,0.95)
-  {\textbf{Failures $\to$ new tasks}\\\lib{reviewed, added to the benchmark}};
+  {\textbf{Failures $\to$ new tasks}\\\lib{candidate tasks, added after review}};
 \node[box=obsbd,text width=6.3cm,minimum height=1.05cm] (harness) at (19.45,0.95)
   {\textbf{Eval harness}\\\lib{200 tasks \textbullet{} 55 real photos \textbullet{} 57 attacks + 20 benign}\\\lib{code graders \textbullet{} LLM judge checked against our labels}};
 \node[box=obsbd,text width=4.4cm,minimum height=1.05cm] (mcp) at (25.95,0.95)
-  {\textbf{MCP server}\\\lib{same tools + rule, read-only}};
+  {\textbf{MCP server}\\\lib{lookup, rule, alternatives, additives}};
 \draw[obs] (trace) -- (monitor);
 \draw[obs] (monitor) -- (newtasks);
 \draw[obs] (newtasks) -- (harness);
