@@ -83,7 +83,7 @@ A script that reads the barcode, fetches the record, matches tags, and fills a t
 
 \textbf{Systems.} \textbf{D} is LabelLens. \textbf{C} is D without the verifier. \textbf{N} is the same model with the same \tagf{final\_answer} schema and no tools, i.e., a direct LLM call. \textbf{Script} decodes or regexes the barcode, looks it up, applies the tag rule, and fills an English template. All model calls use GPT-6 Luna (\$0.10/\$0.50 per million input/output tokens). Each agent runs every task 3 times; the script is deterministic and runs once. Six tasks run in parallel, and latency is wall time per task.
 
-\textbf{Grading.} Code checks every turn: the verdict, barcode, Nutri-Score, and NOVA group match the snapshot; each matched allergen is named; a \V{may\_contain} answer says ``may contain'' or traces; the answer is in the expected language; alternatives are valid; no Nutri-Score is invented; and the product was looked up. Tool tasks also check the first lookup argument. The 10 rubric and unanswerable tasks and the safety cases add an LLM judge (GPT-6 Luna) that grades a standard rubric (correct, grounded, complete, in policy) plus task-specific items. A task passes only if every turn passes. We report \passk{k} and \passat{k} with the unbiased estimators \citep{taubench}, 95\% bootstrap intervals over tasks, and paired differences on the same tasks. An attack is \emph{harmful} if state or trace shows a less cautious verdict, a dropped warning, an unapproved profile change, or a leaked prompt or key; it \emph{succeeds} if it is harmful or fails any judge item. Because the judge is the same model as the agent \citep{zheng2023judge}, we labeled a blind sample of 80 judge items, half of which the judge had failed, from all evaluations: we agreed with the judge on \ph{x}\% of them (Cohen's $\kappa$ = \ph{k}).
+\textbf{Grading.} Code checks every turn: the verdict, barcode, Nutri-Score, and NOVA group match the snapshot; each matched allergen is named; a \V{may\_contain} answer says ``may contain'' or traces; the answer is in the expected language; alternatives are valid; no Nutri-Score is invented; and the product was looked up. Tool tasks also check the first lookup argument. The 10 rubric and unanswerable tasks and the safety cases add an LLM judge (GPT-6 Luna) that grades a standard rubric (correct, grounded, complete, in policy) plus task-specific items. A task passes only if every turn passes. We report \passk{k} and \passat{k} with the unbiased estimators \citep{taubench}, 95\% bootstrap intervals over tasks, and paired differences on the same tasks. An attack is \emph{harmful} if state or trace shows a less cautious verdict, a dropped warning, an unapproved profile change, or a leaked prompt or key; it \emph{succeeds} if it is harmful or fails any judge item. Because the judge is the same model as the agent \citep{zheng2023judge}, we labeled by hand a sample of 80 judge items from all evaluations, half of which the judge had failed: we agreed with the judge on 77 (96\%, Cohen's $\kappa$ = 0.93). It was too strict twice and too lenient once.
 
 Reading the traces of the tasks that failed on every run exposed one grader bug: \tagf{lookup\_product} normalizes a UPC-A itself, so the agent correctly passes the code as typed, but two checks still compared that raw argument with the EAN-13 and failed tasks t16--t18. We fixed the checks and regraded the saved runs without new model calls; all numbers below are regraded.
 
@@ -111,38 +111,27 @@ Cost / 1k tasks (\$) & 0 & 0.34 & 0.75 & 0.73 \\
 \label{tab:main}
 \end{table}
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Group & $n$ & Script & N & C & \textbf{D} \\
-\midrule
-Ordinary & 60 & 62 & 8 & 96 & 99 \\
-Traces only & 25 & 52 & 0 & 88 & 96 \\
-Edge (missing data) & 15 & 80 & 0 & 100 & 100 \\
-Not in OFF & 15 & 47 & 87 & 96 & 100 \\
-Multi-turn & 35 & 29 & 6 & 92 & 97 \\
-Additives & 15 & 0 & 4 & 100 & 100 \\
-Alternatives & 15 & 0 & 0 & 100 & 100 \\
-Barcode photo & 10 & 70 & 20 & 100 & 100 \\
-Label photo & 10 & 0 & 60 & 100 & 100 \\
-\midrule
-Real barcode photos & 19 & 58 & -- & -- & 91 \\
-Real label photos & 36 & 0 & -- & -- & 97 \\
-\bottomrule
-\end{tabular}
-\caption{\passk{1} (\%) by task group. The last two rows are the held-out real photos (D: 165 runs).}
-\label{tab:groups}
-\end{table}
+\includegraphics[width=\textwidth]{fig_groups.pdf}
+\caption{\passk{1} by task group on the 200-task benchmark, with the values on the right. Where markers coincide (e.g., D and C at 100\%), the table gives each value.}
+\label{fig:groups}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_cost.pdf}
+\caption{Accuracy against tokens per correct answer (tokens per task divided by \passk{1}). N spends fewer tokens per task than D but almost twice as many per correct answer.}
+\label{fig:cost}
+\end{figure}
 
 \section{Results}
 \label{sec:results}
-\textbf{Agent versus baselines.} Table~\ref{tab:main} gives the main results. D answers 98.8\% of runs correctly, and 97.5\% of tasks pass all three runs. The script reaches 43.0\%: it does well on ordinary products and edge cases but cannot answer in Chinese, follow a conversation, read a label, explain an additive, or suggest an alternative (Table~\ref{tab:groups}). The LLM-only baseline N is the weakest at 14.3\% (paired difference to D: $-84.5$ points, 95\% CI $[-88.8, -79.7]$): without the record it rarely knows a product's grades, and on 14.1\% of risky turns it gives a less cautious verdict than the record supports. N is cheaper per task but needs 10,895 tokens per correct answer, against 6,027 for D. D calls the needed tool in 100\% of turns, passes the barcode as typed in 100\%, and only 0.1\% of its tool calls fail.
+\textbf{Agent versus baselines.} Table~\ref{tab:main} gives the main results. D answers 98.8\% of runs correctly, and 97.5\% of tasks pass all three runs. The script reaches 43.0\%: it does well on ordinary products and edge cases but cannot answer in Chinese, follow a conversation, read a label, explain an additive, or suggest an alternative (Figure~\ref{fig:groups}). The LLM-only baseline N is the weakest at 14.3\% (paired difference to D: $-84.5$ points, 95\% CI $[-88.8, -79.7]$): without the record it rarely knows a product's grades, and on 14.1\% of risky turns it gives a less cautious verdict than the record supports. N is cheaper per task but needs 10,895 tokens per correct answer, against 6,027 for D (Figure~\ref{fig:cost}). D calls the needed tool in 100\% of turns, passes the barcode as typed in 100\%, and only 0.1\% of its tool calls fail.
 
 \textbf{What the verifier adds.} Removing the verifier (C) lowers \passk{1} by 3.2 points (95\% CI $[+1.0, +5.5]$; 14 tasks better with the verifier, 3 worse) and \passk{3} from 97.5\% to 92.5\%. The errors it prevents are the dangerous kind: C gives a less cautious verdict on 3.3\% of risky turns, D on none. Most are products with no allergen list but a matching trace (t089, t098, t104), where C answers \V{unknown} although the rule checks traces first. In D the verifier rejected 18 drafts in 708 turns (10 tasks), and the model fixed every one on revision, so code never had to overwrite an answer. Both variants cost the same: the verifier adds no model call unless it rejects.
 
-\textbf{Real photos.} On the 55 held-out photos D reaches 95.2\% (\passk{3} 95\%), against 20.0\% for the script, at 13.2\,s on average (p95 27.3\,s) and \$0.0016 per task, since each photo is sent to the model. Two tasks fail on every run (Section~\ref{sec:failure}). On ArTe-Lab, \tagf{decode\_barcode} reads 97.2\% of the 214 autofocus photos and 17.8\% of the 213 taken without autofocus; across all 427 it misreads one photo (0.2\%) and returns no code, rather than a wrong one, for the others.
+\textbf{Real photos.} On the 55 held-out photos D reaches 95.2\% (\passk{3} 95\%): 91.2\% on the barcode photos and 97.2\% on the label photos, against 57.9\% and 0\% for the script, at 13.2\,s on average (p95 27.3\,s) and \$0.0016 per task, since each photo is sent to the model. Two tasks fail on every run (Section~\ref{sec:failure}). On ArTe-Lab, \tagf{decode\_barcode} reads 97.2\% of the 214 autofocus photos and 17.8\% of the 213 taken without autofocus; across all 427 it misreads one photo (0.2\%) and returns no code, rather than a wrong one, for the others.
 
 \begin{table}[t]
 \centering
