@@ -127,7 +127,8 @@ def main():
         browser = p.chromium.launch(channel="chrome", headless=True)
         for name, size, mobile in (("desktop", {"width": 1280, "height": 860}, False),
                                    ("mobile", {"width": 390, "height": 844}, True)):
-            ctx = browser.new_context(viewport=size, device_scale_factor=2, is_mobile=mobile, has_touch=mobile)
+            ctx = browser.new_context(viewport=size, device_scale_factor=2, is_mobile=mobile, has_touch=mobile,
+                                      locale="zh-CN")      # the clicks below use the Chinese display language
             page = ctx.new_page()
             page.goto(url)
             page.wait_for_selector("#composer textarea", timeout=30000)

@@ -14,6 +14,7 @@ Screenshots (desktop and phone, made without an API key): `python ui_screenshots
 | Make clear what the system can do | HAX G1; Nielsen 6 (recognition rather than recall) | Welcome screen says what it does and its limits; example chips cover barcode text, barcode photo, label photo, alternatives, additives |
 | Keep the user in control of consequential changes | HAX G9 (support efficient correction), G17; OWASP LLM06 | Profile edits appear as Approve / Reject buttons; nothing changes until the user approves |
 | Show the system's current context | Nielsen 1; HAX G13 (learn from user behaviour, visibly) | Profile bar under the title: which allergens are checked and the answer language; tap to edit |
+| Speak the user's language | Nielsen 2 (match between system and the real world) | Display language (中文 / English) in the sidebar, separate from the answer language: it relabels the app, not the agent's answers |
 | Use the conventions people already know | Nielsen 2 (match the real world) | Nutri-Score as the official five-colour A–E scale (Santé publique France colours) with the grade enlarged; NOVA 1–4 with a coloured dot, as in the Open Food Facts app |
 | Collect feedback where the answer is | HAX G15 (encourage granular feedback) | 👍 / 👎 under each answer, logged on that request's trace |
 | Mobile first | Apple HIG / Material: 44 px targets, safe areas | Full-height chat, 16 px inputs (no iOS zoom), safe-area padding, in-browser barcode scanner |

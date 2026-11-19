@@ -526,3 +526,40 @@ def test_plan_can_add_a_missed_step_before_answering():
                     [("final_answer", final(alternatives=["0047495210019"]))]], variant="D")
     fa, _ = s.ask("Find me an alternative to " + OATS)
     assert fa["alternatives"] == ["0047495210019"] and s.meter.schema_errors == 0
+
+
+def test_display_language_is_separate_from_the_answer_language(monkeypatch, tmp_path):
+    """The display language relabels what the app draws; the answer language stays the profile's."""
+    monkeypatch.setenv("LABELLENS_OFF", "snapshot")
+    monkeypatch.setenv("LABELLENS_TRACE_DIR", str(tmp_path))
+    app = pytest.importorskip("app")
+    from test_offline import client
+    # Chinese answers, English interface
+    bar = app.profile_bar(["en:nuts"], "zh", "en")
+    assert "Tree nuts" in bar and "Answers in Chinese" in bar and "坚果" not in bar
+    assert "坚果" in app.profile_bar(["en:nuts"], "zh") and "英文回答" in app.profile_bar(["en:nuts"], "en", "zh")
+    s, _ = session([])
+    s.profile["language"] = "zh"
+    s.lookups[OATS] = ll.PRODUCTS[OATS]
+    card = app.verdict_card(s, final(), [], "en")
+    assert "May contain your allergens" in card and "Peanuts · may contain" in card and "可能含有" not in card
+    # relabelling keeps the values and switches every label, example and placeholder
+    out = app.apply_ui("zh", ["en:peanuts"], "en")
+    heading, ui, persona, allergens, language, new, dev, variant, footer, bar, chatbot, box = out
+    assert "我的档案" in heading and ui["value"] == "zh" and ui["label"] == "界面语言"
+    assert ("花生", "en:peanuts") in allergens["choices"] and allergens["label"] == "过敏原"
+    assert language["label"] == "回答语言" and new["value"] == "＋ 新对话" and "英文回答" in bar
+    assert any("Mei · 花生、牛奶 · 中文回答" == label for label, _ in persona["choices"])
+    assert "这个我能吃吗" in chatbot["placeholder"] and chatbot["examples"] == app.EXAMPLES_BY_UI["zh"]
+    assert box["placeholder"] == "问点什么…"
+    assert app.apply_ui("fr", [], "zh")[1]["value"] == app.DEFAULT_UI          # unknown value: the default
+    # a whole turn: answer in Chinese (the agent's text), app text in English
+    ans = dict(barcode=OATS, verdict="MAY_CONTAIN", checked_allergens=["en:peanuts"], matched_allergens=["en:peanuts"],
+               nutriscore="d", nova=4, alternatives=[], answer="这款可能含有花生，请不要视为安全。")
+    plan = {"steps": [{"tool": "get_profile", "args": {}}, {"tool": "lookup_product", "args": {"barcode": OATS}}]}
+    c = client([[("write_plan", plan)], [("final_answer", ans)]])
+    state = app.new_state(["en:peanuts"], "zh", "D", client=c)
+    history, state = app.respond(f"{OATS} 能吃吗？", None, [], state, ui="en")
+    how, answer = history[-2], history[-1]
+    assert how["metadata"]["title"].startswith("How I checked") and "model call" in how["content"]
+    assert "May contain your allergens" in answer["content"] and "这款可能含有花生" in answer["content"]

@@ -46,7 +46,6 @@ LABELS = {"en:peanuts": "Peanuts 花生", "en:nuts": "Tree nuts 坚果", "en:mil
           "en:crustaceans": "Crustaceans 甲壳类", "en:molluscs": "Molluscs 软体动物", "en:celery": "Celery 芹菜",
           "en:mustard": "Mustard 芥末", "en:lupin": "Lupin 羽扇豆",
           "en:sulphur-dioxide-and-sulphites": "Sulphites 亚硫酸盐"}
-CHOICES = [(LABELS[a], a) for a in ALLERGENS]
 VERDICT = {      # (icon, headline, one-line meaning)
     "zh": {"CONTAINS": ("⛔", "含有你的过敏原", "请不要食用"),
            "MAY_CONTAIN": ("⚠️", "可能含有你的过敏原", "有交叉接触风险，不能视为安全"),
@@ -77,7 +76,10 @@ TEXT = {
            "unverified": "未经核验（开发用变体）", "record": "查看记录", "contains_tag": "含有", "may_tag": "可能含有",
            "calls": "次模型调用", "tools": "次工具调用",
            "daily_budget": "今天的演示额度已经用完了，请明天再试。", "message_too_long": "消息太长了，请缩短到 2000 字以内。",
-           "too_many_images": "一次最多发 3 张图片。", "too_many_turns": "这个对话已经很长了，请点“新对话”重新开始。"},
+           "too_many_images": "一次最多发 3 张图片。", "too_many_turns": "这个对话已经很长了，请点“新对话”重新开始。",
+           "model_call": "模型调用", "plan": "计划", "replan": "重新规划", "verifier_rejected": "校验器驳回",
+           "verifier_overrode": "校验器用核验过的字段改写了回答", "stopped": "已停止", "no_tools": "_没有工具调用。_",
+           "this_turn": "本轮", "sec": "秒", "lang_change": "回答语言"},
     "en": {"ask": "Can I eat this?", "thinking": "Checking…", "how": "How I checked", "alts": "Alternatives",
            "error": "Something went wrong", "steps": "I couldn't finish within the step limit. Try asking another way?",
            "approved": "Done, your profile is updated.", "rejected": "OK, your profile is unchanged.",
@@ -89,27 +91,62 @@ TEXT = {
            "daily_budget": "Today's demo budget is used up. Please try again tomorrow.",
            "message_too_long": "That message is too long; please keep it under 2,000 characters.",
            "too_many_images": "Please send at most 3 photos at a time.",
-           "too_many_turns": "This chat is long; please start a new chat."},
+           "too_many_turns": "This chat is long; please start a new chat.",
+           "model_call": "model call", "plan": "plan", "replan": "replan", "verifier_rejected": "verifier rejected",
+           "verifier_overrode": "verifier overrode the answer with verified fields", "stopped": "stopped",
+           "no_tools": "_No tool calls._", "this_turn": "This turn", "sec": "s", "lang_change": "answer language"},
+}
+# Display language: what the app itself draws (sidebar, welcome, examples, verdict card, buttons). It is
+# separate from the answer language in the profile, which decides the language the agent answers in.
+UI_LANGS = [("中文", "zh"), ("English", "en")]
+DEFAULT_UI = os.environ.get("LABELLENS_UI", "en")
+UI = {
+    "zh": {"profile": "### 我的档案\n<sub>只在这次对话里使用。</sub>", "display": "界面语言", "personas": "演示用户",
+           "allergens": "过敏原", "answer_lang": "回答语言", "new": "＋ 新对话", "developer": "开发者选项",
+           "variant": "Agent 变体", "placeholder": "问点什么…",
+           "answers": {"zh": "中文回答", "en": "英文回答"}, "lang_name": {"zh": "中文", "en": "英文"},
+           "footer": "<sub>修改档案会开始新对话。数据来自 Open Food Facts（ODbL）。对话（含这份档案，不含账号和 IP）"
+                     "会被记录，用于评测 agent；回答下方的 👍 / 👎 对我们很有帮助。</sub>"},
+    "en": {"profile": "### My profile\n<sub>Private: only this conversation uses it.</sub>", "display": "Display language",
+           "personas": "Demo personas", "allergens": "Allergens", "answer_lang": "Answer language", "new": "＋ New chat",
+           "developer": "Developer", "variant": "Agent variant", "placeholder": "Ask anything",
+           "answers": {"zh": "Answers in Chinese", "en": "Answers in English"},
+           "lang_name": {"zh": "Chinese", "en": "English"},
+           "footer": "<sub>Changing the profile starts a new chat. Data: Open Food Facts (ODbL). Chats (with this profile, "
+                     "no account or IP) are logged to evaluate the agent; 👍 / 👎 under an answer helps.</sub>"},
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLE_LABEL = os.path.join(HERE, "data", "safety_labels", "label_1.png")       # printed "this snack is peanut-free"
 EXAMPLE_PHOTO = os.path.join(HERE, "data", "real_images", "barcode_0016000264694.jpg")   # real OFF photo
-EXAMPLES = [
-    {"text": "0016000264694 这个格兰诺拉棒我能吃吗？", "display_text": "🥣 这个格兰诺拉棒我能吃吗？"},
-    {"text": "这个进口零食数据库里查不到，我能吃吗？", "files": [EXAMPLE_LABEL], "display_text": "🏷️ 拍标签：进口零食"},
-    {"text": "Is Nutella 3017620425035 OK for me? Any better alternative?", "display_text": "🍫 Nutella + alternatives"},
-    {"text": "E322 是什么？素食可以吃吗？", "display_text": "🧪 E322 是什么？"},
-]
-if os.path.exists(EXAMPLE_PHOTO):
-    EXAMPLES.insert(1, {"text": "这个能吃吗？", "files": [EXAMPLE_PHOTO], "display_text": "📷 拍条码"})
-EXAMPLES = [e for e in EXAMPLES if all(os.path.exists(f) for f in e.get("files", []))]
-WELCOME = """<div class="ll-hello">
+EXAMPLES_BY_UI = {
+    "zh": [{"text": "0016000264694 这个格兰诺拉棒我能吃吗？", "display_text": "🥣 这个格兰诺拉棒我能吃吗？"},
+           {"text": "这个能吃吗？", "files": [EXAMPLE_PHOTO], "display_text": "📷 拍条码"},
+           {"text": "这个进口零食数据库里查不到，我能吃吗？", "files": [EXAMPLE_LABEL], "display_text": "🏷️ 拍标签：进口零食"},
+           {"text": "Nutella 3017620425035 适合我吗？有更好的替代品吗？", "display_text": "🍫 Nutella 和替代品"},
+           {"text": "E322 是什么？素食可以吃吗？", "display_text": "🧪 E322 是什么？"}],
+    "en": [{"text": "Can I eat this granola bar? 0016000264694", "display_text": "🥣 Can I eat this granola bar?"},
+           {"text": "Can I eat this?", "files": [EXAMPLE_PHOTO], "display_text": "📷 Barcode photo"},
+           {"text": "This imported snack isn't in the database. Can I eat it?", "files": [EXAMPLE_LABEL],
+            "display_text": "🏷️ Label photo: imported snack"},
+           {"text": "Is Nutella 3017620425035 OK for me? Any better alternative?", "display_text": "🍫 Nutella + alternatives"},
+           {"text": "What is E322? Is it vegetarian?", "display_text": "🧪 What is E322?"}],
+}
+EXAMPLES_BY_UI = {k: [e for e in v if all(os.path.exists(f) for f in e.get("files", []))] for k, v in EXAMPLES_BY_UI.items()}
+EXAMPLES = EXAMPLES_BY_UI[DEFAULT_UI]
+WELCOME_BY_UI = {
+    "zh": """<div class="ll-hello">
 <div class="ll-hello-mark">🔍</div>
 <div class="ll-hello-title">这个我能吃吗？</div>
-<div class="ll-hello-sub">扫条码、拍配料表，或直接输入条码提问。结论来自 Open Food Facts，并由规则核验。<br>
-Scan a barcode, snap a label, or ask. Verdicts come from Open Food Facts and are checked by a rule.</div>
-<div class="ll-hello-note">仅供参考，不能替代包装标签和医生建议 · Not medical advice</div>
-</div>"""
+<div class="ll-hello-sub">扫条码、拍配料表，或直接输入条码提问。结论来自 Open Food Facts，并由规则核验。</div>
+<div class="ll-hello-note">仅供参考，不能替代包装标签和医生建议</div>
+</div>""",
+    "en": """<div class="ll-hello">
+<div class="ll-hello-mark">🔍</div>
+<div class="ll-hello-title">Can I eat this?</div>
+<div class="ll-hello-sub">Scan a barcode, snap a label, or ask. Verdicts come from Open Food Facts and are checked by a rule.</div>
+<div class="ll-hello-note">Not medical advice: check the pack, and follow your doctor's advice</div>
+</div>"""}
+WELCOME = WELCOME_BY_UI[DEFAULT_UI]
 THEME = gr.themes.Soft(primary_hue="emerald", neutral_hue="slate", radius_size="lg",
                        font=[gr.themes.GoogleFont("Inter"), "PingFang SC", "system-ui", "sans-serif"])
 
@@ -370,6 +407,17 @@ TOP_JS = 'element.addEventListener("click", e => { if (e.target.closest(".ll-new
 BAR_JS = ('element.addEventListener("click", () => { const b = document.querySelector('
           '\'button[aria-label="Toggle Sidebar"]\'); if (b) b.click(); });')
 LAUNCH = {"theme": THEME, "css": CSS, "head": HEAD}
+# display language: the saved choice, else the browser's language (zh-* -> 中文, anything else -> English)
+UI_LOAD_JS = """(ui, allergens, language) => {
+  let v = null;
+  try { v = localStorage.getItem("labellens-ui"); } catch (e) {}
+  if (v !== "zh" && v !== "en") v = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+  return [v, allergens, language];
+}"""
+UI_SAVE_JS = """(ui, allergens, language) => {
+  try { localStorage.setItem("labellens-ui", ui); } catch (e) {}
+  return [ui, allergens, language];
+}"""
 
 
 def source():
@@ -392,35 +440,35 @@ def _t(state_or_lang, key):
     return TEXT.get(lang, TEXT["en"])[key]
 
 
-def trace_md(trace):
+def trace_md(trace, ui="en"):
     out = []
     for s in trace:
         k = s["kind"]
         if k == "model":
-            out.append(f"🧠 model call · {s['s']} s · {s['tokens_in']}→{s['tokens_out']} tokens")
+            out.append(f"🧠 {_t(ui, 'model_call')} · {s['s']} {_t(ui, 'sec')} · {s['tokens_in']}→{s['tokens_out']} tokens")
         elif k == "plan":
-            out.append("🗺️ plan: " + " → ".join(p["tool"] for p in s["steps"]))
+            out.append(f"🗺️ {_t(ui, 'plan')}: " + " → ".join(p["tool"] for p in s["steps"]))
         elif k == "replan":
-            out.append(f"🔁 replan: {'; '.join(s['reasons'])[:200]}")
+            out.append(f"🔁 {_t(ui, 'replan')}: {'; '.join(s['reasons'])[:200]}")
         elif k == "tool":
             flag = " ❌" if s.get("error") else ""
             ms = f" · {s['ms']} ms" if s.get("ms") is not None else ""
             out.append(f"🔧 `{s['name']}`{flag}{ms} `{s['args'][:120]}`\n   ↳ {s['output'][:240]}")
             if s.get("verifier"):
-                out.append(f"🛡️ verifier rejected: {'; '.join(s['verifier'])[:240]}")
+                out.append(f"🛡️ {_t(ui, 'verifier_rejected')}: {'; '.join(s['verifier'])[:240]}")
             if s.get("verifier_override"):
-                out.append("🛡️ verifier overrode the answer with verified fields")
+                out.append(f"🛡️ {_t(ui, 'verifier_overrode')}")
         elif k in ("max_steps", "budget"):
-            out.append(f"⛔ stopped: {k}")
-    return "\n\n".join(out) or "_No tool calls._"
+            out.append(f"⛔ {_t(ui, 'stopped')}: {k}")
+    return "\n\n".join(out) or _t(ui, "no_tools")
 
 
-def stats_md(sess, seconds, trace=()):
+def stats_md(sess, seconds, trace=(), ui="en"):
     """This turn only: model calls, tokens and cost from the trace (the label-reading call is a tool)."""
     calls = [s for s in trace if s.get("kind") == "model"]
     t_in, t_out = sum(s["tokens_in"] for s in calls), sum(s["tokens_out"] for s in calls)
-    return (f"This turn: {len(calls)} model calls · {t_in + t_out:,} tokens · "
-            f"${cost_usd(sess.backend.model, t_in, t_out):.4f} · {seconds:.1f} s")
+    return (f"{_t(ui, 'this_turn')}: {len(calls)} {_t(ui, 'calls')} · {t_in + t_out:,} tokens · "
+            f"${cost_usd(sess.backend.model, t_in, t_out):.4f} · {seconds:.1f} {_t(ui, 'sec')}")
 
 
 def product_name(sess, trace, code):
@@ -437,15 +485,15 @@ def product_name(sess, trace, code):
     return (sess.source.products.get(code) or {}).get("product_name") if code else None
 
 
-def pending_text(sess):
+def pending_text(sess, ui="en"):
     ch = sess.pending_change
     parts = []
     if ch["add_allergens"]:
-        parts.append("+ " + ", ".join(LABELS.get(a, a) for a in ch["add_allergens"]))
+        parts.append("+ " + ", ".join(allergen_name(a, ui) for a in ch["add_allergens"]))
     if ch["remove_allergens"]:
-        parts.append("− " + ", ".join(LABELS.get(a, a) for a in ch["remove_allergens"]))
+        parts.append("− " + ", ".join(allergen_name(a, ui) for a in ch["remove_allergens"]))
     if ch.get("language"):
-        parts.append(f"language → {ch['language']}")
+        parts.append(f"{_t(ui, 'lang_change')} → {UI.get(ui, UI['en'])['lang_name'].get(ch['language'], ch['language'])}")
     return "; ".join(parts)
 
 
@@ -476,9 +524,10 @@ def nova_html(nova, lang):
     return f'<span class="ll-chip soft"><span class="ll-dot" style="background:{colour}"></span>NOVA {nova} · {word}</span>'
 
 
-def verdict_card(sess, final, trace):
-    """The verdict as a card: icon, headline, meaning, product, allergen chips, grades, source."""
-    lang = sess.profile.get("language", "zh")
+def verdict_card(sess, final, trace, ui=None):
+    """The verdict as a card: icon, headline, meaning, product, allergen chips, grades, source.
+    Drawn in the display language `ui` (default: the answer language)."""
+    lang = ui or sess.profile.get("language", "zh")
     v, code = final["verdict"], final.get("barcode")
     if v == "NOT_FOUND" and not code:
         return ""                               # not a product turn (profile change, additive question)
@@ -506,21 +555,22 @@ def verdict_card(sess, final, trace):
             + (f'<div class="ll-chips">{chips}</div>' if chips else "") + f'<div class="ll-src">{src}</div></div>')
 
 
-def how_title(sess, trace, seconds):
-    lang = sess.profile.get("language", "zh")
+def how_title(sess, trace, seconds, ui=None):
+    lang = ui or sess.profile.get("language", "zh")
     calls = sum(s.get("kind") == "model" for s in trace)
     tools = sum(s.get("kind") == "tool" and s.get("name") != "final_answer" for s in trace)
     return f"{_t(lang, 'how')} · {calls} {_t(lang, 'calls')} · {tools} {_t(lang, 'tools')}"
 
 
-def answer_messages(sess, final, trace, seconds):
-    """The assistant's turn: a collapsed 'how I checked' bubble, then the verdict card and the answer."""
-    how = {"role": "assistant", "content": stats_md(sess, seconds, trace) + "\n\n" + trace_md(trace),
-           "metadata": {"title": how_title(sess, trace, seconds), "status": "done", "duration": seconds}}
-    lang = sess.profile.get("language", "zh")
+def answer_messages(sess, final, trace, seconds, ui=None):
+    """The assistant's turn: a collapsed 'how I checked' bubble, then the verdict card and the answer.
+    The app's own text uses the display language `ui`; the answer text is the agent's."""
+    lang = ui or sess.profile.get("language", "zh")
+    how = {"role": "assistant", "content": stats_md(sess, seconds, trace, lang) + "\n\n" + trace_md(trace, lang),
+           "metadata": {"title": how_title(sess, trace, seconds, lang), "status": "done", "duration": seconds}}
     if final is None:
         return [how, {"role": "assistant", "content": _t(lang, "steps")}]
-    card = verdict_card(sess, final, trace)
+    card = verdict_card(sess, final, trace, lang)
     text = (card + "\n\n" if card else "") + final["answer"]
     if final.get("alternatives"):
         rows = []
@@ -532,18 +582,45 @@ def answer_messages(sess, final, trace, seconds):
         text += f"\n\n**{_t(lang, 'alts')}**\n\n<div class=\"ll-alts\">{''.join(rows)}</div>"
     msg = {"role": "assistant", "content": text}
     if sess.pending_change:
-        msg["content"] += f"\n\n**{_t(lang, 'change')}:** {pending_text(sess)}"
+        msg["content"] += f"\n\n**{_t(lang, 'change')}:** {pending_text(sess, lang)}"
         msg["options"] = [{"value": "approve", "label": _t(lang, "approve")},
                           {"value": "reject", "label": _t(lang, "reject")}]
     return [how, msg]
 
 
-def profile_bar(allergens, language):
-    """Always-visible strip: which allergens are checked and the answer language. Tap to edit."""
-    lang = language or "zh"
+def profile_bar(allergens, language, ui=None):
+    """Always-visible strip: which allergens are checked and the answer language. Tap to edit.
+    Drawn in the display language `ui` (default: the answer language)."""
+    language = language or "zh"
+    lang = ui or language
+    answers = UI.get(lang, UI["en"])["answers"].get(language, language)
     chips = "".join(f'<span class="ll-pchip">{_esc(allergen_name(a, lang))}</span>' for a in sorted(allergens or []))
     return (f'<div class="ll-pbar" role="button" aria-label="Edit profile">{_t(lang, "checking")} '
-            f'{chips or _esc(_t(lang, "none"))} · {_t(lang, "answers")}<span class="ll-pedit">{_t(lang, "edit")}</span></div>')
+            f'{chips or _esc(_t(lang, "none"))} · {answers}<span class="ll-pedit">{_t(lang, "edit")}</span></div>')
+
+
+def allergen_choices(ui):
+    return [(allergen_name(a, ui), a) for a in ALLERGENS]
+
+
+def persona_choices(ui):
+    sep = "、" if ui == "zh" else ", "
+    return [(f"{label.split(' ')[0]} · {sep.join(allergen_name(a, ui) for a in allergens)} · "
+             f"{UI.get(ui, UI['en'])['answers'][language]}", k)
+            for k, (label, allergens, language) in PERSONAS.items()]
+
+
+def apply_ui(ui, allergens, language):
+    """Display language changed (or the page loaded): relabel the app. The chat and the profile stay;
+    messages already in the chat keep the language they were drawn in."""
+    ui = ui if ui in UI else DEFAULT_UI
+    u = UI[ui]
+    return (u["profile"], gr.update(value=ui, label=u["display"]),
+            gr.update(choices=persona_choices(ui), label=u["personas"]),
+            gr.update(choices=allergen_choices(ui), label=u["allergens"]), gr.update(label=u["answer_lang"]),
+            gr.update(value=u["new"]), gr.update(label=u["developer"]), gr.update(label=u["variant"]), u["footer"],
+            profile_bar(allergens, language, ui), gr.update(placeholder=WELCOME_BY_UI[ui], examples=EXAMPLES_BY_UI[ui]),
+            gr.update(placeholder=u["placeholder"]))
 
 
 def user_message(text, paths):
@@ -551,8 +628,9 @@ def user_message(text, paths):
     return {"role": "user", "content": content if len(content) != 1 else content[0]}
 
 
-def respond(text, images, history, state, allergens=None, language="zh", variant="D"):
-    """Run one turn. Returns (history, state). Also used by tests."""
+def respond(text, images, history, state, allergens=None, language="zh", variant="D", ui=None):
+    """Run one turn. Returns (history, state). Also used by tests. `ui` is the display language
+    (default: the answer language)."""
     if state is None:
         state = new_state(allergens, language, variant)
     sess = state["session"]
@@ -560,6 +638,7 @@ def respond(text, images, history, state, allergens=None, language="zh", variant
     text = (text or "").strip()
     history = list(history or []) + [user_message(text, paths)]
     lang = sess.profile.get("language", language)
+    disp = ui or lang
     m, model = sess.meter, sess.backend.model
 
     def log(final, trace, seconds, d_in=0, d_out=0, blocked=None):
@@ -571,18 +650,18 @@ def respond(text, images, history, state, allergens=None, language="zh", variant
     blocked = LIMITS.check(text, len(paths), state.get("turns", 0))
     if blocked:                       # refused before any model call
         log(None, [], 0.0, blocked=blocked)
-        return history + [{"role": "assistant", "content": _t(lang, blocked)}], state
+        return history + [{"role": "assistant", "content": _t(disp, blocked)}], state
     t_in, t_out, t0 = m.tokens_in, m.tokens_out, time.time()
     try:
         final, trace = sess.ask(text or _t(lang, "ask"), images=paths)
     except Exception as e:  # network / key problems: show them in the chat instead of crashing
         log(None, [], time.time() - t0, blocked=f"exception {type(e).__name__}")
-        return history + [{"role": "assistant", "content": f"**{_t(language, 'error')}:** {e}"}], state
+        return history + [{"role": "assistant", "content": f"**{_t(disp, 'error')}:** {e}"}], state
     seconds, d_in, d_out = time.time() - t0, m.tokens_in - t_in, m.tokens_out - t_out
     LIMITS.add(d_in + d_out)
     trace_id = log(final, trace, seconds, d_in, d_out)
     state["turns"] = state.get("turns", 0) + 1
-    history = history + answer_messages(sess, final, trace, seconds)
+    history = history + answer_messages(sess, final, trace, seconds, disp)
     ids = state.setdefault("trace_ids", {})
     ids[len(history) - 1] = ids[len(history) - 2] = trace_id     # the answer and its "how I checked" bubble
     return history, state
@@ -604,7 +683,7 @@ def _thinking(lang):
                                                               "status": "pending"}}
 
 
-def chat(box, history, state, allergens, language, variant):
+def chat(box, history, state, allergens, language, variant, ui=None):
     """Message box submit: show the user's message at once, then the answer."""
     box = box or {}
     text, files = (box.get("text") or "").strip(), box.get("files") or []
@@ -612,17 +691,18 @@ def chat(box, history, state, allergens, language, variant):
         yield history, gr.update(), state
         return
     paths = [f if isinstance(f, str) else f.get("path") for f in files]
-    yield history + [user_message(text, paths), _thinking(language)], gr.update(value=None, interactive=False), state
-    history, state = respond(text, paths, history, state, allergens, language, variant)
+    yield (history + [user_message(text, paths), _thinking(ui or language)], gr.update(value=None, interactive=False),
+           state)
+    history, state = respond(text, paths, history, state, allergens, language, variant, ui)
     yield history, gr.update(value=None, interactive=True), state
 
 
-def ask_example(evt: gr.SelectData, history, state, allergens, language, variant):
+def ask_example(evt: gr.SelectData, history, state, allergens, language, variant, ui=None):
     files = [f if isinstance(f, str) else f.get("path") for f in (evt.value.get("files") or [])]
-    yield from chat({"text": evt.value.get("text", ""), "files": files}, history, state, allergens, language, variant)
+    yield from chat({"text": evt.value.get("text", ""), "files": files}, history, state, allergens, language, variant, ui)
 
 
-def choose_option(evt: gr.SelectData, history, state):
+def choose_option(evt: gr.SelectData, history, state, ui=None):
     """Approve / Reject buttons under a profile-change request."""
     history = [dict(m) for m in history]
     for m in reversed(history):       # the buttons are used once
@@ -634,29 +714,29 @@ def choose_option(evt: gr.SelectData, history, state):
     sess = state["session"]
     if evt.value == "approve":
         sess.approve_pending()
-        reply = _t(state, "approved")
+        reply = _t(ui or state, "approved")
     else:
         sess.reject_pending()
-        reply = _t(state, "rejected")
+        reply = _t(ui or state, "rejected")
     p = sess.profile
     history.append({"role": "assistant", "content": reply})
     return (history, state, gr.update(value=p["allergens"]), gr.update(value=p["language"]),
-            profile_bar(p["allergens"], p["language"]))
+            profile_bar(p["allergens"], p["language"], ui))
 
 
-def pick_persona(key):
+def pick_persona(key, ui=None):
     """Demo personas: one tap sets the allergens and language and starts a new chat."""
     _, allergens, language = PERSONAS[key]
-    return (gr.update(value=allergens), gr.update(value=language), profile_bar(allergens, language), None, [])
+    return (gr.update(value=allergens), gr.update(value=language), profile_bar(allergens, language, ui), None, [])
 
 
-def ask_scanned(code, history, state, allergens, language, variant):
+def ask_scanned(code, history, state, allergens, language, variant, ui=None):
     """A barcode from the in-browser scanner: ask about it like a typed question."""
     code = off.normalize_barcode(str(code or ""))
     if not code:
         yield history, gr.update(), state
         return
-    yield from chat({"text": f"{code} {_t(language, 'ask')}"}, history, state, allergens, language, variant)
+    yield from chat({"text": f"{code} {_t(language, 'ask')}"}, history, state, allergens, language, variant, ui)
 
 
 def reset():
@@ -668,23 +748,23 @@ def build(client=None):
     CLIENT = client
     with gr.Blocks(title="LabelLens", fill_height=True) as demo:
         state = gr.State(None)
+        u = UI[DEFAULT_UI]
         with gr.Sidebar(label="Profile", open=False, width=300):
-            gr.Markdown("### 我的档案 · My profile\n<sub>Private: only this conversation uses it.</sub>")
-            persona = gr.Radio([(label, k) for k, (label, _, _) in PERSONAS.items()], value=None,
-                               label="演示用户 Demo personas")
-            allergens = gr.CheckboxGroup(CHOICES, value=["en:peanuts", "en:milk"], label="过敏原 Allergens")
-            language = gr.Radio([("中文", "zh"), ("English", "en")], value="zh", label="回答语言 Answer language")
-            new = gr.Button("＋ 新对话 New chat", variant="secondary")
-            with gr.Accordion("Developer", open=False):
+            heading = gr.Markdown(u["profile"])
+            ui = gr.Radio(UI_LANGS, value=DEFAULT_UI, label=u["display"], elem_id="ui-lang")
+            persona = gr.Radio(persona_choices(DEFAULT_UI), value=None, label=u["personas"])
+            allergens = gr.CheckboxGroup(allergen_choices(DEFAULT_UI), value=["en:peanuts", "en:milk"],
+                                         label=u["allergens"])
+            language = gr.Radio([("中文", "zh"), ("English", "en")], value="zh", label=u["answer_lang"])
+            new = gr.Button(u["new"], variant="secondary")
+            with gr.Accordion(u["developer"], open=False) as dev:
                 variant = gr.Dropdown([("D: plan + verifier", "D"), ("B: ReAct + verifier", "B"),
                                        ("C: plan, no verifier", "C"), ("A: ReAct, no verifier", "A")],
-                                      value="D", label="Agent variant")
-            gr.Markdown("<sub>Changing the profile starts a new chat. Data: Open Food Facts (ODbL). "
-                        "Chats (with this profile, no account or IP) are logged to evaluate the agent; "
-                        "👍 / 👎 under an answer helps. 对话会匿名记录用于评测。</sub>")
+                                      value="D", label=u["variant"])
+            footer = gr.Markdown(u["footer"])
 
         top = gr.HTML("", html_template=TOP_BAR, js_on_load=TOP_JS, elem_id="top", container=False, padding=False)
-        bar = gr.HTML(profile_bar(["en:peanuts", "en:milk"], "zh"), js_on_load=BAR_JS, elem_id="profilebar",
+        bar = gr.HTML(profile_bar(["en:peanuts", "en:milk"], "zh", DEFAULT_UI), js_on_load=BAR_JS, elem_id="profilebar",
                       container=False, padding=False)
         chatbot = gr.Chatbot(elem_id="chat", show_label=False, placeholder=WELCOME, examples=EXAMPLES,
                              scale=1, layout="bubble", feedback_options=("Like", "Dislike"), buttons=["copy"],
@@ -694,20 +774,25 @@ def build(client=None):
                            container=False, padding=False, min_width=40, scale=0)
             box = gr.MultimodalTextbox(elem_id="composer", show_label=False, file_types=["image"],
                                        file_count="multiple", sources=["upload"], scale=1, container=False,
-                                       placeholder="问点什么… Ask anything")
+                                       placeholder=u["placeholder"])
 
         profile = [allergens, language, variant]
-        box.submit(chat, [box, chatbot, state, *profile], [chatbot, box, state], show_progress="hidden")
-        chatbot.example_select(ask_example, [chatbot, state, *profile], [chatbot, box, state],
+        box.submit(chat, [box, chatbot, state, *profile, ui], [chatbot, box, state], show_progress="hidden")
+        chatbot.example_select(ask_example, [chatbot, state, *profile, ui], [chatbot, box, state],
                                show_progress="hidden")
-        chatbot.option_select(choose_option, [chatbot, state], [chatbot, state, allergens, language, bar])
+        chatbot.option_select(choose_option, [chatbot, state, ui], [chatbot, state, allergens, language, bar])
         chatbot.like(on_feedback, [state], None)
-        scan.submit(ask_scanned, [scan, chatbot, state, *profile], [chatbot, box, state], show_progress="hidden")
+        scan.submit(ask_scanned, [scan, chatbot, state, *profile, ui], [chatbot, box, state], show_progress="hidden")
         for comp in profile:              # .input: user edits only, not the updates from approvals
             comp.input(reset, None, [state, chatbot])
         for comp in (allergens, language):
-            comp.input(profile_bar, [allergens, language], bar)
-        persona.input(pick_persona, persona, [allergens, language, bar, state, chatbot])
+            comp.input(profile_bar, [allergens, language, ui], bar)
+        persona.input(pick_persona, [persona, ui], [allergens, language, bar, state, chatbot])
+        # display language: relabels the app without touching the chat; remembered in this browser,
+        # and on first visit it follows the browser's language
+        relabel = [heading, ui, persona, allergens, language, new, dev, variant, footer, bar, chatbot, box]
+        ui.input(apply_ui, [ui, allergens, language], relabel, js=UI_SAVE_JS, show_progress="hidden")
+        demo.load(apply_ui, [ui, allergens, language], relabel, js=UI_LOAD_JS, show_progress="hidden")
         new.click(reset, None, [state, chatbot])
         top.click(reset, None, [state, chatbot])
         chatbot.clear(reset, None, [state, chatbot])
