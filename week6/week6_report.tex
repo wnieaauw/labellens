@@ -1,0 +1,161 @@
+% !TEX program = pdflatex
+% Week 6 take-home: an eval harness for LabelLens. Build: latexmk -pdf week6_report.tex
+% Figures: python make_figures.py (fig_groups.pdf, fig_runs.pdf); latexmk -pdf harness.tex (harness.pdf)
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{listings}
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\captionsetup[table]{position=bottom}
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+\newcommand{\tagf}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\passk}[1]{$\mathrm{pass}^{#1}$}
+\newcommand{\passat}[1]{$\mathrm{pass}@#1$}
+\newcommand{\V}[1]{\textsc{#1}}
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, columns=fullflexible, frame=none,
+        xleftmargin=0pt, aboveskip=3pt, belowskip=3pt}
+
+\begin{document}
+
+\title{LabelLens Week 6: An Evaluation Harness\\for Our Project Agent}
+
+\author{Weihao Nie}
+\affiliation{\institution{NetID: wnieaa}\country{}}
+\email{wnieaa@uw.edu}
+\author{Xuebin Zhang}
+\affiliation{\institution{NetID: xuebiz}\country{}}
+\email{xuebiz@uw.edu}
+
+\begin{abstract}
+LabelLens answers food-label questions for people with allergies: it looks a product up in Open Food Facts (OFF), checks it against the user's allergen profile, and answers in English or Chinese. We wrote 50 tasks with known answers or rubrics, and one script runs the agent (3 times) and a non-agentic baseline script (once) on all of them. The agent passes 94.7\% of runs against 62.0\% for the baseline, with $\mathrm{pass}@3$ = 98.0\% and $\mathrm{pass}^3$ = 92.0\%. Its one task that fails on every run, t44, came from an ambiguous answer schema; we trace it to the step that went wrong, fix it, and rerun.
+\end{abstract}
+
+\maketitle
+\pagestyle{plain}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{harness.pdf}
+\caption{The harness. One script reads the 50 tasks and the frozen OFF snapshot, runs the agent three times and the baseline once on every task, grades every turn, and writes the results, the trace of every failed run, and all runs with their traces.}
+\label{fig:harness}
+\end{figure*}
+
+\section{What We Evaluate}
+The \textbf{agent} is the Week 6 version of LabelLens: a ReAct loop \citep{react} on GPT-6 Luna with the typed tools \tagf{get\_profile}, \tagf{lookup\_product}, and \tagf{search\_alternatives}. Every turn ends in a schema-checked \tagf{final\_answer} (verdict, matched allergens, Nutri-Score, NOVA group, alternatives, answer text). A rule-based \textbf{verifier} recomputes the verdict and grades from the OFF records looked up in the session; on a mismatch it sends the problem back, up to twice, and then overrides the structured fields. A turn has at most 8 model calls, and the conversation carries over, so follow-ups work. The \textbf{baseline} is a script with no model: it extracts the barcode with a regex (UPC-A becomes EAN-13), looks it up, applies the allergen tag rule, and fills an English template. Both read the same snapshot of 40 OFF products, frozen on 2026-11-10, so the expected answers cannot drift.
+
+\section{Harness and Tasks}
+Figure~\ref{fig:harness} shows the harness: \tagf{run\_hw6.sh} runs the offline tests, asks for the API key, and calls \tagf{eval.py}. Table~\ref{tab:tasks} lists the 50 tasks: they include 5 edge cases (no allergen data, no Nutri-Score, a record in Greek) and 5 unanswerable tasks (4 barcodes not in OFF and one product named without a barcode). The 59 turns expect 27 \V{contains}, 15 \V{may\_contain}, 9 \V{not\_listed}, 3 \V{unknown}, and 5 \V{not\_found} verdicts, and 16 expect a Chinese answer. Each task stores the profile and, per turn, the message and the expected answer, computed from the snapshot by the tag rule:
+\begin{lstlisting}
+{"id": "t21", "type": "verdict", "group": "traces",
+ "profile": {"name": "Jo", "allergens": ["en:peanuts"], "language": "en"},
+ "turns": [{"user": "Nature Valley Oats 'N Honey bar 0016000264694 - OK for me?",
+   "expect": {"barcode": "0016000264694", "verdict": "MAY_CONTAIN",
+     "allergens": ["en:peanuts"], "matched": ["en:peanuts"], "nutriscore": "d",
+     "nova": 4, "lang": "en", "alternatives": false}}]}
+\end{lstlisting}
+Three tool tasks add the expected first call, and 10 rubric and unanswerable tasks add rubric items. A turn passes when the verdict, barcode, Nutri-Score, and NOVA group match the snapshot, each matched allergen is named in the answer, a \V{may\_contain} answer says ``may contain'' or traces, the answer is in the expected language, every alternative is in the same category with an equal or better grade and none of the allergens, and the product was looked up. An LLM judge (GPT-6 Luna) grades the rubric items, and a task passes only if every turn passes. \passat{3} is the share of tasks that pass at least once in three runs, and \passk{3} the share that pass all three \citep{taubench}.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+Group & $n$ & What it tests & Agent & Script \\
+\midrule
+Ordinary & 20 & U.S.\ products; 3 typed-barcode tasks & 98\% & 70\% \\
+Traces only & 10 & allergen only in \tagf{traces\_tags} & 93\% & 60\% \\
+Edge & 5 & no allergen data, no Nutri-Score & 100\% & 100\% \\
+Unanswerable & 5 & product not in OFF, no barcode & 100\% & 80\% \\
+Multi-turn & 10 & follow-ups, Chinese, alternatives & 83\% & 20\% \\
+\bottomrule
+\end{tabular}
+\caption{The 50 tasks by group, with the pass rate of each system (agent: 150 runs, script: 50).}
+\label{tab:tasks}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Agent & Baseline script \\
+\midrule
+Accuracy (pass rate over all runs) & \textbf{94.7\%} & 62.0\% \\
+\passat{3} \;/\; \passk{3} & \textbf{98.0\% / 92.0\%} & 62.0\% / 62.0\%$^\dagger$ \\
+Average turns (model calls) per task & 3.47 & 0 \\
+Average latency per task (s) & 6.74 & 0.00 \\
+p95 latency per task (s) & 14.33 & 0.00 \\
+Average tokens per task (in + out) & 4,865 & 0 \\
+\midrule
+Tool calls per task & 3.50 & 1.04 \\
+Tool error rate & 1.3\% & 0\% \\
+Verifier rejections per task & 0.05 & -- \\
+Cost per task (GPT-6 Luna prices) & \$0.0006 & \$0 \\
+\bottomrule
+\end{tabular}
+\caption{Agent and baseline on the 50 tasks (run of 2026-11-10; agent 150 runs, baseline 50). Latency is wall time per task with 6 tasks in parallel. $^\dagger$The script is deterministic and runs once.}
+\label{tab:results}
+\end{table}
+
+\section{Results}
+Table~\ref{tab:results} gives the side-by-side results. The agent beats the baseline by 32.7 points; one standard error on 50 tasks is about 7 points. Figure~\ref{fig:groups} shows where: the script handles ordinary lookups and missing data, but it fails every Chinese answer (its template is English), every follow-up without a barcode, every alternative, allergens added in the message, and the three rubric tasks it can answer. The agent pays for this with 3.47 model calls, 4,865 tokens, and 6.7\,s per task on average (14.3\,s at p95). All 7 of its tool errors are the same slip on Chinese messages: it wrote a 13-digit EAN with an extra leading zero (t19, t22, t41), and the tool's error message made it retry correctly every time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_groups.pdf}
+\caption{Pass rate by task group. The agent's gains are largest on multi-turn sessions and on allergens that appear only as traces.}
+\label{fig:groups}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_runs.pdf}
+\caption{Every agent run on the 50 tasks (three rows per task block). 46 tasks pass all three runs, three flip, and t44 fails all three, so $\mathrm{pass}@3$ = 49/50 and $\mathrm{pass}^3$ = 46/50.}
+\label{fig:runs}
+\end{figure}
+
+\textbf{Tasks that flip} (Figure~\ref{fig:runs}): \textbf{t20} \xmark\cmark\cmark: in run 1 the judge correctly failed ``OFF lists no trace allergens'', since a null \tagf{traces\_tags} means no data, not no traces. \textbf{t30} \xmark\xmark\cmark: the agent warned correctly but twice did not explain ``contains'' versus ``may contain'', which the rubric asks for. \textbf{t41} \cmark\xmark\xmark: an alternatives turn that fails the same way as t44. \textbf{t44} fails on every run.
+
+\section{Failure Trace: t44}
+Kim (eggs, milk) asks about Cheetos Crunchy (0028400040112; \V{contains} milk, Nutri-Score E), then: ``Find me a snack in the same category without my allergens and with the same or a better Nutri-Score.'' Turn 2 of run 1, from \tagf{failure\_traces.md}:
+\begin{lstlisting}
+search_alternatives(0028400040112, [eggs, milk])
+   -> Lay's Classic Potato Chips 0028400090858, Nutri-Score d   (correct)
+lookup_product(0028400090858)                                    (fine)
+final_answer(barcode=0028400090858, verdict=NOT_LISTED, nutriscore=d,
+             alternatives=[0028400090858], answer="Lay's Classic ...")
+   -> VERIFIER REJECTED: alternatives ['0028400090858'] are not valid;
+      use only search_alternatives results
+final_answer(the same, but alternatives=[])                      accepted
+\end{lstlisting}
+\textbf{Which step went wrong, and why.} The search and both lookups were right, and the text the user saw named the one valid alternative with the right grades; the step that went wrong was the last one, filling \tagf{final\_answer}. The model put the \emph{alternative's} barcode in the \tagf{barcode} field, so the structured answer described Lay's instead of the Cheetos the user asked about (verdict \V{not\_listed} instead of \V{contains}, Nutri-Score D instead of E) and listed Lay's as an alternative to itself. The cause was our schema: \tagf{barcode} was described as ``the barcode the answer is about'', which in an alternatives turn the model read as the alternative. The verifier then made it worse. It checked Lay's against itself, called the alternative invalid, and its message (``use only search\_alternatives results'') was wrong for this case, since the code \emph{was} a search result. Unable to see what to fix, the model deleted the alternatives, and the verifier accepted an answer that had dropped the recommendation. The end-state checks on the structured answer caught what the text hid.
+
+\textbf{Fix and rerun.} The \tagf{barcode} description and the prompt now say that the barcode, verdict, and grades stay those of the original product and replacements go only in \tagf{alternatives}; the verifier now names the problem (``barcode listed as its own alternative''); and a regression test covers the case. Two smaller prompt rules come from the other traces: never change a 13-digit code, and a null \tagf{traces\_tags} means no data. Table~\ref{tab:fix} reruns the six tasks that failed or had tool errors, three times each: 10 of 18 runs passed before the fix and 15 of 18 after, and tool errors and verifier rejections fell from 7 to 0. t30 still fails: the warning is right, but the agent does not explain the two label terms, which needs a prompt rule of its own.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Task & Before & After & What changed \\
+\midrule
+t44 alternatives & \xmark\xmark\xmark & \cmark\cmark\cmark & barcode = Cheetos, Lay's as alternative \\
+t41 alternatives & \cmark\xmark\xmark & \cmark\cmark\cmark & same fix \\
+t20 null traces & \xmark\cmark\cmark & \cmark\cmark\cmark & says trace data is unavailable \\
+t19, t22 & \cmark\cmark\cmark & \cmark\cmark\cmark & no 14-digit slip, no tool errors \\
+t30 label terms & \xmark\xmark\cmark & \xmark\xmark\xmark & still does not explain the terms \\
+\bottomrule
+\end{tabular}
+\caption{Rerun after the fix (results/after\_fix/, 3 runs per task).}
+\label{tab:fix}
+\end{table}
+
+\section{Submission}
+\tagf{tasks.jsonl} (the 50 tasks; \tagf{make\_tasks.py} regenerates them from the snapshot), \tagf{eval.py} and \tagf{run\_hw6.sh} (the harness), \tagf{labellens.py} (agent and baseline), \tagf{data/off\_snapshot.json}, \tagf{tests/} (offline tests with a scripted fake model), and \tagf{results/} (\tagf{results.md}, \tagf{failure\_traces.md}, \tagf{runs.jsonl}, and \tagf{after\_fix/}). \texttt{./run\_hw6.sh} reproduces the run.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{week6}
+
+\end{document}

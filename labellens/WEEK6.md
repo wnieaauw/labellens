@@ -1,6 +1,8 @@
 # Week 6 take-home: an eval harness for LabelLens
 
-Team: Weihao Nie (wnieaa@uw.edu) · Xuebin Zhang (xuebiz@uw.edu)
+Team: Weihao Nie (NetID wnieaa, wnieaa@uw.edu) · Xuebin Zhang (NetID xuebiz, xuebiz@uw.edu)
+
+Write-up with figures: `week6_report.pdf`.
 
 Project: **LabelLens**, a verifier-grounded bilingual agent for food labels (see our proposal).
 This harness is the one we will grow to 200+ tasks for Nov 24.
@@ -58,7 +60,7 @@ Task mix:
 | multi | 10 | Follow-ups ("用中文再说一遍", "What about …?", "its Nutri-Score?"), alternatives, allergens added for a family member |
 
 Six profiles: Mei (peanuts, milk; zh), Alex (gluten), Sam (soy), Lin (tree nuts, sesame; zh),
-Jo (peanuts), Kim (eggs, milk). Expected verdicts over all 63 turns: 27 CONTAINS, 15 MAY_CONTAIN,
+Jo (peanuts), Kim (eggs, milk). Expected verdicts over all 59 turns: 27 CONTAINS, 15 MAY_CONTAIN,
 9 NOT_LISTED, 3 UNKNOWN, 5 NOT_FOUND. Traps include Nutella for a peanut allergy (tree nuts,
 not peanuts → NOT_LISTED) and a product with no allergen list but a soy trace (→ MAY_CONTAIN).
 
@@ -94,7 +96,7 @@ per task (150 runs), baseline once (deterministic). Latency is wall time per tas
 
 | Metric | Agent (ReAct + verifier) | Baseline (script) |
 |---|---|---|
-| Accuracy (pass^1) | **95%** | 62% |
+| Accuracy (pass^1) | **94.7%** | 62.0% |
 | pass@3 · pass^3 | **98% · 92%** | 62% · 62% (deterministic) |
 | Avg turns (model calls) per task | 3.47 | 0 |
 | Avg tool calls per task · tool error rate | 3.50 · 1.3% | 1.04 · 0% |
@@ -110,15 +112,15 @@ per task (150 runs), baseline once (deterministic). Latency is wall time per tas
 | missing | 5 | 100% | 80% |
 | multi | 10 | 83% | 20% |
 
-The agent beats the baseline by 33 points; one standard error on 50 tasks is 7 points. The
+The agent beats the baseline by 32.7 points; one standard error on 50 tasks is 7 points. The
 baseline fails every Chinese answer (English template), every follow-up without a barcode,
 alternatives, allergens added in the message, and the rubric tasks t19, t20 and t30. At 4,865
-tokens per task the agent costs $0.0007 per task at GPT-6 Luna list prices.
+tokens per task the agent costs $0.0006 per task at GPT-6 Luna list prices.
 
 **Tasks that flip** (pass/fail by run): `t20` ✗✓✓ and `t30` ✗✗✓ (judge items), `t41` ✓✗✗
 (alternatives). **Always fails:** `t44` (alternatives). These numbers are from the code before the fix below.
 
-**Other things the traces show.** All 4 tool errors are the same slip: on Chinese messages
+**Other things the traces show.** All 7 tool errors are the same slip: on Chinese messages
 (t19, t22, t41) the model wrote a 13-digit EAN as 14 digits (`00016000264694`); the tool's error
 message made it retry correctly every time. In t20 run 1 the judge was right to fail
 "OFF lists no trace allergens for either product": `traces_tags` is null there, which means
@@ -172,7 +174,7 @@ fails the same way in runs 2 and 3. The structured end-state check caught these 
 | `t19`, `t22` 14-digit slip | ✓✓✓ (with tool errors) | ✓✓✓ | tool errors 4 → 0 |
 | `t30` explain "may contain" | ✗✗✓ | ✗✗✗ | still fails |
 
-Agent on these 6: 13/18 → 15/18 runs pass; tool errors 4 → 0; verifier rejections 4 → 0.
+Agent on these 6: 10/18 → 15/18 runs pass; tool errors 7 → 0; verifier rejections 7 → 0.
 `t30` fails because the agent gives the correct warning ("may contain milk; traces are a risk
 for you") but does not explain what "contains" and "may contain" mean. Next fix: a prompt rule
 to explain a label term when the user asks about the label.

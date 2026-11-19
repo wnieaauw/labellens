@@ -1,0 +1,96 @@
+% Week 6 eval harness for LabelLens. Build: latexmk -pdf harness.tex
+\documentclass[tikz,border=1mm]{standalone}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{edge}{HTML}{8A8984}
+\definecolor{blue}{HTML}{2A78D6}
+\definecolor{orange}{HTML}{EB6834}
+\definecolor{panelA}{HTML}{EEF4FC}
+\definecolor{panelB}{HTML}{FDF1EB}
+\definecolor{panelG}{HTML}{F4F4F2}
+\definecolor{verif}{HTML}{2E7D4F}
+
+\tikzset{
+  box/.style={draw=edge, rounded corners=2pt, fill=white, align=center, inner sep=2.5pt,
+              font=\scriptsize, text=ink, line width=0.5pt,
+              execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\linespread{0.95}\selectfont}},
+  arr/.style={-{Stealth[length=4pt]}, line width=0.6pt, draw=ink2},
+  panel/.style={rounded corners=4pt, inner sep=4pt, line width=0.6pt},
+  title/.style={font=\scriptsize\bfseries, text=ink, anchor=south west, inner sep=1pt},
+}
+\newcommand{\s}[1]{{\tiny\color{ink2}#1}}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ---------------- inputs
+\node[box, text width=31mm] (tasks) at (0,0) {\textbf{tasks.jsonl}\enspace\s{50 tasks, 59 turns}\\
+  \s{20 ordinary $\cdot$ 10 allergen only in traces}\\\s{5 edge $\cdot$ 5 unanswerable $\cdot$ 10 multi-turn}};
+\node[box, text width=31mm, below=4mm of tasks] (snap) {\textbf{off\_snapshot.json}\\
+  \s{40 OFF products, frozen 2026-11-10;}\\\s{the source of every expected answer}};
+\begin{scope}[on background layer]
+\node[panel, fill=panelG, draw=edge!60, fit=(tasks)(snap)] (inP) {};
+\end{scope}
+\node[title] at (inP.north west) {Inputs};
+
+% ---------------- one script
+\node[box, text width=27mm, right=7mm of inP.east, anchor=west] (script) {\textbf{run\_hw6.sh $\to$ eval.py}\\\s{one script; 6 tasks in parallel}};
+
+% ---------------- agent
+\node[box, text width=21mm, anchor=north west] (model) at ($(script.east)+(8mm,13mm)$) {\textbf{GPT-6 Luna}\\\s{ReAct: calls one tool,}\\\s{sees its result, repeats}};
+\node[box, text width=25mm, right=5mm of model] (tools) {\textbf{Typed tools}\\\s{get\_profile $\cdot$ lookup\_product}\\\s{search\_alternatives}};
+\node[box, text width=21mm, below=4mm of model] (final) {\textbf{final\_answer}\\\s{verdict, allergens,}\\\s{grades, answer text}};
+\node[box, text width=25mm, right=5mm of final, draw=verif, line width=0.7pt] (ver) {\textbf{Verifier} (code)\\\s{recomputes the verdict and}\\\s{grades from the OFF records}};
+\draw[arr] ([yshift=2pt]model.east) -- ([yshift=2pt]tools.west);
+\draw[arr] ([yshift=-2pt]tools.west) -- ([yshift=-2pt]model.east);
+\draw[arr] (model) -- (final);
+\draw[arr] (final) -- (ver);
+\draw[arr, draw=verif] (ver.south) -- ++(0,-2.2mm) -| ($(final.west)+(-2.5mm,0)$) |- (model.west);
+\node[font=\tiny, text=verif, anchor=north, inner sep=1pt] (fb) at ($(final.south)!0.5!(ver.south)+(0,-2.6mm)$) {mismatch: reject with the reason ($\le$2), then override};
+\begin{scope}[on background layer]
+\node[panel, fill=panelA, draw=blue!60, fit=(model)(tools)(final)(ver)(fb), inner xsep=6pt] (agentP) {};
+\end{scope}
+\node[title] at (agentP.north west) {Agent\enspace\normalfont\color{ink2}3 runs per task};
+
+% ---------------- baseline
+\node[box, text width=48mm, anchor=north west] (base) at ($(agentP.south west)+(4pt,-8mm)$)
+  {\s{regex the barcode (UPC-A $\to$ EAN-13) $\to$ look it up $\to$}\\\s{tag rule on the profile allergens $\to$ English template}};
+\begin{scope}[on background layer]
+\node[panel, fill=panelB, draw=orange!70, fit=(base)] (baseP) {};
+\end{scope}
+\node[title] at (baseP.north west) {Baseline script\enspace\normalfont\color{ink2}no model, 1 run};
+
+\draw[arr] (tasks.east) -- (tasks.east -| inP.east) -- ++(2mm,0) |- ([yshift=1.5mm]script.west);
+\draw[arr] (snap.east) -- (snap.east -| inP.east) -- ++(2mm,0) |- ([yshift=-1.5mm]script.west);
+\draw[arr] (script.east) -- ++(3mm,0) |- (agentP.west);
+\draw[arr] (script.east) -- ++(3mm,0) |- (baseP.west);
+
+% ---------------- graders
+\node[box, text width=33mm, anchor=north west] (code) at ($(agentP.north east)+(9mm,-4mm)$) {\textbf{Code checks, every turn}\\
+  \s{verdict, barcode, Nutri-Score, NOVA}\\\s{= snapshot; matched allergen named;}\\\s{``may contain'' wording; language;}\\\s{alternatives valid; product looked up}};
+\node[box, text width=33mm, below=2.5mm of code] (step) {\textbf{Step check}\enspace\s{3 tool tasks}\\\s{first lookup\_product argument}};
+\node[box, text width=33mm, below=2.5mm of step] (judge) {\textbf{LLM judge}\enspace\s{10 rubric tasks}\\\s{correct, grounded, complete,}\\\s{in policy + the task's own items}};
+\begin{scope}[on background layer]
+\node[panel, fill=panelG, draw=edge!60, fit=(code)(step)(judge)] (gP) {};
+\end{scope}
+\node[title] at (gP.north west) {Graders};
+\draw[arr] (agentP.east) -- (agentP.east -| gP.west);
+\draw[arr] (baseP.east) -- (baseP.east -| gP.west);
+
+% ---------------- outputs
+\node[box, text width=27mm, anchor=north west] (res) at ($(gP.north east)+(7mm,-4mm)$) {\textbf{results.md}\\
+  \s{accuracy, turns, latency avg/p95,}\\\s{tokens, by group; pass@3,}\\\s{pass\textasciicircum3, tasks that flip}};
+\node[box, text width=27mm, below=2.5mm of res] (ft) {\textbf{failure\_traces.md}\\\s{every step of every failed run}};
+\node[box, text width=27mm, below=2.5mm of ft] (rj) {\textbf{runs.jsonl}\\\s{all 200 runs with their traces}};
+\begin{scope}[on background layer]
+\node[panel, fill=panelG, draw=edge!60, fit=(res)(ft)(rj)] (oP) {};
+\end{scope}
+\node[title] at (oP.north west) {Outputs};
+\draw[arr] (gP.east) -- (gP.east -| oP.west);
+
+\end{tikzpicture}
+\end{document}
