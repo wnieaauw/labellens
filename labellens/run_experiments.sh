@@ -4,17 +4,17 @@
 #   -> pick the best of A-D -> E (effort low/high) -> F (Qwen3.5-9B, if TOGETHER_API_KEY is set)
 #   -> N (LLM-only, no tools) -> real-photo benchmark -> comparison table -> judge-label sample.
 #
-#   ./run_experiments.sh                       # everything, RUNS=5, 10% sample, into results/run2
-#   FRAC=1 ./run_experiments.sh                # every task and case instead of the 10% sample
+#   ./run_experiments.sh                       # everything, RUNS=5, into results/run2
+#   FRAC=0.1 ./run_experiments.sh              # a stratified 10% of each dataset, for a quick pass
 #   OUT=results/run3 ./run_experiments.sh      # another folder (it must not exist yet)
 #   RUNS=1 OUT=results/smoke ./run_experiments.sh   # quick pass
 #   BEST=D ./run_experiments.sh                # start E and F from D instead of the automatic pick
 #   STEPS="A B C D" ./run_experiments.sh       # only these variants (benchmark + safety)
 #
-# FRAC (default 0.1): every eval runs on a stratified FRAC of each dataset, the same ids for every
-# variant (eval.sample_fraction): 20 of the 200 benchmark tasks, 8 of the 77 safety cases, 6 of the
-# 55 real photos. These sampled results are the final results.
-# Cost at GPT-6 Luna list prices, RUNS=5: about $7 x FRAC for the agent runs (about $0.70 at 0.1), plus the judge.
+# FRAC (default 1, all data): below 1, every eval runs on a stratified FRAC of each dataset, the same
+# ids for every variant (eval.sample_fraction); FRAC=0.1 is 20 tasks, 8 safety cases, 6 real photos.
+# Cost at GPT-6 Luna list prices, RUNS=5, all data: 9037 runs, about $7 for the agent plus the judge,
+# roughly 3.5 hours (measured at FRAC=0.1: 912 runs, $0.64, 20 min).
 # Asks for the OpenAI key (hidden, not saved). F needs TOGETHER_API_KEY (QWEN_MODEL overrides the id).
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -29,7 +29,7 @@ RUNS="${RUNS:-5}"
 OUT="${OUT:-results/run2}"
 STEPS="${STEPS:-A B C D}"
 BEST="${BEST:-auto}"
-FRAC="${FRAC:-0.1}"
+FRAC="${FRAC:-1}"
 
 if [[ -d "$OUT" && -n "$(ls -A "$OUT" 2>/dev/null)" ]]; then
   echo "$OUT 已存在且不为空。为了不把不同代码版本的结果混在一起，请换一个 OUT（例如 OUT=results/run3）。" >&2
