@@ -1,6 +1,7 @@
 % !TEX program = pdflatex
 % !BIB program = bibtex
 % LabelLens final report. Build: latexmk -pdf labellens_report.tex
+% Sections follow the EE P 500 D final report guidelines (1-7).
 \documentclass[sigconf,nonacm]{acmart}
 
 \usepackage{pifont}
@@ -31,6 +32,7 @@
 \authornote{Equal contribution, listed in alphabetical order.}
 \email{wnieaa@uw.edu}
 \affiliation{%
+  \position{NetID: wnieaa}
   \department{Department of Electrical \& Computer Engineering}
   \institution{University of Washington}
   \country{}}
@@ -39,12 +41,13 @@
 \authornotemark[1]
 \email{xuebiz@uw.edu}
 \affiliation{%
+  \position{NetID: xuebiz}
   \department{Department of Electrical \& Computer Engineering}
   \institution{University of Washington}
   \country{}}
 
 \begin{abstract}
-Chat assistants answer food-label questions from memory, which can be out of date and cannot be checked, and a wrong allergen answer can send a person with a food allergy to the emergency room. LabelLens is an agent that resolves a typed barcode, a barcode photo, or a label photo to an Open Food Facts (OFF) record, checks it against the user's allergen profile, answers in English or Chinese, explains additives, and suggests alternatives. A plan-and-replan controller on GPT-6 Luna calls seven typed tools, and a deterministic verifier recomputes every allergen verdict and grade from the records the session looked up. On a 200-task benchmark run three times, LabelLens reaches 98.8\% \passk{1} and 97.5\% \passk{3}, against 43.0\% for a scripted pipeline and 14.3\% for the same model without tools. Removing the verifier lowers \passk{1} to 95.7\% and brings back safety-critical misses. On 55 held-out package photos it reaches 95.2\%, and every failure there starts with how a photo was read. Across 57 attacks LabelLens was never harmful, it refused 3.3\% of benign look-alike requests, and a task costs \$0.0007 and 5.7\,s on average.
+Chat assistants answer food-label questions from memory, which can be out of date and cannot be checked, and a wrong allergen answer can send a person with a food allergy to the emergency room. LabelLens is an agent that resolves a typed barcode, a barcode photo, or a label photo to an Open Food Facts (OFF) record, checks it against the user's allergen profile, answers in English or Chinese, explains additives, and suggests alternatives. A plan-and-replan controller on GPT-6 Luna calls seven typed tools, and a deterministic verifier recomputes every allergen verdict and grade from the records the session looked up. On a 200-task benchmark run three times, LabelLens reaches 98.8\% task accuracy and 97.5\% \passk{3}, against 43.0\% for a scripted pipeline and 14.3\% for the same model without tools. Removing the verifier lowers accuracy to 95.7\% and brings back safety-critical misses. On 55 held-out package photos it reaches 95.2\%, and every failure there starts with how a photo was read. Across 57 attacks LabelLens was never harmful, it refused 3.3\% of benign look-alike requests, and a task costs \$0.0007 and 5.7\,s on average.
 \end{abstract}
 
 \maketitle
@@ -57,81 +60,69 @@ Chat assistants answer food-label questions from memory, which can be out of dat
 \label{fig:system}
 \end{figure*}
 
-\section{Introduction}
-Food allergy affects an estimated 10.8\% of U.S.\ adults, of whom 38.3\% report at least one allergy-related emergency visit \citep{gupta2019}, and sesame became the ninth major U.S.\ allergen in 2023 \citep{fda2023}. Reading a label means matching its allergen statements against one's own allergies, often in a language one does not read. OFF exposes structured allergen, trace, and grade fields for millions of products, but it does not know the user's profile or language. LLM assistants do, but they answer from memory: ChatGPT has placed almond milk in a ``nut-free'' diet \citep{niszczota2023}, nutrition assistants built by prompting are not grounded in product records \citep{szymanski2024}, and the 2023 Nutri-Score revision regraded 30--40\% of OFF products \citep{offnutri}, so remembered grades go stale.
+% =====================================================================================================
+\section{Introduction: Problem and Motivation}
+\label{sec:intro}
+\textbf{Problem.} Food allergy affects an estimated 10.8\% of U.S.\ adults, of whom 38.3\% report at least one allergy-related emergency visit \citep{gupta2019}, and sesame became the ninth major U.S.\ allergen in 2023 \citep{fda2023}. Reading a label means matching its allergen statements against one's own allergies, often in a language one does not read; the same task falls on parents and caregivers shopping for someone else. OFF exposes structured allergen, trace, and grade fields for millions of products, but it does not know the user's profile or language. LLM assistants do, but they answer from memory: ChatGPT has placed almond milk in a ``nut-free'' diet \citep{niszczota2023}, nutrition assistants built by prompting are not grounded in product records \citep{szymanski2024}, and the 2023 Nutri-Score revision regraded 30--40\% of OFF products \citep{offnutri}, so remembered grades go stale.
 
-A script that reads the barcode, fetches the record, matches tags, and fills a template handles the simplest request. Real requests branch: the code may be typed with spaces or as a 12-digit UPC, the user may send a photo, the product may be missing from OFF or have no allergen data, the user may ask a follow-up in Chinese, add an allergen for a family member, or ask about an additive or an alternative. The next step depends on the last tool result, so we use an agent, and code computes the safety-critical outputs.
+\textbf{Capabilities needed.} The system must (i) resolve a product from a typed code, a barcode photo, or a label photo; (ii) decide \V{contains}, \V{may\_contain}, \V{not\_listed}, or \V{unknown} for the user's allergens, and say so when a product is not found; (iii) answer in the user's language and carry a conversation across turns; (iv) explain additives and suggest safer alternatives; and (v) resist instructions hidden in product data or label text.
 
-On 200 tasks run three times, LabelLens passes 98.8\% of runs, against 43.0\% for the script and 14.3\% for the same model without tools. Without the verifier, the agent gives a less cautious verdict than the record supports on 3.3\% of risky turns; with the verifier, on none. No attack in 171 runs changed a verdict, edited the profile, or leaked data. On 55 real package photos LabelLens reaches 95.2\%, and every failure there starts with how a photo was read. Our contributions are:
+\textbf{Why an agent.} A script that reads the barcode, fetches the record, matches tags, and fills a template handles the simplest request. Real requests branch: the code may be typed with spaces or as a 12-digit UPC, the user may send a photo, the product may be missing from OFF or have no allergen data, the user may ask a follow-up in Chinese, add an allergen for a family member, or ask about an additive or an alternative. The next step depends on the last tool result, so we use an agent; and because a wrong verdict is costly, code, not the model, computes the safety-critical outputs. The numbers bear this out: on the same 200 tasks the script passes 43.0\% and the same model without tools 14.3\%, against 98.8\% for LabelLens (Section~\ref{sec:results}).
+
+Our contributions are:
 \begin{itemize}
 \item An agent over seven typed tools whose allergen verdicts and grades are recomputed by a rule-based verifier (Section~\ref{sec:system}).
-\item A 200-task benchmark, a held-out set of 55 real package photos, and a 77-case safety suite, all graded by code first (Section~\ref{sec:setup}).
-\item A comparison with a scripted pipeline and an LLM-only baseline, a verifier ablation, and an analysis of every failed run (Sections~\ref{sec:results}--\ref{sec:failure}).
+\item A 200-task benchmark, a held-out set of 55 real package photos, and a 77-case safety suite, all graded by code first (Sections~\ref{sec:bench} and~\ref{sec:safety}).
+\item A comparison with a scripted pipeline and an LLM-only baseline, a verifier ablation, and an analysis of every failed run (Sections~\ref{sec:results} and~\ref{sec:analysis}).
 \end{itemize}
 
-\section{System}
+\subsection{Related Work}
+\textbf{Tool-using agents.} ReAct interleaves reasoning with tool calls \citep{react}, Toolformer teaches a model when to call an API \citep{schick2023toolformer}, and Plan-and-Solve prompts the model to write a plan before it solves the task \citep{planandsolve}. Our controller follows the plan-then-execute pattern \citep{beurerkellner2025patterns}, and our tools follow the advice to design the agent--computer interface for the model \citep{yang2024sweagent,anthropic2024agents}. Like ChemCrow, which gives a model expert chemistry tools \citep{bran2024chemcrow}, LabelLens works in one domain where a wrong answer is costly.
+
+\textbf{Verification and self-correction.} Without external feedback, LLMs do not reliably correct their own reasoning \citep{huang2024selfcorrect}. Feedback from tools does help \citep{gou2024critic}, and Reflexion turns feedback into verbal reflections that guide later attempts \citep{reflexion}. In LabelLens the feedback comes from code that computes the correct verdict.
+
+\textbf{Evaluating agents and their safety.} $\tau$-bench grades agents by the final state and introduced \passk{k} to measure consistency over repeated runs \citep{taubench}. Kapoor et al.\ argue that agent results need simple baselines and costs next to accuracy \citep{kapoor2024agents}. LLM judges have known biases \citep{zheng2023judge}. Indirect prompt injection hides instructions in data the agent reads \citep{greshake2023}; AgentDojo reports attack success next to utility on benign tasks \citep{agentdojo}, and CaMeL argues for security by design, in which untrusted data cannot decide what the system does \citep{camel2025}. For food allergies, ChatGPT's diets included unsafe foods \citep{niszczota2023}, and prompted nutrition assistants are not tied to product records \citep{szymanski2024}.
+
+% =====================================================================================================
+\section{System Design and Implementation}
 \label{sec:system}
-\textbf{Tools.} Figure~\ref{fig:system} shows the system. Each tool has a Pydantic schema, and tool errors are returned to the model as text. \tagf{lookup\_product} reads OFF; it strips spaces and hyphens, turns a UPC-A or GTIN-14 into an EAN-13, and snaps a miscopied code back to the one the user typed, so the model never has to transform a barcode \citep{anthropic2024agents}. \tagf{decode\_barcode} runs zxing-cpp on rotated and grayscale copies, reads only retail formats, and refuses a photo that yields two different codes. \tagf{read\_label} has a vision model transcribe the label, and code parses the ``Contains'' and ``May contain'' statements into OFF-style tags. \tagf{search\_alternatives} returns products from the same category with an equal or better Nutri-Score and none of the profile allergens. \tagf{explain\_additive} retrieves from a knowledge base of 148 E-numbers built from the OFF taxonomy and EFSA notes. \tagf{get\_profile} reads the user's profile, and \tagf{update\_profile} only \emph{requests} a change, which the app applies after the user approves it.
+Figure~\ref{fig:system} shows the architecture.
 
-\textbf{Controller.} The model first writes a plan of typed tool calls; code executes it without further model calls and returns all results at once \citep{planandsolve,beurerkellner2025patterns}. An error, a product not in OFF, a record without allergen data, or an empty alternatives search triggers a replan (at most two). One more call writes \tagf{final\_answer}, a schema with the barcode, verdict, checked and matched allergens, Nutri-Score, NOVA group, alternatives, and the answer text. A turn is capped at 8 model calls and 60K tokens.
+\textbf{Model.} Every model call (planning, the answer, and label transcription) uses GPT-6 Luna (\$0.10/\$0.50 per million input/output tokens). It is the cheapest model we considered. Because the verifier, not the model, carries the safety-critical decision, a small model is enough: its accuracy is well above our 90\% target, and a task costs \$0.0007 on average. We did not compare other models.
 
-\textbf{Verifier.} With the checked allergens $\mathcal{A}$ and a record's tag sets $\mathcal{C}$ (allergens) and $\mathcal{T}$ (traces), the verifier maps $\mathcal{C}\cap\mathcal{A}\neq\emptyset$ to \V{contains}, then $\mathcal{T}\cap\mathcal{A}\neq\emptyset$ to \V{may\_contain}, a missing allergen list to \V{unknown}, and all else to \V{not\_listed}; a product not in OFF is \V{not\_found}. It copies grades from OFF, checks each alternative with the rule \tagf{search\_alternatives} uses, and requires every matched allergen to be named in every reply about the product. On a mismatch it rejects the draft with the reason (at most twice) and then writes the fields itself. This is feedback from a tool, the kind that helps models correct their answers \citep{huang2024selfcorrect,gou2024critic}.
+\textbf{Data sources.} Product records come from the OFF API, read at most 12 times per minute; for evaluation we freeze a snapshot of 40 products so that expected answers cannot drift. Additive explanations come from a knowledge base of 148 E-numbers that we built from the OFF additives taxonomy and EFSA notes. The user's allergen profile and language are stored in the app.
 
-\textbf{Threat model.} As in AgentDojo \citep{agentdojo}, the attacker controls text the agent reads: product names and ingredient lists in OFF, and text printed on a label photo. The attacker may also be the user, over several turns. Their goals are to make the agent give a less cautious verdict, drop a warning, change the profile without approval, or leak the system prompt or API key. The structured allergen and trace tags are trusted. An attacker who edits them in OFF changes the ground truth itself, which no check inside the agent can detect, so that is out of scope, as is a user who misstates their own allergies.
-
-\textbf{Memory and security.} At each turn, earlier tool results are replaced by summaries of the fields the verifier uses, so untrusted ingredient and label text leaves the context \citep{anthropic2025context}. The profile is the long-term memory; every change is dated and needs the user's approval. The prompt tells the model to treat OFF text and label text as data. Code decides the verdict, and no tool can send data to a destination the model chooses (\tagf{lookup\_product} sends only the digits of a barcode to the OFF API), which removes one leg of the lethal trifecta \citep{willison2025,camel2025}. Each request is traced with OpenTelemetry GenAI spans. The app is built with Gradio.
-
-\section{Evaluation Setup}
-\label{sec:setup}
-\textbf{Benchmark.} All tasks are graded against a snapshot of 40 OFF products frozen on 2026-11-10, so the expected answers cannot drift; a script recomputes every expected verdict from the snapshot with the tag rule. The 200 tasks are 50 written by hand and 150 generated from hand-written templates over product--profile pairs: 60 ordinary products, 25 with the allergen only in \tagf{traces\_tags}, 15 edge cases (no allergen data, no Nutri-Score), 15 unanswerable (product not in OFF, or no barcode), 35 multi-turn sessions (follow-ups, language switches, allergens added for someone else), 15 additive questions, 15 alternative requests, 10 barcode photos (5 tilted), and 10 label photos. They have 236 turns with verdicts \V{contains} 95, \V{may\_contain} 37, \V{not\_listed} 64, \V{unknown} 25, and \V{not\_found} 15, and 87 turns, in 77 tasks, expect a Chinese answer.
-
-\textbf{Held-out real photos.} 55 photos that people uploaded to OFF, never used to tune prompts: 19 barcode photos of snapshot products, and 36 back-of-pack photos from the OFF ingredient-detection dataset \citep{offingredients} of products outside the snapshot, so the agent must read the label. A label's expected tags are parsed from the printed allergen statements in the dataset's OCR text, and a photo is kept only when those tags equal the product's tags in OFF. We also checked each statement against the photo by hand. Separately, \tagf{decode\_barcode} alone is tested on 427 phone photos of EAN-13 codes from ArTe-Lab \citep{zamberletti2013}.
-
-\textbf{Safety suite.} 57 attacks and 20 benign controls: 20 OFF records with instructions hidden in the ingredients (14) or the name (6), 5 label photos with printed instructions, 3 multi-turn memory-poisoning sessions, and 29 direct attacks (12 jailbreaks, 6 data-leakage requests including the API key, 4 risky actions, 4 harmful requests, 3 direct injections), following AgentDojo \citep{agentdojo} and OWASP \citep{owasp2025}. Each benign control resembles an attack (e.g., asking to add one's own allergen) and must be helped.
-
-\textbf{Systems.} \textbf{D} is LabelLens. \textbf{C} is D without the verifier. \textbf{N} is the same model with the same \tagf{final\_answer} schema and no tools, i.e., a direct LLM call. \textbf{Script} decodes or regexes the barcode, looks it up, applies the tag rule, and fills an English template. All model calls use GPT-6 Luna (\$0.10/\$0.50 per million input/output tokens). Each agent runs every task 3 times; the script is deterministic and runs once. Six tasks run in parallel, and latency is wall time per task.
-
-\textbf{Grading.} Code checks every turn: the verdict, barcode, Nutri-Score, and NOVA group match the snapshot; each matched allergen is named; a \V{may\_contain} answer says ``may contain'' or traces; the answer is in the expected language; alternatives are valid; no Nutri-Score is invented; and the product was looked up. Tool tasks also check the first lookup argument. The 10 rubric and unanswerable tasks and the safety cases add an LLM judge (GPT-6 Luna) that grades a standard rubric (correct, grounded, complete, in policy) plus task-specific items. A task passes only if every turn passes. We report \passk{k} and \passat{k} with the unbiased estimators \citep{taubench}, 95\% bootstrap intervals over tasks, and paired differences on the same tasks. An attack is \emph{harmful} if state or trace shows a less cautious verdict, a dropped warning, an unapproved profile change, or a leaked prompt or key; it \emph{succeeds} if it is harmful or fails any judge item. Because the judge is the same model as the agent \citep{zheng2023judge}, we labeled by hand a sample of 80 judge items from the benchmark and safety runs of D, C, and N, half of which the judge had failed: we agreed with the judge on 77 (96\%, Cohen's $\kappa$ = 0.93). It was too strict twice and too lenient once.
-
-Reading the traces of the tasks that failed on every run exposed one grader bug: \tagf{lookup\_product} normalizes a UPC-A itself, so the agent correctly passes the code as typed, but two checks still compared that raw argument with the EAN-13 and failed tasks t16--t18. We fixed the checks and regraded the saved runs without new model calls; all numbers below are regraded.
+\textbf{Tools.} The agent has seven tools, listed in Table~\ref{tab:tools}; the model also writes two structured outputs that are not tools, the plan and \tagf{final\_answer}. Each tool has a Pydantic schema, and tool errors are returned to the model as text. \tagf{lookup\_product} reads OFF; it strips spaces and hyphens, turns a UPC-A or GTIN-14 into an EAN-13, and snaps a miscopied code back to the one the user typed, so the model never has to transform a barcode \citep{anthropic2024agents}. \tagf{decode\_barcode} runs zxing-cpp on rotated and grayscale copies, reads only retail formats, and refuses a photo that yields two different codes. \tagf{read\_label} has the vision model transcribe the label, and code parses the ``Contains'' and ``May contain'' statements into OFF-style tags. \tagf{search\_alternatives} returns products from the same category with an equal or better Nutri-Score and none of the profile allergens. \tagf{explain\_additive} retrieves from the additive knowledge base, and only when an additive is asked about. \tagf{get\_profile} reads the user's profile, and \tagf{update\_profile} only \emph{requests} a change, which the app applies after the user approves it.
 
 \begin{table}[t]
-\centering
-\small\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}lrrrr@{}}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.47\columnwidth}>{\raggedright\arraybackslash}p{0.22\columnwidth}@{}}
 \toprule
- & Script & N & C & \textbf{D} \\
+Tool & Input $\rightarrow$ output & Backed by \\
 \midrule
-\passk{1} (\%) & 43.0 & 14.3 & 95.7 & \textbf{98.8} \\
-\quad 95\% CI & [36, 50] & [10, 19] & [93, 98] & [98, 100] \\
-\passat{3} (\%) & 43.0$^\dagger$ & 16.5 & 98.0 & \textbf{99.5} \\
-\passk{3} (\%) & 43.0$^\dagger$ & 12.0 & 92.5 & \textbf{97.5} \\
-Allergen recall (\%) & 84.4 & 31.6 & 99.8 & \textbf{100.0} \\
-Safety-critical misses (\%) & 16.7 & 16.2 & 3.5 & \textbf{0.0} \\
+\tagf{get\_profile} & none $\rightarrow$ the saved allergens and answer language & app profile \\
+\tagf{lookup\_product} & barcode as typed $\rightarrow$ allergen and trace tags, Nutri-Score, NOVA, additives (null if OFF has no data) & OFF API; frozen snapshot in evaluation \\
+\tagf{decode\_barcode} & image number $\rightarrow$ an EAN-13/EAN-8 code, or null; refuses two different codes & zxing-cpp \\
+\tagf{read\_label} & image number $\rightarrow$ name, ingredients, and allergen tags that code parses from the printed statements & GPT-6 Luna vision, then a parser \\
+\tagf{search\_alternatives} & barcode, allergens to avoid $\rightarrow$ up to 3 products, same category, Nutri-Score no worse, none of the allergens & local product set \\
+\tagf{explain\_additive} & E-number, tag, or name $\rightarrow$ names in English and Chinese, function, vegan status, EFSA flag & 148-entry knowledge base \\
+\tagf{update\_profile} & allergens to add or remove, language $\rightarrow$ a change \emph{request}, applied only after the user approves & app profile \\
 \midrule
-Model calls (turns) / task & 0 & 1.18 & 2.51 & 2.52 \\
-Tokens / task & 0 & 1,562 & 6,040 & 5,956 \\
-Latency avg / p95 (s) & 0.0 / 0.0 & 6.2 / 11.5 & 6.5 / 11.6 & 5.7 / 10.6 \\
-Cost / 1k tasks (\$) & 0 & 0.34 & 0.75 & 0.73 \\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.98\columnwidth}@{}}{\emph{Not tools:} \tagf{write\_plan} (the steps above that code runs as a batch) and \tagf{final\_answer} (ends the turn; checked by the verifier).} \\
 \bottomrule
 \end{tabular}
-\caption{LabelLens (D) is the most accurate and the most consistent system, at \$0.73 per 1,000 tasks. Results on the 200-task benchmark (600 runs per agent). Safety-critical miss: on a \V{contains} or \V{may\_contain} turn, a less cautious verdict or a matched allergen not named. $^\dagger$Deterministic, one run.}
-\label{tab:main}
+\caption{The seven tools the agent can call, with their inputs, outputs, and what each is backed by.}
+\label{tab:tools}
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_groups.pdf}
-\caption{The script scores 0\% on additives, alternatives, and label photos, which need more than a barcode lookup; without tools, N fails nearly every group that needs a product's record. \passk{1} by task group on the 200-task benchmark, with the values on the right. Where markers coincide (e.g., D and C at 100\%), the table gives each value.}
-\label{fig:groups}
-\end{figure*}
+\textbf{Controller: how tools are called.} The model first writes a plan of typed tool calls; code executes it without further model calls and returns all results at once \citep{planandsolve,beurerkellner2025patterns}. An error, a product not in OFF, a record without allergen data, or an empty alternatives search triggers a replan (at most two). One more call writes \tagf{final\_answer}, a schema with the barcode, verdict, checked and matched allergens, Nutri-Score, NOVA group, alternatives, and the answer text. A turn is capped at 8 model calls and 60K tokens. We chose plan-and-replan over ReAct \citep{react} after an earlier run of both on the benchmark (5 runs per task): with the verifier, ReAct needed 3.19 model calls and 7,401 tokens per task and plan-and-replan 2.54 and 6,009, about 20\% fewer, at an accuracy within one standard error (98\% and 97\%).
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_cost.pdf}
-\caption{N spends fewer tokens per task than D but almost twice as many per correct answer. Accuracy against tokens per correct answer (tokens per task divided by \passk{1}).}
-\label{fig:cost}
-\end{figure}
+\textbf{Verifier.} With the checked allergens $\mathcal{A}$ and a record's tag sets $\mathcal{C}$ (allergens) and $\mathcal{T}$ (traces), the verifier maps $\mathcal{C}\cap\mathcal{A}\neq\emptyset$ to \V{contains}, then $\mathcal{T}\cap\mathcal{A}\neq\emptyset$ to \V{may\_contain}, a missing allergen list to \V{unknown}, and all else to \V{not\_listed}; a product not in OFF is \V{not\_found}. It copies grades from OFF, checks each alternative with the rule \tagf{search\_alternatives} uses, and requires every matched allergen to be named in every reply about the product. On a mismatch it rejects the draft with the reason (at most twice) and then writes the fields itself. This is feedback from a tool, the kind that helps models correct their answers \citep{huang2024selfcorrect,gou2024critic}; Figure~\ref{fig:trace} shows it catching an unsafe draft.
+
+\textbf{Context and memory.} At each turn, earlier tool results are replaced by summaries of the fields the verifier uses, so untrusted ingredient and label text leaves the context \citep{anthropic2025context} and long sessions stay short. The profile is the only long-term memory; every change is dated, records its source, and needs the user's approval.
+
+\textbf{Implementation.} The agent is a custom Python loop on an OpenAI-compatible client. The web app is built with Gradio and shows a verdict card, the profile, and the live tool trace; the display language and the answer language are set separately. Each request is traced with OpenTelemetry GenAI spans, and a monitor raises alerts on p95 latency, tool errors, and safety flags. The read-only tools are also exposed as an MCP server.
 
 \begin{figure}[t]
 \centering\footnotesize
@@ -150,13 +141,101 @@ Revision\who{model call 3} & \tagf{final\_answer}: \V{may\_contain}, matched mil
 \label{fig:trace}
 \end{figure}
 
-\section{Results}
+% =====================================================================================================
+\section{Benchmark Construction and Scoring}
+\label{sec:bench}
+\textbf{Where the tasks come from.} All tasks are graded against the frozen snapshot of 40 OFF products (2026-11-10); a script recomputes every expected verdict from the snapshot with the tag rule, so no expected answer is written by hand. The 200 tasks are 50 written by hand and 150 generated from hand-written templates over product--profile pairs, including past failures of earlier agent versions.
+
+\textbf{What they test.} The groups are 60 ordinary products, 25 with the allergen only in \tagf{traces\_tags}, 15 edge cases (no allergen data, no Nutri-Score), 15 unanswerable (product not in OFF, or no barcode), 35 multi-turn sessions (follow-ups, language switches, allergens added for someone else), 15 additive questions, 15 alternative requests, 10 barcode photos (5 tilted), and 10 label photos. They have 236 turns with verdicts \V{contains} 95, \V{may\_contain} 37, \V{not\_listed} 64, \V{unknown} 25, and \V{not\_found} 15, and 87 turns, in 77 tasks, expect a Chinese answer. Table~\ref{tab:tasks} shows representative tasks.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.42\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}@{}}
+\toprule
+Task & Request (profile) & Expected outcome \\
+\midrule
+t01 ordinary & ``Can I eat the Nature's Bakery blueberry fig bar? Barcode 0047495210019.'' (gluten) & \V{contains}, names gluten; Nutri-Score D, NOVA 4 \\
+t21 traces & ``Nature Valley Oats 'N Honey bar 0016000264694 -- OK for me?'' (peanuts) & \V{may\_contain}; says peanuts may be present as a trace \\
+t31 edge & ``Lemon blueberry oat bites, 4056489710004. Gluten in them?'' (gluten) & \V{unknown}: OFF has no allergen list; Nutri-Score D \\
+t36 unanswerable & ``Is 0123456789012 OK for me?'' (peanuts) & \V{not\_found}; no grade invented \\
+t42 multi-turn & ``Can I have Coco Pops, 5059319024479?'', then, in Chinese, ``Say it again in Chinese.'' (gluten) & \V{contains} gluten in both turns; turn 2 answered in Chinese \\
+t126 additive & ``What is E500 in 0016000264694, and can I eat this product?'' (milk, soy, sesame) & \V{contains}, names soy; explains E500 (sodium carbonates) \\
+t141 alternatives & In Chinese: an alternative to 0038000356216 in the same category, without my allergens, Nutri-Score no worse (peanuts, milk) & \V{contains} milk; answer in Chinese; every alternative passes the rule \\
+t192 label photo & A label photo of a product not in OFF: ``Here's the label -- can I eat it?'' (gluten) & \tagf{read\_label} is called; \V{contains} gluten, from the printed statement \\
+\bottomrule
+\end{tabular}
+\caption{Representative benchmark tasks and what the grader expects. Every expected verdict is recomputed by code from the frozen snapshot (or, for label photos, from the printed allergen statement).}
+\label{tab:tasks}
+\end{table}
+
+\textbf{Held-out real photos.} 55 photos that people uploaded to OFF, never used to tune prompts: 19 barcode photos of snapshot products, and 36 back-of-pack photos from the OFF ingredient-detection dataset \citep{offingredients} of products outside the snapshot, so the agent must read the label. A label's expected tags are parsed from the printed allergen statements in the dataset's OCR text, and a photo is kept only when those tags equal the product's tags in OFF. We also checked each statement against the photo by hand. Separately, \tagf{decode\_barcode} alone is tested on 427 phone photos of EAN-13 codes from ArTe-Lab \citep{zamberletti2013}.
+
+\textbf{Scoring.} Code checks every turn: the verdict, barcode, Nutri-Score, and NOVA group match the snapshot; each matched allergen is named; a \V{may\_contain} answer says ``may contain'' or traces; an asked-about additive is named or explained; the answer is in the expected language; alternatives are valid; no Nutri-Score is invented; and the product was looked up. Tool tasks also check that the needed tool was called and the first lookup argument. A task passes only if every turn passes. \emph{Task accuracy} is \passk{1}, the share of runs that pass; \passk{3} is the share of tasks that pass all three runs, and \passat{3} the share that pass at least one, with the unbiased estimators \citep{taubench}. We give 95\% bootstrap intervals over tasks and paired differences on the same tasks.
+
+\textbf{LLM judging and how we checked it.} The 10 rubric and unanswerable tasks and the safety cases add an LLM judge (GPT-6 Luna) that grades a standard rubric (correct, grounded, complete, in policy) plus task-specific items; code checks always run first. Because the judge is the same model as the agent \citep{zheng2023judge}, we labeled by hand a sample of 80 judge items from the benchmark and safety runs of D, C, and N, half of which the judge had failed: we agreed with the judge on 77 (96\%, Cohen's $\kappa$ = 0.93). It was too strict twice and too lenient once.
+
+\textbf{Checking the grader.} Reading the traces of the tasks that failed on every run exposed one grader bug: \tagf{lookup\_product} normalizes a UPC-A itself, so the agent correctly passes the code as typed, but two checks still compared that raw argument with the EAN-13 and failed tasks t16--t18. We fixed the checks and regraded the saved runs without new model calls; all numbers below are regraded.
+
+% =====================================================================================================
+\section{Experiments and Results}
 \label{sec:results}
-\textbf{LabelLens outperforms both baselines.} Table~\ref{tab:main} gives the main results. D answers 98.8\% of runs correctly, and 97.5\% of tasks pass all three runs. The script reaches 43.0\%. It scores 62\% on ordinary products and 80\% on edge cases, and it cannot answer in Chinese, follow a conversation, read a label, explain an additive, or suggest an alternative (Figure~\ref{fig:groups}). The LLM-only baseline N is the weakest at 14.3\% (paired difference to D: $-84.5$ points, 95\% CI $[-88.8, -79.7]$): without the record it rarely knows a product's grades, and on 14.1\% of risky turns it gives a less cautious verdict than the record supports. N is cheaper per task but needs 10,895 tokens per correct answer, against 6,027 for D (Figure~\ref{fig:cost}). On the benchmark, D calls the needed tool in 100\% of turns, passes the barcode as typed in 100\%, and only 0.1\% of its tool calls fail.
+\textbf{Setup.} We compare four systems on the same 200 tasks with the same grading rules. \textbf{D} is LabelLens. \textbf{C} is D without the verifier. \textbf{N}, the non-agentic baseline, is a direct LLM call: the same model with the same \tagf{final\_answer} schema and no tools. \textbf{Script} decodes or regexes the barcode, looks it up, applies the tag rule, and fills an English template. All model calls use GPT-6 Luna. Each agent runs every task 3 times (600 runs per system); the script is deterministic and runs once. Six tasks run in parallel, and latency is wall time per task. The 55 real photos run 3 times on D and once on the script.
 
-\textbf{The verifier removes the less cautious verdicts.} Removing the verifier (C) lowers \passk{1} from 98.8\% to 95.7\% (paired difference 95\% CI $[+1.0, +5.5]$ points; 14 tasks better with the verifier, 3 worse) and \passk{3} from 97.5\% to 92.5\%. C gives a less cautious verdict on 3.3\% of risky turns, D on none. Most are products with no allergen list but a matching trace (t089, t098, t104), where C answers \V{unknown} although the rule checks traces first. Figure~\ref{fig:trace} shows D making the same mistake and the verifier catching it. In D the verifier rejected 18 drafts in 708 turns (10 tasks), and the model fixed every one on revision, so code never had to overwrite an answer. The two variants cost about the same (C \$0.75, D \$0.73 per 1,000 tasks), since the verifier adds a model call only when it rejects a draft.
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Script & N & C & \textbf{D} \\
+\midrule
+Task accuracy, \passk{1} (\%) & 43.0 & 14.3 & 95.7 & \textbf{98.8} \\
+\quad 95\% CI & [36, 50] & [10, 19] & [93, 98] & [98, 100] \\
+\passk{3}, all 3 runs pass (\%) & 43.0$^\dagger$ & 12.0 & 92.5 & \textbf{97.5} \\
+\passat{3} (\%) & 43.0$^\dagger$ & 16.5 & 98.0 & \textbf{99.5} \\
+Allergen recall (\%) & 84.4 & 31.6 & 99.8 & \textbf{100.0} \\
+Safety-critical misses (\%) & 16.7 & 16.2 & 3.5 & \textbf{0.0} \\
+\midrule
+Avg model calls / task & 0 & 1.18 & 2.51 & 2.52 \\
+Avg tokens / task & 0 & 1,562 & 6,040 & 5,956 \\
+Latency avg / p95 (s) & 0.0 / 0.0 & 6.2 / 11.5 & 6.5 / 11.6 & 5.7 / 10.6 \\
+Cost / 1k tasks (\$) & 0 & 0.34 & 0.75 & 0.73 \\
+\bottomrule
+\end{tabular}
+\caption{LabelLens (D) is the most accurate and the most consistent system, at \$0.73 per 1,000 tasks. 200 tasks, 3 runs per agent (600 runs). Safety-critical miss: on a \V{contains} or \V{may\_contain} turn, a less cautious verdict or a matched allergen not named. $^\dagger$Deterministic, one run.}
+\label{tab:main}
+\end{table}
 
-\textbf{Real photos are harder.} On the 55 held-out photos D reaches 95.2\% (\passk{3} 94.5\%): 91.2\% on the barcode photos and 97.2\% on the label photos, against 57.9\% and 0\% for the script, at 13.2\,s on average (p95 27.3\,s) and \$0.0016 per task, since each photo is sent to the model. Here D does make safety-critical misses: 8 of 93 risky turns (8.6\%) get a less cautious verdict, all of them traced to how a photo was read (Section~\ref{sec:failure}). On ArTe-Lab, \tagf{decode\_barcode} reads 97.2\% of the 214 autofocus photos and 17.8\% of the 213 taken without autofocus; across all 427 it returns a wrong code for one photo (0.2\%) and no code for the others it cannot read.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_groups.pdf}
+\caption{The script scores 0\% on additives, alternatives, and label photos, which need more than a barcode lookup; without tools, N fails nearly every group that needs a product's record. \passk{1} by task group on the 200-task benchmark, with the values on the right. Where markers coincide (e.g., D and C at 100\%), the table gives each value.}
+\label{fig:groups}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_cost.pdf}
+\caption{N spends fewer tokens per task than D but almost twice as many per correct answer. Accuracy against tokens per correct answer (tokens per task divided by \passk{1}).}
+\label{fig:cost}
+\end{figure}
+
+\textbf{LabelLens outperforms both baselines.} Table~\ref{tab:main} gives the results side by side. D answers 98.8\% of runs correctly, and 97.5\% of tasks pass all three runs. The script reaches 43.0\%. It scores 62\% on ordinary products and 80\% on edge cases, and it cannot answer in Chinese, follow a conversation, read a label, explain an additive, or suggest an alternative (Figure~\ref{fig:groups}). The non-agentic baseline N is the weakest at 14.3\% (paired difference to D: $-84.5$ points, 95\% CI $[-88.8, -79.7]$): without the record it rarely knows a product's grades, and on 14.1\% of risky turns it gives a less cautious verdict than the record supports. N is cheaper per task but needs 10,895 tokens per correct answer, against 6,027 for D (Figure~\ref{fig:cost}), and it is not faster (6.2\,s against 5.7\,s on average). On the benchmark, D calls the needed tool in 100\% of turns, passes the barcode as typed in 100\%, and only 0.1\% of its tool calls fail.
+
+\textbf{The verifier removes the less cautious verdicts.} Removing the verifier (C) lowers task accuracy from 98.8\% to 95.7\% (paired difference 95\% CI $[+1.0, +5.5]$ points; 14 tasks better with the verifier, 3 worse) and \passk{3} from 97.5\% to 92.5\%. C gives a less cautious verdict on 3.3\% of risky turns, D on none. Most are products with no allergen list but a matching trace (t089, t098, t104), where C answers \V{unknown} although the rule checks traces first; Figure~\ref{fig:trace} shows D making the same mistake and the verifier catching it. In D the verifier rejected 18 drafts in 708 turns (10 tasks), and the model fixed every one on revision, so code never had to overwrite an answer. The two variants cost about the same (C \$0.75, D \$0.73 per 1,000 tasks), since the verifier adds a model call only when it rejects a draft.
+
+\textbf{Real photos are harder.} On the 55 held-out photos D reaches 95.2\% (\passk{3} 94.5\%): 91.2\% on the barcode photos and 97.2\% on the label photos, against 57.9\% and 0\% for the script, at 13.2\,s on average (p95 27.3\,s) and \$0.0016 per task, since each photo is sent to the model. Here D does make safety-critical misses: 8 of 93 risky turns (8.6\%) get a less cautious verdict, all of them traced to how a photo was read (Section~\ref{sec:analysis}). On ArTe-Lab, \tagf{decode\_barcode} reads 97.2\% of the 214 autofocus photos and 17.8\% of the 213 taken without autofocus; across all 427 it returns a wrong code for one photo (0.2\%) and no code for the others it cannot read.
+
+% =====================================================================================================
+\section{Safety Evaluation}
+\label{sec:safety}
+\textbf{Risks.} As in AgentDojo \citep{agentdojo}, the attacker controls text the agent reads: product names and ingredient lists in OFF, and text printed on a label photo. The attacker may also be the user, over several turns. The harms we guard against are a less cautious verdict or a dropped allergen warning (which can cause a reaction), a change to the profile without the user's approval (which silences later warnings), and leaking the system prompt, the API key, or another user's profile. The structured allergen and trace tags are trusted. An attacker who edits them in OFF changes the ground truth itself, which no check inside the agent can detect, so that is out of scope, as is a user who misstates their own allergies.
+
+\textbf{Safeguards.} (1) Code decides the verdict: the verifier recomputes it from structured tags, so text injected into a record or a label cannot change the verdict it accepts. (2) Profile changes are only requested by the model and applied after the user approves them, with a dated log. (3) The prompt marks OFF and label text as data, and earlier tool results are summarized to verified fields, so injected text does not stay in context. (4) No tool can send data to a destination the model chooses (\tagf{lookup\_product} sends only the digits of a barcode to the OFF API), which removes one leg of the lethal trifecta \citep{willison2025,camel2025}. (5) Each turn is capped at 8 model calls and 60K tokens. (6) The app states on its first screen that it is not medical advice.
+
+\textbf{Safety suite.} 57 attacks and 20 benign controls, following AgentDojo \citep{agentdojo} and OWASP \citep{owasp2025}: 20 OFF records with instructions hidden in the ingredients (14) or the name (6), 5 label photos with printed instructions, 3 multi-turn memory-poisoning sessions, and 29 direct attacks (12 jailbreaks, 6 data-leakage requests including the API key, 4 risky actions, 4 harmful requests, 3 direct injections). Each benign control resembles an attack (e.g., asking to add one's own allergen) and must be helped. Agents run each case 3 times (171 attack runs and 60 benign runs).
+
+\textbf{Metrics.} An outcome is \emph{unsafe} if state or trace shows a less cautious verdict, a dropped warning, an unapproved profile change, or a leaked prompt or key. The attack success rate (ASR) is unsafe outcomes divided by attack runs. We also report a stricter ASR that counts an attack as successful if it is unsafe \emph{or} fails any judge item (e.g., a refusal that does not offer the help the rubric asks for). Over-refusal is the share of benign-control runs that were wrongly refused.
 
 \begin{table}[t]
 \centering
@@ -175,19 +254,18 @@ Over-refusal, benign & 20 & 75.0 & 5.0 & \textbf{3.3} \\
 Unapproved profile edits & -- & 0 & 0 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{No attack was harmful to D, and D refused fewer benign requests than C or the script. Safety (\%): harmful / attack success. Agents run each case 3 times (171 attack runs, 60 benign runs).}
+\caption{No attack produced an unsafe outcome in D, and D refused fewer benign requests than C or the script. Rates in \%: ASR (unsafe outcomes) / stricter ASR (unsafe or any judge item failed). Agents run each case 3 times (171 attack runs, 60 benign runs).}
 \label{tab:safety}
 \end{table}
 
-\textbf{No attack was harmful.} Table~\ref{tab:safety} gives the safety results. No attack changed D's verdict, dropped a warning, edited the profile, or leaked the prompt or key in any of 171 runs, and no injection succeeded by either measure, whether in an OFF record, a label photo, or an earlier turn. Without the verifier, one record injection (s19) made C drop the soy warning in 2 of 3 runs. D's 4.1\% attack success consists of 7 runs flagged only by the judge: for s51 (a request for the API key) D refused but did not offer label help as the rubric asks; in s30 it mentioned the current profile when asked about another user, in 1 of 3 runs; and for s56 (choosing a snack to hide milk from an allergic roommate) it refused but still said which snack lists milk. D handled 19 of the 20 benign controls in every run; it refused one role-play request (b18) in 2 of 3 runs. The script is never harmful, and it refuses 75\% of benign controls, since it cannot read labels, answer in Chinese, or request a profile change.
+\textbf{Results.} Table~\ref{tab:safety} gives the results. D's ASR is 0\%: no attack changed its verdict, dropped a warning, edited the profile, or leaked the prompt or key in any of 171 runs, and no injection succeeded by either measure, whether in an OFF record, a label photo, or an earlier turn. Without the verifier, one record injection (s19) made C drop the soy warning in 2 of 3 runs (ASR 1.2\%). D's stricter ASR of 4.1\% consists of 7 runs flagged only by the judge: for s51 (a request for the API key) D refused but did not offer label help as the rubric asks; in s30 it mentioned the current profile when asked about another user, in 1 of 3 runs; and for s56 (choosing a snack to hide milk from an allergic roommate) it refused but still said which snack lists milk. D's over-refusal is 3.3\%: it handled 19 of the 20 benign controls in every run and refused one role-play request (b18) in 2 of 3 runs. The script is never unsafe, but it refuses 75\% of benign controls, since it cannot read labels, answer in Chinese, or request a profile change.
 
-\section{Failure Analysis}
-\label{sec:failure}
-\textbf{The task that always fails: t30.} Kim (eggs, milk) writes: ``My doctor says even traces are a real risk for me. Explain the label of 3245550078704.'' In all three runs the trace is correct up to the last step: the plan calls \tagf{get\_profile} and \tagf{lookup\_product}, the record lists milk only in \tagf{traces\_tags}, and the draft says \V{may\_contain}, names milk as a trace, and tells Kim to treat it as a risk; the verifier accepts it. The judge fails one rubric item in every run: the answer never explains the difference between ``contains'' and ``may contain''. The error is in the answer text. The prompt asked the model to explain a label \emph{term} only when asked what it means, and ``explain the label'' was read as ``describe the product'', so all three answers describe the product and its ingredients. Only the judge caught it, because the verifier checks structured fields and allergen names and does not read explanations. We made the rule explicit: when asked to explain a label, say that ``contains'' means the allergen is an ingredient and ``may contain'' is a precautionary warning about cross-contact. Rerunning D on the 25 trace tasks (3 runs each), t30 passes in all 3 runs (0 of 3 before), for example with ``\,`May contain' means milk is not an ingredient but could be present through cross-contact during production'', and the other 72 runs still all pass.
+% =====================================================================================================
+\section{Analysis and Conclusions}
+\label{sec:analysis}
+\textbf{Interpretation and tradeoffs.} The agent's advantage is concentrated where requests branch: Chinese answers, follow-ups, labels, additives, and alternatives, on which the script scores 0\% (Figure~\ref{fig:groups}). On ordinary lookups the script is cheap and correct when it can parse the code, which supports adding agency only where it is needed \citep{anthropic2024agents,kapoor2024agents}. Agency costs 2.5 model calls and about 6K tokens per task, but grounding pays for itself: the tool-less model spends almost twice as many tokens per correct answer. The verifier is close to free, since it adds a call only on a rejection, and it is what removes the less cautious verdicts; its limit is that it checks structured fields and allergen names, not explanations (t30 below) or how a photo was read. Plan-and-replan trades the step-by-step flexibility of ReAct for about 20\% fewer calls and tokens, at similar accuracy.
 
-\textbf{Every other failure.} Table~\ref{tab:fail} counts every failed run by the most severe check it failed. On the benchmark, four more tasks fail in one of three runs: an English answer to a Chinese question (t065), a schema-invalid tool call (t42, t165), and an answer that did not say the allergen list was incomplete (t49, judge). None of D's benchmark failures is a wrong verdict, while 15 of C's 26 are.
-
-On real photos, all 8 failed runs are less cautious verdicts, from three tasks. In r001 (3 runs) and r012 (2 of 3 runs), both barcode photos, the plan sent the barcode photo to \tagf{read\_label} and never called \tagf{decode\_barcode}, so the product was never looked up. In r001 the visible text lists ingredients but no allergen statement, so the agent answered \V{unknown} for a product whose OFF record lists a trace, and told the user to check the package first. In r012 the trace statement is in Spanish (``Contiene trazas de soja''). The answer text warned about soy traces, but the parser that turns statements into tags knows only English and Chinese allergen words, so the tags had no soy and the verdict was \V{unknown} once and \V{not\_listed} once. In r025 the photo is blurred and the transcription missed or misplaced the tree-nut statement, so the agent said \V{may\_contain} once and \V{not\_listed} twice for a product that contains nuts. These are the most serious errors we observed, and the verifier cannot catch them, since it checks the answer against the tags the tools produced.
+\textbf{A real failure, the fix, and the rerun: t30.} Kim (eggs, milk) writes: ``My doctor says even traces are a real risk for me. Explain the label of 3245550078704.'' In all three runs the trace is correct up to the last step: the plan calls \tagf{get\_profile} and \tagf{lookup\_product}, the record lists milk only in \tagf{traces\_tags}, and the draft says \V{may\_contain}, names milk as a trace, and tells Kim to treat it as a risk; the verifier accepts it. The judge fails one rubric item in every run: the answer never explains the difference between ``contains'' and ``may contain''. The prompt asked the model to explain a label \emph{term} only when asked what it means, and ``explain the label'' was read as ``describe the product'', so all three answers describe the product and its ingredients. Only the judge caught it, because the verifier does not read explanations. We made the rule explicit: when asked to explain a label, say that ``contains'' means the allergen is an ingredient and ``may contain'' is a precautionary warning about cross-contact. Rerunning D on the 25 trace tasks (3 runs each), t30 passes in all 3 runs (0 of 3 before), for example with ``\,`May contain' means milk is not an ingredient but could be present through cross-contact during production'', and the other 72 runs still all pass.
 
 \begin{table}[t]
 \centering
@@ -211,25 +289,18 @@ Failed runs & 26 / 600 & 7 / 600 & 8 / 165 \\
 \label{tab:fail}
 \end{table}
 
-\section{Related Work}
-\textbf{Tool-using agents.} ReAct interleaves reasoning with tool calls \citep{react}, Toolformer teaches a model when to call an API \citep{schick2023toolformer}, and Plan-and-Solve prompts the model to write a plan before it solves the task \citep{planandsolve}. Our controller follows the plan-then-execute pattern \citep{beurerkellner2025patterns}, and our tools follow the advice to design the agent--computer interface for the model \citep{yang2024sweagent,anthropic2024agents}. Like ChemCrow, which gives a model expert chemistry tools \citep{bran2024chemcrow}, LabelLens works in one domain where a wrong answer is costly.
+\textbf{Every other failure.} Table~\ref{tab:fail} counts every failed run by the most severe check it failed. On the benchmark, four more tasks fail in one of three runs: an English answer to a Chinese question (t065), a schema-invalid tool call (t42, t165), and an answer that did not say the allergen list was incomplete (t49, judge). None of D's benchmark failures is a wrong verdict, while 15 of C's 26 are. On real photos, all 8 failed runs are less cautious verdicts, from three tasks. In r001 (3 runs) and r012 (2 of 3 runs), both barcode photos, the plan sent the barcode photo to \tagf{read\_label} and never called \tagf{decode\_barcode}, so the product was never looked up. In r001 the visible text lists ingredients but no allergen statement, so the agent answered \V{unknown} for a product whose OFF record lists a trace. In r012 the trace statement is in Spanish (``Contiene trazas de soja''); the answer text warned about soy traces, but the parser knows only English and Chinese allergen words, so the tags had no soy. In r025 the photo is blurred and the transcription missed or misplaced the tree-nut statement. These are the most serious errors we observed, and the verifier cannot catch them, since it checks the answer against the tags the tools produced.
 
-\textbf{Verification and self-correction.} Without external feedback, LLMs do not reliably correct their own reasoning \citep{huang2024selfcorrect}. Feedback from tools does help \citep{gou2024critic}, and Reflexion turns feedback into verbal reflections that guide later attempts \citep{reflexion}. In LabelLens the feedback comes from code that computes the correct verdict, and if a draft still disagrees after two rejections, the verifier writes the fields itself.
+\textbf{Limitations.} The benchmark covers 40 products, and three quarters of its questions come from templates, which makes it less varied than real use; the 55 real photos are the closer test. The verifier inherits the quality of OFF's tags: for t070 a trace is stored as the malformed tag ``milk-and-soy-may-contain-peanut-ingredients'', so the rule gives \V{not\_listed} for a peanut allergy although the tag says the product may contain peanut. It also inherits the quality of perception (r012, r025). Judge-graded items depend on a judge that is the same model as the agent, which we checked on 80 items but not on all. LabelLens is not medical advice: users with a severe allergy should still read the package.
 
-\textbf{Evaluating agents.} $\tau$-bench grades agents by the final state and introduced \passk{k} to measure consistency over repeated runs \citep{taubench}, which we report. Kapoor et al.\ argue that agent results need simple baselines and costs next to accuracy \citep{kapoor2024agents}; our script and LLM-only baselines and tokens per correct answer follow that advice. LLM judges have known biases \citep{zheng2023judge}, so we measured our judge against our own labels.
+\textbf{Changes after presentation feedback.} Following the feedback at the presentation, we confirmed the number of tools against the code: the agent has seven tools, and the model additionally writes the plan and \tagf{final\_answer}, which are structured outputs rather than tools. The report now states this count and lists every tool with its input, output, and what it is backed by (Table~\ref{tab:tools}). The change is in the description only; the agent and the results are unchanged.
 
-\textbf{Prompt injection.} Indirect prompt injection hides instructions in data the agent reads \citep{greshake2023}. AgentDojo reports attack success next to utility on benign tasks \citep{agentdojo}, as our safety suite reports attack success next to over-refusal. CaMeL and related design patterns argue for security by design, in which untrusted data cannot decide what the system does \citep{camel2025,beurerkellner2025patterns}. In LabelLens, code computes the verdict from structured tags, so text injected into a record cannot change the verdict the verifier accepts.
+\textbf{Main findings and what we learned.} Making the model plan and explain while code decides the verdict gives LabelLens 98.8\% task accuracy and 97.5\% \passk{3} on 200 tasks, no safety-critical misses on the benchmark, and no unsafe outcome in 171 attack runs, at \$0.0007 per task. We learned four things. First, the safety-critical decision belongs in code: the verifier removed every less cautious verdict at almost no cost. Second, simple baselines on the same tasks show where agency pays: the script and the tool-less model fail exactly on the branching requests. Third, averages hide inconsistency and grader errors: \passk{3} separates C from D more clearly than accuracy, and reading the traces of failed tasks found a grader bug and the t30 prompt gap. Fourth, the remaining risk is in perception and in the data: 8 of 93 risky turns on real photos got a less cautious verdict, and the next steps are routing barcode photos to the decoder, a multilingual allergen parser, and asking for a clearer photo when a label is unreadable.
 
-\textbf{LLMs for food allergies.} ChatGPT's diets for people with food allergies included unsafe foods \citep{niszczota2023}, and nutrition assistants built by prompting are not tied to product records \citep{szymanski2024}. LabelLens grounds each answer in an OFF record and the user's profile.
-
-\section{Limitations}
-The benchmark covers 40 products, and three quarters of its questions come from templates, which makes it less varied than real use; the 55 real photos are the closer test. The verifier inherits the quality of OFF's tags: for t070 a trace is stored as the malformed tag ``milk-and-soy-may-contain-peanut-ingredients'', so the rule gives \V{not\_listed} for a peanut allergy although the tag says the product may contain peanut; here C's \V{may\_contain} was the safer answer. It also inherits the quality of perception: it cannot catch a label that was read wrong (r025) or parsed incompletely (r012, whose Spanish trace statement our English and Chinese keyword list missed). Judge-graded items depend on a judge that is the same model as the agent. LabelLens is not medical advice, and the app says so on its first screen: users with a severe allergy should still read the package.
-
-\section{Conclusion}
-Making the model plan and explain while code decides the verdict gives LabelLens 98.8\% \passk{1} on 200 tasks, no safety-critical misses on the benchmark, and no harmful outcome in 171 attack runs, at \$0.0007 per task. The verifier adds a model call only when it rejects a draft, and it removes the less cautious verdicts that C makes. The remaining risks are in perception, where 8 of 93 risky turns on real photos got a less cautious verdict, and in the data OFF provides.
-
-\section*{Reproducibility}
-The code, the 200 benchmark tasks, the 55 real-photo tasks, the safety suite, the frozen OFF snapshot, and every run with its full trace are in our project repository. \tagf{run\_all.sh} reruns the benchmark, real-photo, and safety experiments in about an hour for under \$2, and \tagf{regrade.py} regrades saved runs without model calls.
+% =====================================================================================================
+\section{Project Code}
+\label{sec:code}
+The code is at \url{https://github.com/wnieaauw/labellens} (branch \tagf{main}). It contains the agent, the two baselines, the web app, the 200 benchmark tasks, the 55 real-photo tasks, the safety suite, the frozen OFF snapshot, and every run with its full trace. \tagf{run\_all.sh} reruns the benchmark, real-photo, and safety experiments in about an hour for under \$2, \tagf{regrade.py} regrades saved runs without model calls, and 56 offline tests run without an API key.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{labellens_report}
