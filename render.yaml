@@ -1,0 +1,21 @@
+# Render Blueprint for the LabelLens web app (free web service).
+# Deploy: https://render.com/deploy?repo=https://github.com/wnieaauw/labellens
+# Render asks for OPENAI_API_KEY when the Blueprint is created; it is stored on Render, not in git.
+services:
+  - type: web
+    name: labellens
+    runtime: python
+    plan: free
+    rootDir: labellens
+    buildCommand: pip install -r requirements-app.txt
+    startCommand: python app.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: HOST              # app.py binds here; Render sets PORT
+        value: 0.0.0.0
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: LABELLENS_DAILY_TOKENS   # usage cap for a public demo (telemetry.Limits), about $0.30 a day
+        value: "2000000"

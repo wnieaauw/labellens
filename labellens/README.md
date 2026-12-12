@@ -10,7 +10,7 @@ in English or Chinese, and recommends alternatives. The Week 6 eval write-up is 
 ../run_all.sh                             # everything: offline checks, API smoke test, then (asks) all experiments
 ../run_all.sh offline                     # only the free checks: tests, datasets, baselines, app, MCP, screenshots
 pip install -r requirements.txt
-pytest -q tests/                          # 56 offline tests, no API key
+pytest -q tests/                          # 58 offline tests, no API key
 OPENAI_API_KEY=sk-... python app.py       # web app at http://127.0.0.1:7860 (live OFF API)
 ./run_experiments.sh                      # every experiment for the report into results/run2 (asks for the key)
 ```
@@ -150,13 +150,21 @@ Made after reading the run-1 traces; all are covered by tests. Rerun before repo
 
 ## Deploy
 
+The hosted app runs on Render's free plan from `../render.yaml` (a Blueprint): open
+<https://render.com/deploy?repo=https://github.com/wnieaauw/labellens>, enter `OPENAI_API_KEY` when asked,
+and Render builds `requirements-app.txt` and runs `python app.py` (`HOST=0.0.0.0`; Render sets `PORT`).
+Every push to `main` redeploys. A free service sleeps after 15 minutes without traffic and takes about a
+minute to wake up.
+
+Hugging Face Spaces also works, but Gradio Spaces now need a PRO account:
+
 ```bash
-pip install huggingface_hub && huggingface-cli login
+pip install huggingface_hub && hf auth login
 python deploy_space.py <hf-username>/labellens --secret --daily-tokens 2000000   # public Space, key from your env
 python deploy_space.py <hf-username>/labellens --private                         # only you can open it
 ```
 
-The presentation needs a public URL, so the Space is public by default. A public Space spends your key,
+The demo needs a public URL, so the app is public. A public app spends your key,
 so `telemetry.Limits` caps it: `LABELLENS_DAILY_TOKENS` (2M per UTC day, about $0.30),
 `LABELLENS_MAX_TURNS` (30 per chat), `LABELLENS_MAX_CHARS` (2,000), `LABELLENS_MAX_IMAGES` (3).
 Requests over a limit are refused before any model call and logged as a safety flag.

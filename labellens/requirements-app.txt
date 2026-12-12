@@ -1,0 +1,7 @@
+# Only what the hosted web app needs (render.yaml). requirements.txt adds the test and MCP dependencies.
+openai>=1.40.0,<3
+pydantic>=2.5,<3
+requests>=2.31.0,<3
+Pillow>=10
+zxing-cpp>=2.2
+gradio==6.32.0
