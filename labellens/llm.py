@@ -165,6 +165,9 @@ def make_backend(client=None, model=None, backend=None, effort=None):
         base = os.environ.get("LABELLENS_BASE_URL")
         key = os.environ.get("LABELLENS_API_KEY") or (os.environ.get("TOGETHER_API_KEY") if base else None) \
             or os.environ.get("OPENAI_API_KEY")
+        # a key pasted into a dashboard often ends in a newline, which httpx rejects as a header
+        # ("Connection error."); strip it
+        key = key.strip() if key else key
         client = OpenAI(base_url=base, api_key=key, max_retries=5, timeout=120) if base else \
             OpenAI(api_key=key, max_retries=5, timeout=120)
     cls = ChatBackend if backend == "chat" else ResponsesBackend
