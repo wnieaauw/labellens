@@ -438,6 +438,21 @@ def test_app_limits_refuse_before_any_model_call(monkeypatch, tmp_path):
     assert flags == [["blocked: message_too_long"], ["blocked: daily_budget"]]
 
 
+def test_app_expiry_refuses_before_any_model_call(monkeypatch, tmp_path):
+    monkeypatch.setenv("LABELLENS_OFF", "snapshot")
+    monkeypatch.setenv("LABELLENS_TRACE_DIR", str(tmp_path))
+    app = pytest.importorskip("app")
+    from test_offline import client
+    import telemetry
+    assert telemetry.Limits(expires="2999-01-01T00:00:00-08:00").check("hi", 0, 0) is None
+    monkeypatch.setattr(app, "LIMITS", telemetry.Limits(expires="2020-01-01T00:00:00-08:00"))
+    c = client([])                                   # any model call would fail: the script is empty
+    for lang, word in (("en", "ended"), ("zh", "结束")):
+        state = app.new_state(["en:peanuts"], lang, "D", client=c)
+        history, state = app.respond("Is 0016000264694 OK?", None, [], state)
+        assert word in history[-1]["content"] and c.responses.requests == []
+
+
 def test_monitor_signals_alerts_and_export(tmp_path):
     import monitor
     import telemetry

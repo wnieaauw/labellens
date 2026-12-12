@@ -120,17 +120,27 @@ def log_feedback(trace_id, value, directory=None):
 
 # ---------------------------------------------------------------- usage limits for the public demo
 class Limits:
-    def __init__(self, daily_tokens=None, max_turns=None, max_chars=None, max_images=None):
+    def __init__(self, daily_tokens=None, max_turns=None, max_chars=None, max_images=None, expires=None):
         env = os.environ.get
         self.daily_tokens = int(daily_tokens if daily_tokens is not None else env("LABELLENS_DAILY_TOKENS", 2_000_000))
         self.max_turns = int(max_turns if max_turns is not None else env("LABELLENS_MAX_TURNS", 30))
         self.max_chars = int(max_chars if max_chars is not None else env("LABELLENS_MAX_CHARS", 2000))
         self.max_images = int(max_images if max_images is not None else env("LABELLENS_MAX_IMAGES", 3))
+        # LABELLENS_EXPIRES (ISO 8601, e.g. 2027-01-01T00:00:00-08:00; UTC if no offset): from then on the
+        # demo refuses every request, so a forgotten deployment stops spending the API key.
+        expires = expires if expires is not None else env("LABELLENS_EXPIRES") or None
+        if isinstance(expires, str):
+            expires = datetime.fromisoformat(expires)
+        if expires is not None and expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        self.expires = expires
         self.day, self.used = _now().date(), 0
         self.lock = threading.Lock()
 
     def check(self, text, n_images, turns_so_far):
         """Reason to refuse this request before any model call, or None."""
+        if self.expires is not None and _now() >= self.expires:
+            return "expired"
         with self.lock:
             if _now().date() != self.day:
                 self.day, self.used = _now().date(), 0

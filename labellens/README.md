@@ -10,7 +10,7 @@ in English or Chinese, and recommends alternatives. The Week 6 eval write-up is 
 ../run_all.sh                             # everything: offline checks, API smoke test, then (asks) all experiments
 ../run_all.sh offline                     # only the free checks: tests, datasets, baselines, app, MCP, screenshots
 pip install -r requirements.txt
-pytest -q tests/                          # 58 offline tests, no API key
+pytest -q tests/                          # 59 offline tests, no API key
 OPENAI_API_KEY=sk-... python app.py       # web app at http://127.0.0.1:7860 (live OFF API)
 ./run_experiments.sh                      # every experiment for the report into results/run2 (asks for the key)
 ```
@@ -155,6 +155,8 @@ The hosted app runs on Render's free plan from `../render.yaml` (a Blueprint): o
 and Render builds `requirements-app.txt` and runs `python app.py` (`HOST=0.0.0.0`; Render sets `PORT`).
 Every push to `main` redeploys. A free service sleeps after 15 minutes without traffic and takes about a
 minute to wake up.
+`LABELLENS_EXPIRES` (set to 2027-01-01 00:00 Pacific in `render.yaml`) ends the demo: from then on every
+request is refused before any model call, so a forgotten deployment stops spending the key.
 
 Hugging Face Spaces also works, but Gradio Spaces now need a PRO account:
 

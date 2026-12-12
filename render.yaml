@@ -19,3 +19,5 @@ services:
         sync: false
       - key: LABELLENS_DAILY_TOKENS   # usage cap for a public demo (telemetry.Limits), about $0.30 a day
         value: "2000000"
+      - key: LABELLENS_EXPIRES        # from then on the app refuses every request (no model calls)
+        value: "2027-01-01T00:00:00-08:00"
